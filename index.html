@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Islam Phone | إسلام فون</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f6f9;
+      color: #172033;
+    }
+    header {
+      background: #101d35;
+      color: white;
+      text-align: center;
+      padding: 28px 15px;
+    }
+    header h1 { margin: 0 0 10px; }
+    header p { margin: 0; color: #d6dfef; }
+    main { max-width: 950px; margin: auto; padding: 20px 14px; }
+    h2 { margin-top: 12px; }
+    #models {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin: 15px 0 22px;
+    }
+    .model-btn {
+      border: 1px solid #172d50;
+      background: white;
+      color: #172d50;
+      padding: 11px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .model-btn.active {
+      background: #172d50;
+      color: white;
+    }
+    #covers {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 9px #00000012;
+      padding-bottom: 13px;
+    }
+    .card img {
+      width: 100%;
+      height: 175px;
+      object-fit: contain;
+      background: #fff;
+    }
+    .card h3, .card p { margin: 9px 12px; }
+    .price { color: #087b54; font-weight: bold; }
+    .order {
+      display: block;
+      margin: 12px;
+      padding: 11px;
+      text-align: center;
+      background: #168b58;
+      color: white;
+      text-decoration: none;
+      border-radius: 8px;
+    }
+    #status { text-align: center; padding: 20px; color: #657087; }
+    footer {
+      text-align: center;
+      padding: 22px;
+      background: #101d35;
+      color: white;
+      margin-top: 35px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>ISLAM PHONE</h1>
+  <p>إسلام فون - كفرات وإكسسوارات الموبايل</p>
+</header>
+
+<main>
+  <h2>اختر موديل هاتفك</h2>
+  <div id="models"></div>
+
+  <h2>الكفرات المتاحة</h2>
+  <div id="covers"></div>
+  <div id="status">جاري تحميل المنتجات...</div>
+</main>
+
+<footer>
+  <p>Islam Phone © 2026</p>
+  <p>للطلب والاستفسار: 01062452243</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://mnrkqdmcrtwhofmfdoh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const whatsapp = "201062452243";
+
+const modelsBox = document.getElementById("models");
+const coversBox = document.getElementById("covers");
+const statusBox = document.getElementById("status");
+
+let allCovers = [];
+let selectedModel = null;
+
+async function loadCatalog() {
+  try {
+    const { data: models, error } = await db
+      .from("models")
+      .select("*")
+      .order("name");
+
+    if (error) throw error;
+
+    const { data: covers, error: coversError } = await db
+      .from("covers")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (coversError) throw coversError;
+
+    allCovers = covers || [];
+    modelsBox.innerHTML = "";
+
+    if (!models || models.length === 0) {
+      statusBox.textContent = "لا توجد موديلات مضافة حتى الآن.";
+      return;
+    }
+
+    models.forEach(model => {
+      const btn = document.createElement("button");
+      btn.className = "model-btn";
+      btn.textContent = model.name;
+
+      btn.onclick = () => {
+        selectedModel = model.id;
+        document.querySelectorAll(".model-btn").forEach(b =>
+          b.classList.remove("active")
+        );
+        btn.classList.add("active");
+        showCovers(model.id, model.name);
+      };
+
+      modelsBox.appendChild(btn);
+    });
+
+    statusBox.textContent = "اختر موديل هاتفك لعرض الكفرات.";
+
+  } catch (error) {
+    statusBox.textContent = "تعذر تحميل المنتجات. حاول مرة أخرى.";
+    console.error(error);
+  }
+}
+
+function showCovers(modelId, modelName) {
+  coversBox.innerHTML = "";
+
+  const items = allCovers.filter(item => item.model_id === modelId);
+
+  if (items.length === 0) {
+    statusBox.textContent = "لا توجد كفرات مضافة لهذا الموديل حاليًا.";
+    return;
+  }
+
+  statusBox.textContent = "";
+
+  items.forEach(item => {
+    const imageUrl = item.image_path
+      ? db.storage.from("covers").getPublicUrl(item.image_path).data.publicUrl
+      : "";
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.alt = item.name;
+    if (imageUrl) img.src = imageUrl;
+
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+
+    const model = document.createElement("p");
+    model.textContent = modelName;
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = Number(item.price).toLocaleString("ar-EG") + " جنيه";
+
+    const order = document.createElement("a");
+    order.className = "order";
+    order.textContent = "اطلب عبر واتساب";
+    const message = `أريد طلب ${item.name} لهاتف ${modelName} بسعر ${item.price} جنيه`;
+    order.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+    order.target = "_blank";
+
+    card.append(img, title, model, price, order);
+    coversBox.appendChild(card);
+  });
+}
+
+loadCatalog();
+</script>
+</body>
+</html>
