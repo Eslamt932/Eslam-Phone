@@ -311,6 +311,35 @@ a{text-decoration:none;color:inherit}
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 
+
+/* Premium interaction layer: glass finish, subtle depth and motion */
+.product-card,.featured-card{
+  background:rgba(255,255,255,.78);
+  border:1px solid rgba(216,181,109,.22);
+  box-shadow:0 10px 28px rgba(16,24,39,.055),inset 0 1px 0 rgba(255,255,255,.8);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+.product-card{transition:transform .32s cubic-bezier(.2,.75,.25,1),box-shadow .32s,border-color .32s,background .32s}
+.product-card:hover,.featured-card:hover{
+  border-color:rgba(216,181,109,.62);
+  box-shadow:0 20px 42px rgba(16,24,39,.13),0 0 0 1px rgba(216,181,109,.08);
+}
+.product-image img{transition:transform .65s cubic-bezier(.2,.75,.25,1),filter .4s}
+.product-card:hover .product-image img{filter:saturate(1.06) contrast(1.02)}
+.hero-kicker,.btn-gold,.btn-outline,.tool-btn,.order-btn,.add-cart-btn,.contact-pill{transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.btn-gold:hover,.btn-outline:hover,.tool-btn:hover,.contact-pill:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(216,181,109,.18)}
+/* A soft gold pointer aura, desktop only */
+.pointer-aura{position:fixed;top:0;left:0;width:230px;height:230px;border-radius:50%;pointer-events:none;z-index:45;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(216,181,109,.105),rgba(216,181,109,.035) 35%,transparent 70%);transition:opacity .25s ease;mix-blend-mode:multiply}
+@media(hover:hover) and (pointer:fine){body:hover .pointer-aura{opacity:1}}
+/* Gentle section entrance; content remains visible if motion APIs are unavailable */
+.reveal-ready .reveal-on-scroll{opacity:0;transform:translateY(18px);transition:opacity .65s ease,transform .65s cubic-bezier(.2,.7,.2,1)}
+.reveal-ready .reveal-on-scroll.is-visible{opacity:1;transform:translateY(0)}
+@media(max-width:650px){.pointer-aura{display:none}.product-card,.featured-card{backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.product-card,.product-image img,.btn-gold,.btn-outline,.tool-btn,.contact-pill,.reveal-ready .reveal-on-scroll{transition:none!important;transform:none!important}}
+
 /* Product modal */
 .modal{
   position:fixed;inset:0;background:rgba(5,12,22,.78);
@@ -2387,6 +2416,44 @@ function openProductFromLink(productId){
 }
 
 
+
+/* Premium micro-interactions: desktop tilt, pointer aura and scroll reveal */
+(function premiumInteractions(){
+  const aura=document.getElementById("pointerAura");
+  if(aura&&window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+    window.addEventListener("pointermove",event=>{
+      aura.style.left=event.clientX+"px";aura.style.top=event.clientY+"px";
+    },{passive:true});
+  }
+  const tiltTargets=["productsGrid","featuredGrid"]
+    .map(id=>document.getElementById(id)).filter(Boolean);
+  if(window.matchMedia("(hover:hover) and (pointer:fine)").matches&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    tiltTargets.forEach(grid=>{
+      grid.addEventListener("pointermove",event=>{
+        const card=event.target.closest(".product-card,.featured-card");
+        if(!card||!grid.contains(card))return;
+        const rect=card.getBoundingClientRect();
+        const x=(event.clientX-rect.left)/rect.width-.5;
+        const y=(event.clientY-rect.top)/rect.height-.5;
+        card.style.transform="perspective(900px) translateY(-5px) rotateX("+(-y*3.2)+"deg) rotateY("+(x*3.2)+"deg)";
+      });
+      grid.addEventListener("pointerout",event=>{
+        const card=event.target.closest(".product-card,.featured-card");
+        if(card&&!card.contains(event.relatedTarget))card.style.transform="";
+      });
+    });
+  }
+  const revealItems=[...document.querySelectorAll(".benefits,.section,.quick-tools,.about-strip")];
+  if("IntersectionObserver" in window&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+    revealItems.forEach(item=>item.classList.add("reveal-on-scroll"));
+    document.documentElement.classList.add("reveal-ready");
+    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      if(entry.isIntersecting){entry.target.classList.add("is-visible");observer.unobserve(entry.target);}
+    }),{threshold:.08});
+    revealItems.forEach(item=>observer.observe(item));
+  }
+})();
+
 /* One-time cinematic brand intro per tab session */
 (function brandIntroOnce(){
   const intro=document.getElementById("brandIntro");
@@ -2410,5 +2477,6 @@ renderFavorites();
 loadData();
 </script>
 
+<div class="pointer-aura" id="pointerAura" aria-hidden="true"></div>
 </body>
 </html>
