@@ -161,9 +161,9 @@ async function loadCatalog() {
     statusBox.textContent = "اختر موديل هاتفك لعرض الكفرات.";
 
   } catch (error) {
-    statusBox.textContent = "تعذر تحميل المنتجات. حاول مرة أخرى.";
-    console.error(error);
-  }
+  statusBox.textContent = "خطأ في الاتصال: " + error.message;
+  console.error(error);
+} 
 }
 
 function showCovers(modelId, modelName) {
