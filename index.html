@@ -2369,12 +2369,17 @@ function openProductFromLink(productId){
     window.speechSynthesis.cancel();
     const utterance=new SpeechSynthesisUtterance(phrase);
     utterance.lang="ar-EG";
-    utterance.rate=0.92;
-    utterance.pitch=1;
+    utterance.rate=0.88;
+    utterance.pitch=0.82;
     utterance.volume=0.78;
     const voices=window.speechSynthesis.getVoices();
-    const arabicVoice=voices.find(voice=>voice.lang.toLowerCase()==="ar-eg")
-      ||voices.find(voice=>voice.lang.toLowerCase().startsWith("ar"));
+    const arabicVoices=voices.filter(voice=>voice.lang.toLowerCase().startsWith("ar"));
+    // Prefer a voice explicitly identified as male by its installed voice name.
+    const maleVoice=arabicVoices.find(voice=>/\b(male|man|masculine|mohamed|mohammed|ahmed|omar|hassan|hussein|tarek|karim)\b/i.test(voice.name));
+    const nonFemaleArabicVoice=arabicVoices.find(voice=>!/(female|woman|feminine|salma|laila|layla|fatima|amira|mariam|maryam)/i.test(voice.name));
+    const arabicVoice=maleVoice
+      ||arabicVoices.find(voice=>voice.lang.toLowerCase()==="ar-eg" && !/(female|woman|feminine)/i.test(voice.name))
+      ||nonFemaleArabicVoice;
     if(arabicVoice)utterance.voice=arabicVoice;
     window.speechSynthesis.speak(utterance);
   }
