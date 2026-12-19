@@ -163,7 +163,11 @@ a{text-decoration:none;color:inherit}
 .hero-circle:after{
   content:"";position:absolute;inset:-13px;border:1px solid rgba(240,215,159,.48);
   border-radius:50%;pointer-events:none;
-  box-shadow:0 0 8px rgba(216,181,109,.22),0 0 20px rgba(216,181,109,.16),0 0 34px rgba(216,181,109,.08);
+  animation:heroGlowFade 2.2s ease-in-out infinite;
+}
+@keyframes heroGlowFade{
+  0%,100%{opacity:.25;box-shadow:0 0 5px rgba(216,181,109,.10),0 0 12px rgba(216,181,109,.08),0 0 20px rgba(216,181,109,.04)}
+  50%{opacity:1;box-shadow:0 0 12px rgba(216,181,109,.42),0 0 28px rgba(216,181,109,.30),0 0 48px rgba(216,181,109,.18)}
 }
 .hero-phone{
   width:105px;height:190px;border-radius:24px;
@@ -709,7 +713,7 @@ a{text-decoration:none;color:inherit}
 @keyframes introOrbit{from{transform:scale(.72);opacity:0}35%{opacity:1}to{transform:scale(1.12);opacity:0}}
 @keyframes introLine{to{width:190px}}
 @keyframes introFade{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero-circle:after{animation:none;opacity:.7;box-shadow:0 0 10px rgba(216,181,109,.3),0 0 22px rgba(216,181,109,.18)}.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
 
 </style>
 </head>
