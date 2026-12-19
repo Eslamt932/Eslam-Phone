@@ -120,7 +120,7 @@ const statusBox = document.getElementById("status");
 let allCovers = [];
 let selectedModel = null;
 
-async function loadCatalog() {
+async function loadCatalog() {statusBox.textContent = "بدأ تحميل المنتجات...";
   try {
     const { data: models, error } = await db
       .from("models")
