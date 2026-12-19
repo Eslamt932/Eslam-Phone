@@ -598,6 +598,30 @@ a{text-decoration:none;color:inherit}
 @media(max-width:850px){.catalog-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.promo-grid{grid-template-columns:1fr}.promo-card{min-height:155px}.promo-copy{max-width:72%}.promo-copy h3{font-size:17px}.promo-image{width:28%}.catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}.featured-card .product-image{height:155px}.featured-section{padding:34px 0}}
 
+
+/* Catalog-aware shopping assistant */
+.assistant-chat{background:#f7f6f2;border:1px solid var(--line);border-radius:15px;padding:13px;margin:14px 0}
+.assistant-chat-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.assistant-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold2);font-weight:900}
+.assistant-chat-head strong{font-size:13px}
+.assistant-chat-head small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.assistant-chat p{font-size:12px;line-height:1.8;color:var(--muted)}
+.assistant-query-row{display:flex;gap:7px}
+.assistant-query-row input{flex:1;min-width:0;border:1px solid #ded8cc;border-radius:10px;padding:11px;font:inherit;font-size:12px;background:#fff}
+.assistant-query-row button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:0 15px;font-weight:800}
+.assistant-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.assistant-chip{border:1px solid #e2d8c5;background:#fff;color:var(--navy);border-radius:20px;padding:6px 10px;font:inherit;font-size:10px;cursor:pointer}
+.assistant-answer{margin-top:12px}
+.assistant-answer-note{font-size:11px;color:var(--muted);line-height:1.8;margin-bottom:8px}
+.assistant-product{display:grid;grid-template-columns:66px 1fr;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px;margin:8px 0;align-items:center}
+.assistant-product img{width:66px;height:66px;object-fit:cover;border-radius:9px;background:#f3f1ec}
+.assistant-product strong{display:block;font-size:12px}
+.assistant-product small{display:block;color:var(--muted);font-size:10px;margin:4px 0}
+.assistant-product-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.assistant-product-actions button{border:0;border-radius:8px;padding:7px 10px;font:inherit;font-size:10px;font-weight:800;background:#f0ece3;color:var(--navy)}
+.assistant-product-actions button.primary{background:var(--navy);color:#fff}
+@media(max-width:480px){.assistant-query-row button{padding:0 10px}.assistant-product{grid-template-columns:56px 1fr}.assistant-product img{width:56px;height:56px}}
+
 </style>
 </head>
 
@@ -843,7 +867,21 @@ a{text-decoration:none;color:inherit}
     <button class="close-modal" onclick="closeUtilityModal()">×</button>
     <div class="eyebrow">مساعد Islam Phone</div>
     <h2>خلّينا نحدد هاتفك</h2>
-    <p>اختار الشركة والموديل، وهعرض لك المنتجات المتوافقة الموجودة فعلًا في الكتالوج.</p>
+    
+<p>اكتب اللي بتدور عليه بطريقتك، أو اختار الشركة والموديل. المساعد هيبحث في المنتجات المسجلة عندنا فقط.</p>
+<div class="assistant-chat">
+ <div class="assistant-chat-head"><div class="assistant-avatar">IP</div><div><strong>مساعد التسوق</strong><small>يعتمد على بيانات كتالوج Islam Phone</small></div></div>
+ <p>مثال: عايز كفر Samsung A55 بسعر أقل من 200 جنيه، أو جراب شفاف لهاتف iPhone 13.</p>
+ <div class="assistant-query-row"><input id="assistantQuery" type="text" maxlength="180" placeholder="اكتب طلبك هنا..." onkeydown="if(event.key==='Enter')askCatalogAssistant()"><button type="button" onclick="askCatalogAssistant()">بحث</button></div>
+ <div class="assistant-chips">
+  <button class="assistant-chip" onclick="setAssistantQuery('كفر شفاف')">كفر شفاف</button>
+  <button class="assistant-chip" onclick="setAssistantQuery('أقل سعر')">أقل سعر</button>
+  <button class="assistant-chip" onclick="setAssistantQuery('منتجات iPhone')">منتجات iPhone</button>
+  <button class="assistant-chip" onclick="setAssistantQuery('منتجات Samsung')">منتجات Samsung</button>
+ </div>
+ <div id="assistantChatAnswer" class="assistant-answer" aria-live="polite"></div>
+</div>
+<p>اختار الشركة والموديل، وهعرض لك المنتجات المتوافقة الموجودة فعلًا في الكتالوج.</p>
     <label for="assistantBrand">شركة الهاتف</label>
     <select id="assistantBrand" onchange="updateAssistantModels()"><option value="">اختر الشركة</option></select>
     <label for="assistantModel">موديل الهاتف</label>
@@ -1147,6 +1185,57 @@ function closeUtilityModal(event){
   if(event&&event.target!==event.currentTarget)return;
   document.querySelectorAll("#assistantModal,#favoritesModal,#compareModal,#missingRequestModal").forEach(x=>x.classList.remove("show"));
   document.body.style.overflow="";
+}
+
+
+function normalizeAssistantText(value){
+ return String(value||"").toLowerCase().replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/[ًٌٍَُِّْـ]/g,"").replace(/[^\p{L}\p{N}\s]/gu," ").replace(/\s+/g," ").trim();
+}
+function setAssistantQuery(value){
+ const input=document.getElementById("assistantQuery");input.value=value;askCatalogAssistant();
+}
+function assistantProductText(item){
+ const model=getModelById(item.model_id);
+ const brand=model?getBrandName(model):"";
+ return normalizeAssistantText([item.name,model?.name,brand,getProductCode(item)].join(" "));
+}
+function askCatalogAssistant(){
+ const raw=document.getElementById("assistantQuery").value.trim();
+ const answer=document.getElementById("assistantChatAnswer");
+ if(!raw){answer.innerHTML='<div class="assistant-answer-note">اكتب نوع المنتج أو اسم الهاتف أو الميزانية عشان أقدر أبحث لك.</div>';return;}
+ if(!covers.length){answer.innerHTML='<div class="assistant-answer-note">الكتالوج لسه محمّلش المنتجات. جرّب تحديث الصفحة بعد لحظات.</div>';return;}
+ const query=normalizeAssistantText(raw);
+ const tokens=query.split(" ").filter(t=>t.length>1);
+ const budgetMatch=query.match(/(?:اقل من|تحت|حدود|بحد اقصي|ميزانيه|بسعر)s*(d{2,7})/);
+ const maxBudget=budgetMatch?Number(budgetMatch[1]):null;
+ const wantsCheapest=/اقل سعر|ارخص|الارخص|اقلهم/.test(query);
+ const wantsExpensive=/اغلي|الاغلي|اعلي سعر/.test(query);
+ const candidates=covers.map(item=>{
+  const model=getModelById(item.model_id),brand=model?getBrandName(model):"";
+  const text=assistantProductText(item);
+  let score=0;
+  tokens.forEach(token=>{if(text.includes(token))score+=token.length>4?3:1;});
+  if(/كفر|جراب|غطاء|case|cover/.test(query)&&/كفر|جراب|غطاء|case|cover/.test(normalizeAssistantText(item.name)))score+=3;
+  if(maxBudget!==null&&Number(item.price||0)<=maxBudget)score+=2;
+  const available=item.is_available!==false&&item.available!==false;
+  return {item,model,brand,score,available};
+ }).filter(x=>x.available);
+ let results=candidates.filter(x=>x.score>0);
+ if(maxBudget!==null)results=results.filter(x=>Number(x.item.price||0)<=maxBudget);
+ results.sort((a,b)=>{
+  if(wantsCheapest)return Number(a.item.price||0)-Number(b.item.price||0);
+  if(wantsExpensive)return Number(b.item.price||0)-Number(a.item.price||0);
+  return b.score-a.score||Number(a.item.price||0)-Number(b.item.price||0);
+ });
+ if(!results.length){
+  answer.innerHTML='<div class="assistant-answer-note">ملقتش منتج مطابق لطلبك في الكتالوج الحالي. تقدر تبعت طلب بالهاتف والمنتج المطلوب، وهنساعدك في الاستفسار عن توافره.</div><button class="tool-btn primary full" onclick="openMissingRequest()">اطلب منتج غير موجود</button>';
+  return;
+ }
+ const shown=results.slice(0,5);
+ answer.innerHTML='<div class="assistant-answer-note">لقيت '+results.length+' نتيجة محتملة في الكتالوج. دي أفضل النتائج المتاحة حسب كلمات البحث'+(maxBudget!==null?' وميزانيتك حتى '+maxBudget+' جنيه':'')+'.</div>'+shown.map(({item,model,brand})=>{
+  const image=getImageUrl(item);
+  return '<article class="assistant-product">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="assistant-avatar">IP</div>')+'<div><strong>'+escapeHTML(item.name||"منتج")+'</strong><small>'+escapeHTML(brand)+' '+escapeHTML(model?.name||"")+' • '+formatPrice(item.price)+'</small><div class="assistant-product-actions"><button class="primary" onclick="closeUtilityModal();openProduct(\''+escapeHTML(item.id)+'\')">تفاصيل المنتج</button><button onclick="orderProduct(\''+escapeHTML(item.id)+'\')">اسأل على واتساب</button></div></div></article>';
+ }).join("");
 }
 
 function openPhoneAssistant(){
