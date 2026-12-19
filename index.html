@@ -760,10 +760,67 @@ a{text-decoration:none;color:inherit}
 @keyframes introFade{to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
 
+
+/* Mobile cinematic product showcase + reading progress */
+.scroll-progress-track{
+  position:fixed;top:0;right:0;left:0;height:3px;z-index:80;
+  background:rgba(216,181,109,.12);pointer-events:none;
+}
+.scroll-progress-fill{
+  width:100%;height:100%;transform:scaleX(0);transform-origin:right center;
+  background:linear-gradient(90deg,#9b7334 0%,#f0d79f 48%,#d8b56d 100%);
+  box-shadow:0 0 9px rgba(216,181,109,.55);
+}
+@media(max-width:650px){
+  #productModal{padding:0;align-items:stretch;justify-content:stretch}
+  #productModal .modal-box{
+    width:100%;height:100dvh;max-height:100dvh;max-width:none;
+    border-radius:0;display:flex;flex-direction:column;overflow-y:auto;
+    overscroll-behavior:contain;background:#fff;
+    animation:productShowcaseIn .32s cubic-bezier(.2,.75,.25,1) both;
+  }
+  #productModal .modal-image{
+    position:relative;flex:1 0 48vh;min-height:40vh;max-height:58vh;
+    background:radial-gradient(ellipse at 50% 42%,#34445a 0%,#172438 58%,#101827 100%);
+    overflow:hidden;
+  }
+  #productModal .modal-image:after{
+    content:"";position:absolute;inset:12px;border:1px solid rgba(216,181,109,.22);
+    border-radius:18px;pointer-events:none;
+  }
+  #productModal .modal-image img{
+    width:100%;height:100%;max-height:none;object-fit:contain;
+    padding:24px 18px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.25));
+  }
+  #productModal .modal-content{
+    flex:0 0 auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+    justify-content:flex-start;gap:3px;background:linear-gradient(180deg,#fff,#fffdf8);
+  }
+  #productModal .modal-content h3{font-size:21px;margin:7px 0 3px}
+  #productModal .modal-content p{font-size:12px;margin:3px 0}
+  #productModal .modal-price{font-size:25px;margin:9px 0 14px}
+  #productModal .modal-buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  #productModal .modal-buttons button{min-height:48px;border-radius:12px;font-size:12px}
+  #productModal .close-modal{
+    position:fixed;top:calc(14px + env(safe-area-inset-top));left:14px;
+    width:42px;height:42px;background:rgba(16,24,39,.88);color:#f0d79f;
+    border:1px solid rgba(240,215,159,.5);box-shadow:0 5px 18px #0003;
+    font-size:24px;backdrop-filter:blur(8px);
+  }
+}
+@keyframes productShowcaseIn{
+  from{opacity:.65;transform:translateY(18px) scale(.99)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #productModal .modal-box{animation:none!important}
+}
+
 </style>
 </head>
 
 <body>
+<div class="scroll-progress-track" aria-hidden="true"><div class="scroll-progress-fill" id="scrollProgressFill"></div></div>
 
 
 <div class="brand-intro" id="brandIntro" aria-label="مرحباً بك في إسلام فون" role="status">
@@ -2489,6 +2546,29 @@ function openProductFromLink(productId){
   try{sessionStorage.setItem("islamPhoneIntroSeen","1");}catch(_){}
   const finish=()=>{intro.classList.add("is-leaving");setTimeout(()=>intro.remove(),750);};
   window.setTimeout(finish,2250);
+})();
+
+
+/* Mobile page scroll progress indicator */
+(function mobileScrollProgress(){
+  const fill=document.getElementById("scrollProgressFill");
+  if(!fill)return;
+  let ticking=false;
+  const update=()=>{
+    const root=document.documentElement;
+    const maxScroll=Math.max(0,root.scrollHeight-window.innerHeight);
+    const progress=maxScroll>0?Math.min(1,Math.max(0,window.scrollY/maxScroll)):0;
+    fill.style.transform="scaleX("+progress+")";
+    ticking=false;
+  };
+  const requestUpdate=()=>{
+    if(ticking)return;
+    ticking=true;
+    window.requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll",requestUpdate,{passive:true});
+  window.addEventListener("resize",requestUpdate,{passive:true});
+  update();
 })();
 
 /* ==========================================
