@@ -966,6 +966,22 @@ a{text-decoration:none;color:inherit}
   </div>
 </aside>
 
+<div class="modal" id="checkoutModal" onclick="if(event.target===this)closeCheckoutForm()">
+  <div class="utility-box" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <button class="close-modal" type="button" onclick="closeCheckoutForm()" aria-label="إغلاق">×</button>
+    <h2 id="checkoutTitle">بيانات إتمام الطلب</h2>
+    <p>اكتب بيانات التواصل لتسجيل الطلب ومتابعته عبر واتساب. ستُستخدم البيانات لتجهيز هذا الطلب فقط.</p>
+    <form id="checkoutForm" onsubmit="submitCheckoutOrder(event)">
+      <label for="checkoutName">الاسم</label>
+      <input id="checkoutName" name="name" maxlength="100" autocomplete="name" required>
+      <label for="checkoutPhone">رقم الهاتف</label>
+      <input id="checkoutPhone" name="phone" type="tel" maxlength="20" autocomplete="tel" required>
+      <label for="checkoutNotes">ملاحظات (اختياري)</label>
+      <textarea id="checkoutNotes" name="notes" maxlength="500" rows="3"></textarea>
+      <button class="btn-gold tool-btn full" id="checkoutSubmit" type="submit">تأكيد الطلب والمتابعة إلى واتساب</button>
+    </form>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1593,11 +1609,73 @@ ${orderLines.join("\n\n")}
 برجاء تأكيد توافر المنتجات وتفاصيل الاستلام.
 شكرًا لكم.`;
 
-  const whatsappUrl =
-    "https://wa.me/" + WHATSAPP_NUMBER +
-    "?text=" + encodeURIComponent(message);
+  window.pendingCartOrder = {
+    items: cart.map(item => ({ product_id: Number(item.id), quantity: Number(item.qty) })),
+    message,
+    total
+  };
+  openCheckoutForm();
+}
 
-  window.open(whatsappUrl,"_blank","noopener,noreferrer");
+function openCheckoutForm(){
+  document.getElementById("checkoutModal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeCheckoutForm(){
+  document.getElementById("checkoutModal").classList.remove("show");
+  document.body.style.overflow = "";
+}
+async function submitCheckoutOrder(event){
+  event.preventDefault();
+  const form = event.currentTarget;
+  const customer_name = document.getElementById("checkoutName").value.trim();
+  const phone = document.getElementById("checkoutPhone").value.trim();
+  const notes = document.getElementById("checkoutNotes").value.trim();
+  if(!window.pendingCartOrder?.items?.length){showToast("السلة فارغة.");return;}
+  const submit = document.getElementById("checkoutSubmit");
+  submit.disabled = true;
+  submit.textContent = "جارٍ تسجيل الطلب...";
+  try{
+    const {data,error}=await db.functions.invoke("public-intake",{
+      body:{
+        action:"order",
+        customer_name,
+        phone,
+        notes,
+        items:window.pendingCartOrder.items
+      }
+    });
+    if(error)throw error;
+    if(!data?.ok)throw new Error(data?.error||"تعذر تسجيل الطلب.");
+    const whatsappMessage=window.pendingCartOrder.message+
+      "\\nرقم الطلب: "+data.order.id+
+      "\\nاسم العميل: "+customer_name+
+      "\\nرقم التواصل: "+phone+
+      (notes?"\\nملاحظات: "+notes:"");
+    const whatsappUrl="https://wa.me/"+WHATSAPP_NUMBER+
+      "?text="+encodeURIComponent(whatsappMessage);
+    closeCheckoutForm();
+    window.open(whatsappUrl,"_blank","noopener,noreferrer");
+    showToast("تم تسجيل طلبك بنجاح. أكمل الإرسال عبر واتساب.");
+    form.reset();
+  }catch(error){
+    console.error("Checkout error:",error);
+    showToast(error.message||"تعذر تسجيل الطلب. حاول مرة أخرى.");
+  }finally{
+    submit.disabled=false;
+    submit.textContent="تأكيد الطلب والمتابعة إلى واتساب";
+  }
+}
+
+/* تسجيل أحداث مجهولة الهوية لتحسين تجربة الموقع */
+async function trackSiteEvent(event_type,product_id=null){
+  try{
+    await db.functions.invoke("public-intake",{
+      body:{action:"event",event_type,product_id,page_path:location.pathname}
+    });
+  }catch(error){
+    console.debug("Analytics event was not recorded.");
+  }
 }
 
 /* ==========================================
@@ -2089,6 +2167,7 @@ function openProduct(productId){
 
   document.getElementById("productModal").classList.add("show");
   document.body.style.overflow = "hidden";
+  trackSiteEvent("product_view",item.id);
 }
 
 function closeProductModal(){
@@ -2110,6 +2189,7 @@ function orderProduct(productId){
   const item = getProductById(productId);
 
   if(!item) return;
+  trackSiteEvent("product_order_click",item.id);
 
   const model = getModelById(item.model_id);
   const productLink = getProductLink(item);
