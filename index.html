@@ -6,6 +6,15 @@
 <meta name="theme-color" content="#101827">
 <title>Islam Phone | إسلام فون</title>
 <meta name="description" content="اكتشف أحدث كفرات الموبايل في Islam Phone. اختار موديل هاتفك وشاهد المنتجات والأسعار واطلب عبر واتساب.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://eslam-phone.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:site_name" content="Islam Phone">
+<meta property="og:title" content="Islam Phone | إسلام فون">
+<meta property="og:description" content="اكتشف كفرات الموبايل حسب موديل هاتفك، شاهد الصور والأسعار واطلب بسهولة عبر واتساب.">
+<meta property="og:url" content="https://eslam-phone.vercel.app/">
+<meta name="twitter:card" content="summary">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1634,6 +1643,7 @@ async function submitCheckoutOrder(event){
   const phone = document.getElementById("checkoutPhone").value.trim();
   const notes = document.getElementById("checkoutNotes").value.trim();
   if(!window.pendingCartOrder?.items?.length){showToast("السلة فارغة.");return;}
+  const whatsappWindow = window.open("about:blank","_blank");
   const submit = document.getElementById("checkoutSubmit");
   submit.disabled = true;
   submit.textContent = "جارٍ تسجيل الطلب...";
@@ -1657,10 +1667,12 @@ async function submitCheckoutOrder(event){
     const whatsappUrl="https://wa.me/"+WHATSAPP_NUMBER+
       "?text="+encodeURIComponent(whatsappMessage);
     closeCheckoutForm();
-    window.open(whatsappUrl,"_blank","noopener,noreferrer");
+    if(whatsappWindow){whatsappWindow.opener=null;whatsappWindow.location.href=whatsappUrl;}
+    else{showToast("تم تسجيل الطلب. افتح واتساب من الرابط: "+whatsappUrl);}
     showToast("تم تسجيل طلبك بنجاح. أكمل الإرسال عبر واتساب.");
     form.reset();
   }catch(error){
+    if(whatsappWindow)whatsappWindow.close();
     console.error("Checkout error:",error);
     showToast(error.message||"تعذر تسجيل الطلب. حاول مرة أخرى.");
   }finally{
