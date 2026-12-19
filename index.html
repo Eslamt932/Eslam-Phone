@@ -164,6 +164,17 @@ main{
 }
 .card h3{margin:16px 15px 8px;font-size:18px}
 .card p{margin:8px 15px;color:#7a8495}
+.product-code{
+  display:inline-block;
+  margin:5px 15px;
+  padding:6px 10px;
+  background:#eef3f8;
+  color:#254b73;
+  border-radius:7px;
+  font-size:13px;
+  font-weight:bold;
+  direction:ltr;
+}
 .price{
   color:#078456!important;
   font-size:20px;
@@ -312,6 +323,11 @@ let db;
 let allCovers = [];
 let allModels = [];
 let selectedModelId = null;
+
+/* كود تلقائي ثابت للمنتج حسب رقم قاعدة البيانات */
+function getProductCode(item){
+  return "IP-" + String(item.id).padStart(4, "0");
+}
 
 function showError(message){
   statusBox.textContent = message;
@@ -476,90 +492,20 @@ async function loadCatalog(){
   }
 }
 
-/* تجهيز ومشاركة صورة المنتج الفعلية */
-async function shareCover(item, modelName, imageUrl, button){
+/* فتح محادثة المركز برسالة فيها بيانات المنتج */
+function orderCover(item, modelName, button){
+  const productCode = getProductCode(item);
 
   const message =
-    `طلب جديد من Islam Phone\n` +
-    `الكفر: ${item.name}\n` +
+    `السلام عليكم، عايز أطلب المنتج ده من Islam Phone\n\n` +
+    `كود المنتج: ${productCode}\n` +
+    `اسم الكفر: ${item.name}\n` +
     `الموديل: ${modelName}\n` +
-    `السعر: ${item.price} جنيه\n` +
-    `رقم المركز: 01062452243`;
-
-  const originalText = button.textContent;
-
-  try{
-    button.disabled = true;
-    button.textContent = "جاري تجهيز الصورة...";
-
-    const response = await fetch(imageUrl);
-
-    if(!response.ok){
-      throw new Error("تعذر تحميل صورة المنتج");
-    }
-
-    const blob = await response.blob();
-
-    if(!blob.type.startsWith("image/")){
-      throw new Error("الملف الذي تم تحميله ليس صورة");
-    }
-
-    const extension =
-      blob.type.includes("png") ? "png" :
-      blob.type.includes("webp") ? "webp" : "jpg";
-
-    const file = new File(
-      [blob],
-      `Islam-Phone-Cover-${item.id}.${extension}`,
-      {type:blob.type}
-    );
-
-    if(
-      navigator.share &&
-      navigator.canShare &&
-      navigator.canShare({files:[file]})
-    ){
-
-      await navigator.share({
-        files:[file],
-        title:"طلب من Islam Phone",
-        text:message
-      });
-
-    }else{
-
-      await openWhatsAppFallback(message, imageUrl);
-
-    }
-
-  }catch(error){
-
-    if(error.name === "AbortError"){
-      return;
-    }
-
-    console.error("Share error:", error);
-
-    try{
-      await openWhatsAppFallback(message, imageUrl);
-    }catch(fallbackError){
-      alert("تعذر تجهيز الطلب. حاول مرة أخرى.");
-      console.error(fallbackError);
-    }
-
-  }finally{
-    button.disabled = false;
-    button.textContent = originalText;
-  }
-}
-
-async function openWhatsAppFallback(message, imageUrl){
-
-  const fullMessage =
-    message + "\nصورة المنتج: " + imageUrl;
+    `السعر: ${item.price} جنيه\n\n` +
+    `من فضلك أكدلي توافر المنتج.`;
 
   const whatsappUrl =
-    `https://wa.me/${whatsapp}?text=${encodeURIComponent(fullMessage)}`;
+    `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
 
   window.open(whatsappUrl, "_blank");
 }
@@ -587,15 +533,12 @@ function showCovers(modelId, modelName){
     const img = document.createElement("img");
     img.alt = item.name;
 
-    let imageUrl = "";
-
     if(item.image_path){
       const {data} = db.storage
         .from("covers")
         .getPublicUrl(item.image_path);
 
-      imageUrl = data.publicUrl;
-      img.src = imageUrl;
+      img.src = data.publicUrl;
     }
 
     const title = document.createElement("h3");
@@ -603,6 +546,10 @@ function showCovers(modelId, modelName){
 
     const model = document.createElement("p");
     model.textContent = modelName;
+
+    const code = document.createElement("div");
+    code.className = "product-code";
+    code.textContent = "كود المنتج: " + getProductCode(item);
 
     const price = document.createElement("p");
     price.className = "price";
@@ -615,15 +562,10 @@ function showCovers(modelId, modelName){
     order.textContent = "اطلب عبر واتساب";
 
     order.addEventListener("click", () => {
-      if(!imageUrl){
-        alert("صورة هذا المنتج غير متاحة.");
-        return;
-      }
-
-      shareCover(item, modelName, imageUrl, order);
+      orderCover(item, modelName, order);
     });
 
-    card.append(img, title, model, price, order);
+    card.append(img, title, model, code, price, order);
     coversBox.appendChild(card);
   });
 }
