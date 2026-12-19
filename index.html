@@ -2328,6 +2328,56 @@ function openProductFromLink(productId){
 }
 
 /* ==========================================
+   رسالة الترحيب الصوتية
+   محاولة تشغيل تلقائي مرة واحدة، مع إعادة المحاولة
+   عند أول تفاعل إذا منع المتصفح التشغيل التلقائي.
+========================================== */
+(function welcomeVoiceOnce(){
+  const playedKey="islamPhoneWelcomeVoicePlayed";
+  const pendingKey="islamPhoneWelcomeVoicePending";
+  if(sessionStorage.getItem(playedKey)==="1")return;
+  let started=false;
+
+  function speakWelcome(){
+    if(started || sessionStorage.getItem(playedKey)==="1")return;
+    if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))return;
+    started=true;
+    window.speechSynthesis.cancel();
+    const message=new SpeechSynthesisUtterance("مرحباً بك في موقع إسلام فون");
+    message.lang="ar-EG";
+    message.rate=0.9;
+    message.pitch=0.95;
+    const voices=window.speechSynthesis.getVoices();
+    const arabicVoice=voices.find(voice=>/^ar(-|_)/i.test(voice.lang));
+    if(arabicVoice)message.voice=arabicVoice;
+    message.onstart=()=>{
+      sessionStorage.setItem(playedKey,"1");
+      sessionStorage.removeItem(pendingKey);
+    };
+    message.onerror=()=>{
+      started=false;
+      sessionStorage.removeItem(pendingKey);
+    };
+    window.speechSynthesis.speak(message);
+  }
+
+  function retryAfterInteraction(){
+    if(sessionStorage.getItem(playedKey)==="1")return;
+    speakWelcome();
+    ["pointerdown","touchstart","keydown"].forEach(eventName=>
+      window.removeEventListener(eventName,retryAfterInteraction,true)
+    );
+  }
+
+  sessionStorage.setItem(pendingKey,"1");
+  window.addEventListener("pointerdown",retryAfterInteraction,true);
+  window.addEventListener("touchstart",retryAfterInteraction,true);
+  window.addEventListener("keydown",retryAfterInteraction,true);
+  window.addEventListener("load",()=>setTimeout(speakWelcome,500),{once:true});
+  if(document.readyState==="complete")setTimeout(speakWelcome,500);
+})();
+
+/* ==========================================
    تشغيل الموقع
 ========================================== */
 
