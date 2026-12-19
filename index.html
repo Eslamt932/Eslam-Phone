@@ -320,6 +320,46 @@ a{text-decoration:none;color:inherit}
 }
 .modal-buttons{display:flex;gap:8px;flex-wrap:wrap}
 .modal-buttons button{flex:1;padding:12px 8px}
+.quick-tools{padding:22px 0;background:#fff;border-block:1px solid var(--line)}
+.quick-tools-inner{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.quick-tools-inner strong{display:block;color:var(--navy);font-size:16px}
+.quick-tools-inner span{font-size:11px;color:var(--muted)}
+.quick-tools-actions{display:flex;gap:8px;flex-wrap:wrap}
+.tool-btn{border:1px solid #d9cfbb;background:#fff;color:#70572d;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:800}
+.tool-btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tool-btn.full{width:100%;margin-top:16px}
+.product-extra-actions{display:flex;gap:6px;margin-top:10px}
+.product-extra-actions button{flex:1;border:1px solid var(--line);background:#faf9f6;border-radius:8px;padding:7px 4px;font-size:10px;color:#725a31}
+.product-extra-actions button.active{background:#f6ead0;border-color:var(--gold);color:#74551e}
+.utility-box{width:min(480px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:20px;padding:28px;position:relative}
+.utility-box.wide{width:min(850px,100%)}
+.utility-box h2{margin:7px 0 8px;color:var(--navy);font-size:22px}
+.utility-box p{color:var(--muted);font-size:12px;line-height:1.9}
+.utility-box label{display:block;font-size:11px;font-weight:800;margin:13px 0 5px}
+.utility-box input,.utility-box select,.utility-box textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:#fff;font:inherit;font-size:12px;outline-color:var(--gold)}
+.utility-results{margin-top:17px}
+.utility-result{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.utility-result img{width:58px;height:65px;object-fit:cover;border-radius:9px;background:#f5f2ec}
+.utility-result strong{display:block;font-size:12px}
+.utility-result small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.utility-result-actions{margin-right:auto;display:flex;gap:5px;flex-wrap:wrap}
+.utility-result-actions button{border:0;border-radius:7px;padding:7px 9px;background:#f4ecd9;color:#70572d;font-size:10px}
+.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.compare-card{border:1px solid var(--line);border-radius:13px;padding:13px}
+.compare-card img{width:100%;height:150px;object-fit:contain;background:#f7f5f0;border-radius:9px}
+.compare-card strong{display:block;margin-top:9px;font-size:13px}
+.compare-card p{margin:4px 0;font-size:11px}
+.compare-empty{padding:20px;text-align:center;color:var(--muted);font-size:12px;background:#faf9f6;border-radius:12px}
+@media(max-width:650px){
+ .quick-tools-inner{display:block}
+ .quick-tools-actions{margin-top:12px}
+ .quick-tools-actions button{flex:1}
+ .header-actions .header-action{display:none}
+ .utility-box{padding:23px 17px}
+ .compare-grid{grid-template-columns:1fr}
+ .utility-result{align-items:flex-start;flex-wrap:wrap}
+ .utility-result-actions{width:100%;margin-right:70px}
+}
 
 /* Cart */
 .cart-overlay{
@@ -556,7 +596,10 @@ a{text-decoration:none;color:inherit}
         🛒 السلة
         <span class="cart-count" id="headerCartCount">0</span>
       </button>
-      <a class="header-action" href="https://wa.me/201062452243" target="_blank">
+      <button class="header-action" onclick="openPhoneAssistant()">مساعد اختيار الهاتف</button>
+      <button class="header-action" onclick="openFavorites()">♡ المفضلة <span id="favoriteCount">0</span></button>
+      <button class="header-action" onclick="openCompare()">مقارنة <span id="compareCount">0</span></button>
+      <a class="header-action" href="https://wa.me/201062452243" target="_blank" rel="noopener noreferrer">
         تواصل معنا
       </a>
     </div>
@@ -600,6 +643,23 @@ a{text-decoration:none;color:inherit}
         <div class="benefit-icon">◉</div>
         <div><strong>طلب سهل</strong><span>تواصل معنا عبر واتساب</span></div>
       </div>
+    </div>
+  </section>
+
+  <section class="quick-tools">
+    <div class="container quick-tools-inner">
+      <div><strong>مش عارف تختار؟</strong><span>خلّي المساعد يوصلك لموديلك، أو اطلب منتج مش موجود في الكتالوج.</span></div>
+      <div class="quick-tools-actions">
+        <button class="tool-btn primary" onclick="openPhoneAssistant()">📱 ساعدني أختار هاتفي</button>
+        <button class="tool-btn" onclick="openMissingRequest()">＋ اطلب منتج غير متوفر</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section favorites-section" id="favoritesSection" hidden>
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">منتجاتك المحفوظة</div><h2 class="section-title">قائمة المفضلة</h2><div class="section-subtitle">المنتجات اللي حفظتها للرجوع إليها لاحقًا</div></div></div>
+      <div class="products-grid" id="favoritesGrid"></div>
     </div>
   </section>
 
@@ -722,6 +782,52 @@ a{text-decoration:none;color:inherit}
 </div>
 
 <!-- نافذة تفاصيل المنتج -->
+<div class="modal" id="assistantModal" onclick="closeUtilityModal(event)">
+  <div class="utility-box">
+    <button class="close-modal" onclick="closeUtilityModal()">×</button>
+    <div class="eyebrow">مساعد Islam Phone</div>
+    <h2>خلّينا نحدد هاتفك</h2>
+    <p>اختار الشركة والموديل، وهعرض لك المنتجات المتوافقة الموجودة فعلًا في الكتالوج.</p>
+    <label for="assistantBrand">شركة الهاتف</label>
+    <select id="assistantBrand" onchange="updateAssistantModels()"><option value="">اختر الشركة</option></select>
+    <label for="assistantModel">موديل الهاتف</label>
+    <select id="assistantModel"><option value="">اختر الموديل</option></select>
+    <button class="tool-btn primary full" onclick="showAssistantResults()">اعرض المنتجات المناسبة</button>
+    <div id="assistantResults" class="utility-results"></div>
+  </div>
+</div>
+
+<div class="modal" id="favoritesModal" onclick="closeUtilityModal(event)">
+  <div class="utility-box wide">
+    <button class="close-modal" onclick="closeUtilityModal()">×</button>
+    <div class="eyebrow">قائمة محفوظاتك</div><h2>المفضلة</h2>
+    <div id="favoritesModalList" class="utility-results"></div>
+  </div>
+</div>
+
+<div class="modal" id="compareModal" onclick="closeUtilityModal(event)">
+  <div class="utility-box wide">
+    <button class="close-modal" onclick="closeUtilityModal()">×</button>
+    <div class="eyebrow">قارن قبل ما تختار</div><h2>مقارنة المنتجات</h2>
+    <p>يمكنك إضافة منتجين إلى المقارنة لمراجعة السعر والموديل والتفاصيل.</p>
+    <div id="compareResults" class="compare-grid"></div>
+    <button class="tool-btn" onclick="clearCompare()">مسح المقارنة</button>
+  </div>
+</div>
+
+<div class="modal" id="missingRequestModal" onclick="closeUtilityModal(event)">
+  <div class="utility-box">
+    <button class="close-modal" onclick="closeUtilityModal()">×</button>
+    <div class="eyebrow">طلب خاص</div><h2>اطلب منتج غير متوفر</h2>
+    <p>اكتب بيانات هاتفك والمنتج المطلوب، وسنجهز رسالة واتساب بكل التفاصيل.</p>
+    <label for="missingBrand">شركة الهاتف</label><input id="missingBrand" placeholder="مثال: Samsung">
+    <label for="missingModel">موديل الهاتف</label><input id="missingModel" placeholder="مثال: Galaxy A55">
+    <label for="missingProduct">المنتج المطلوب</label><input id="missingProduct" placeholder="مثال: كفر شفاف أو جراب حماية">
+    <label for="missingNotes">تفاصيل إضافية (اختياري)</label><textarea id="missingNotes" rows="3" placeholder="اللون أو النوع أو أي تفاصيل أخرى"></textarea>
+    <button class="tool-btn primary full" onclick="sendMissingRequest()">إرسال الطلب عبر واتساب</button>
+  </div>
+</div>
+
 <div class="modal" id="productModal" onclick="closeModalOutside(event)">
   <div class="modal-box">
     <button class="close-modal" onclick="closeProductModal()">×</button>
@@ -779,6 +885,8 @@ const SUPABASE_KEY = "sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
 const WHATSAPP_NUMBER = "201062452243";
 const SITE_URL = "https://eslam-phone.vercel.app";
 const CART_STORAGE_KEY = "islam_phone_cart_v1";
+const FAVORITES_STORAGE_KEY = "islam_phone_favorites_v1";
+const COMPARE_STORAGE_KEY = "islam_phone_compare_v1";
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -797,11 +905,32 @@ let selectedBrandId = null;
 let selectedModelId = null;
 
 let cart = loadSavedCart();
+let favorites = loadSavedIds(FAVORITES_STORAGE_KEY);
+let compareItems = loadSavedIds(COMPARE_STORAGE_KEY).slice(0,2);
 
 const brandsGrid = document.getElementById("brandsGrid");
 const modelsGrid = document.getElementById("modelsGrid");
 const productsGrid = document.getElementById("productsGrid");
 const searchInput = document.getElementById("searchInput");
+
+function loadSavedIds(key){
+  try{
+    const value=JSON.parse(localStorage.getItem(key)||"[]");
+    return Array.isArray(value)?[...new Set(value.map(String))]:[];
+  }catch(error){return [];}
+}
+
+function saveSavedIds(key,items){
+  try{localStorage.setItem(key,JSON.stringify(items));}
+  catch(error){showToast("تعذر حفظ القائمة على هذا الجهاز.");}
+}
+
+function updatePersonalToolsCount(){
+  const favoriteCount=document.getElementById("favoriteCount");
+  const compareCount=document.getElementById("compareCount");
+  if(favoriteCount)favoriteCount.textContent=favorites.length;
+  if(compareCount)compareCount.textContent=compareItems.length+"/2";
+}
 
 /* ==========================================
    أدوات مساعدة
@@ -870,6 +999,143 @@ function getProductById(productId){
   return covers.find(item =>
     String(item.id) === String(productId)
   );
+}
+
+/* ==========================================
+   المفضلة والمقارنة ومساعد الهاتف والطلبات الخاصة
+========================================== */
+
+function isFavorite(id){return favorites.includes(String(id));}
+function isCompared(id){return compareItems.includes(String(id));}
+
+function toggleFavorite(id){
+  id=String(id);
+  favorites=isFavorite(id)?favorites.filter(x=>x!==id):[...favorites,id];
+  saveSavedIds(FAVORITES_STORAGE_KEY,favorites);
+  updatePersonalToolsCount();
+  renderProducts();
+  renderFavorites();
+  showToast(isFavorite(id)?"أضيف المنتج للمفضلة ♥":"تم حذف المنتج من المفضلة");
+}
+
+function renderFavorites(){
+  const section=document.getElementById("favoritesSection");
+  const grid=document.getElementById("favoritesGrid");
+  if(!section||!grid)return;
+  const items=favorites.map(getProductById).filter(Boolean);
+  section.hidden=!items.length;
+  if(!items.length){grid.innerHTML="";return;}
+  grid.innerHTML=items.map(item=>favoriteProductMarkup(item)).join("");
+}
+
+function favoriteProductMarkup(item){
+  const model=getModelById(item.model_id);
+  const image=getImageUrl(item);
+  return `<article class="product-card">
+    <div class="product-image" onclick="openProduct('${escapeHTML(item.id)}')">${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy">`:"◇"}</div>
+    <div class="product-info"><div class="product-model">${escapeHTML(model?.name||"")}</div>
+    <div class="product-name">${escapeHTML(item.name)}</div><div class="product-price">${formatPrice(item.price)}</div>
+    <div class="product-buttons"><button class="order-btn" onclick="openProduct('${escapeHTML(item.id)}')">التفاصيل</button>
+    <button class="add-cart-btn" onclick="toggleFavorite('${escapeHTML(item.id)}')">إزالة ♥</button></div></div></article>`;
+}
+
+function openFavorites(){
+  const list=document.getElementById("favoritesModalList");
+  const items=favorites.map(getProductById).filter(Boolean);
+  list.innerHTML=items.length?items.map(item=>{
+    const model=getModelById(item.model_id),image=getImageUrl(item);
+    return `<div class="utility-result">${image?`<img src="${escapeHTML(image)}" alt="">`:""}
+      <div><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(model?.name||"")} · ${formatPrice(item.price)}</small></div>
+      <div class="utility-result-actions"><button onclick="openProduct('${escapeHTML(item.id)}')">التفاصيل</button><button onclick="toggleFavorite('${escapeHTML(item.id)}');openFavorites()">إزالة</button></div></div>`;
+  }).join(""):'<div class="compare-empty">لم تضف أي منتجات للمفضلة حتى الآن.</div>';
+  showUtilityModal("favoritesModal");
+}
+
+function toggleCompare(id){
+  id=String(id);
+  if(isCompared(id)){compareItems=compareItems.filter(x=>x!==id);}
+  else if(compareItems.length>=2){showToast("المقارنة تسمح بمنتجين فقط. احذف منتجًا أولًا.");return;}
+  else compareItems.push(id);
+  saveSavedIds(COMPARE_STORAGE_KEY,compareItems);
+  updatePersonalToolsCount();
+  renderProducts();
+  showToast(isCompared(id)?"تمت إضافة المنتج للمقارنة":"تمت إزالة المنتج من المقارنة");
+}
+
+function openCompare(){
+  const area=document.getElementById("compareResults");
+  const items=compareItems.map(getProductById).filter(Boolean);
+  area.innerHTML=items.length?items.map(item=>{
+    const model=getModelById(item.model_id),image=getImageUrl(item);
+    return `<div class="compare-card">${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}">`:""}
+      <strong>${escapeHTML(item.name)}</strong><p>الموديل: ${escapeHTML(model?.name||"غير محدد")}</p>
+      <p>السعر: <b>${formatPrice(item.price)}</b></p><p>الكود: ${escapeHTML(getProductCode(item))}</p>
+      <button class="tool-btn" onclick="toggleCompare('${escapeHTML(item.id)}');openCompare()">إزالة من المقارنة</button></div>`;
+  }).join(""):'<div class="compare-empty">اختر منتجين من الكتالوج لبدء المقارنة.</div>';
+  showUtilityModal("compareModal");
+}
+
+function clearCompare(){
+  compareItems=[];
+  saveSavedIds(COMPARE_STORAGE_KEY,compareItems);
+  updatePersonalToolsCount();renderProducts();openCompare();
+}
+
+function showUtilityModal(id){
+  document.querySelectorAll("#assistantModal,#favoritesModal,#compareModal,#missingRequestModal").forEach(x=>x.classList.remove("show"));
+  document.getElementById(id).classList.add("show");
+  document.body.style.overflow="hidden";
+}
+function closeUtilityModal(event){
+  if(event&&event.target!==event.currentTarget)return;
+  document.querySelectorAll("#assistantModal,#favoritesModal,#compareModal,#missingRequestModal").forEach(x=>x.classList.remove("show"));
+  document.body.style.overflow="";
+}
+
+function openPhoneAssistant(){
+  const select=document.getElementById("assistantBrand");
+  select.innerHTML='<option value="">اختر الشركة</option>'+brands.map(b=>`<option value="${escapeHTML(b.id)}">${escapeHTML(b.name)}</option>`).join("");
+  document.getElementById("assistantModel").innerHTML='<option value="">اختر الموديل</option>';
+  document.getElementById("assistantResults").innerHTML="";
+  showUtilityModal("assistantModal");
+}
+function updateAssistantModels(){
+  const brandId=document.getElementById("assistantBrand").value;
+  const brand=brands.find(b=>String(b.id)===String(brandId));
+  const list=models.filter(m=>brand&&(String(m.brand_id)===String(brand.id)||(!m.brand_id&&m.brand===brand.name)));
+  document.getElementById("assistantModel").innerHTML='<option value="">اختر الموديل</option>'+list.map(m=>`<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)}</option>`).join("");
+}
+function showAssistantResults(){
+  const modelId=document.getElementById("assistantModel").value;
+  const model=getModelById(modelId);
+  const area=document.getElementById("assistantResults");
+  if(!model){area.innerHTML='<div class="compare-empty">اختار الشركة والموديل الأول.</div>';return;}
+  const items=covers.filter(p=>String(p.model_id)===String(model.id));
+  area.innerHTML=items.length?'<h3>المنتجات المتاحة لموديل '+escapeHTML(model.name)+'</h3>'+items.map(item=>{
+    const image=getImageUrl(item);
+    return `<div class="utility-result">${image?`<img src="${escapeHTML(image)}" alt="">`:""}
+      <div><strong>${escapeHTML(item.name)}</strong><small>${formatPrice(item.price)}</small></div>
+      <div class="utility-result-actions"><button onclick="closeUtilityModal();selectModel('${escapeHTML(model.id)}');openProduct('${escapeHTML(item.id)}')">عرض</button></div></div>`;
+  }).join(""):'<div class="compare-empty">لا توجد منتجات مسجلة لهذا الموديل حاليًا. يمكنك إرسال طلب منتج غير متوفر.</div><button class="tool-btn primary full" onclick="prefillMissingRequest()">اطلب منتجًا لهذا الهاتف</button>';
+}
+
+function openMissingRequest(){showUtilityModal("missingRequestModal");}
+function prefillMissingRequest(){
+  const model=document.getElementById("assistantModel").selectedOptions[0]?.textContent||"";
+  const brand=document.getElementById("assistantBrand").selectedOptions[0]?.textContent||"";
+  document.getElementById("missingBrand").value=brand;
+  document.getElementById("missingModel").value=model;
+  openMissingRequest();
+}
+function sendMissingRequest(){
+  const brand=document.getElementById("missingBrand").value.trim();
+  const model=document.getElementById("missingModel").value.trim();
+  const product=document.getElementById("missingProduct").value.trim();
+  const notes=document.getElementById("missingNotes").value.trim();
+  if(!brand||!model||!product){showToast("اكتب الشركة والموديل والمنتج المطلوب.");return;}
+  const message=`السلام عليكم، أريد طلب منتج غير موجود في كتالوج Islam Phone.\nالشركة: ${brand}\nالموديل: ${model}\nالمنتج: ${product}\nتفاصيل إضافية: ${notes||"لا يوجد"}\nبرجاء إفادتي بالتوافر والسعر.`;
+  window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener");
+  closeUtilityModal();
 }
 
 /* ==========================================
@@ -1220,6 +1486,12 @@ async function loadData(){
     renderModels();
     renderProducts();
     renderCart();
+    favorites=favorites.filter(id=>covers.some(p=>String(p.id)===String(id)));
+    compareItems=compareItems.filter(id=>covers.some(p=>String(p.id)===String(id))).slice(0,2);
+    saveSavedIds(FAVORITES_STORAGE_KEY,favorites);
+    saveSavedIds(COMPARE_STORAGE_KEY,compareItems);
+    renderFavorites();
+    updatePersonalToolsCount();
 
     document.getElementById("brandCount").textContent =
       brands.length + " شركة";
@@ -1476,6 +1748,10 @@ function renderProducts(){
                 اطلب الآن
               </button>
             </div>
+            <div class="product-extra-actions">
+              <button class="${isFavorite(item.id) ? "active" : ""}" onclick="toggleFavorite('${item.id}')">${isFavorite(item.id) ? "♥ محفوظ" : "♡ المفضلة"}</button>
+              <button class="${isCompared(item.id) ? "active" : ""}" onclick="toggleCompare('${item.id}')">${isCompared(item.id) ? "✓ بالمقارنة" : "⇄ قارن"}</button>
+            </div>
           </div>
         </div>
       </article>
@@ -1542,6 +1818,25 @@ function openProduct(productId){
 
   document.getElementById("modalPrice").textContent =
     formatPrice(item.price);
+  const modalActions=document.querySelector("#productModal .modal-buttons");
+  if(!document.getElementById("modalFavorite")){
+    const favoriteButton=document.createElement("button");
+    favoriteButton.id="modalFavorite";
+    favoriteButton.className="add-cart-btn";
+    modalActions.insertBefore(favoriteButton,modalActions.firstChild);
+  }
+  if(!document.getElementById("modalCompare")){
+    const compareButton=document.createElement("button");
+    compareButton.id="modalCompare";
+    compareButton.className="add-cart-btn";
+    modalActions.insertBefore(compareButton,modalActions.children[1]||null);
+  }
+  const favoriteButton=document.getElementById("modalFavorite");
+  favoriteButton.textContent=isFavorite(item.id)?"♥ إزالة من المفضلة":"♡ إضافة للمفضلة";
+  favoriteButton.onclick=()=>{toggleFavorite(item.id);favoriteButton.textContent=isFavorite(item.id)?"♥ إزالة من المفضلة":"♡ إضافة للمفضلة";};
+  const compareButton=document.getElementById("modalCompare");
+  compareButton.textContent=isCompared(item.id)?"✓ إزالة من المقارنة":"⇄ أضف للمقارنة";
+  compareButton.onclick=()=>{toggleCompare(item.id);compareButton.textContent=isCompared(item.id)?"✓ إزالة من المقارنة":"⇄ أضف للمقارنة";};
 
   document.getElementById("modalOrder").onclick = () =>
     orderProduct(item.id);
@@ -1636,7 +1931,9 @@ function openProductFromLink(productId){
 ========================================== */
 
 updateCartCount();
+updatePersonalToolsCount();
 renderCart();
+renderFavorites();
 loadData();
 </script>
 
