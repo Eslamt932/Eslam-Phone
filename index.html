@@ -1043,6 +1043,21 @@ function escapeHTML(value){
   });
 }
 
+
+function escapeJSString(value){
+  return String(value ?? "")
+    .replace(/\\/g,"\\\\")
+    .replace(/'/g,"\\x27")
+    .replace(/"/g,"\\x22")
+    .replace(/</g,"\\x3c")
+    .replace(/>/g,"\\x3e")
+    .replace(/&/g,"\\x26")
+    .replace(/\r/g,"\\r")
+    .replace(/\n/g,"\\n")
+    .replace(/\u2028/g,"\\u2028")
+    .replace(/\u2029/g,"\\u2029");
+}
+
 function getBrandName(model){
   const brand = brands.find(item =>
     String(item.id) === String(model.brand_id)
@@ -1127,11 +1142,11 @@ function favoriteProductMarkup(item){
   const model=getModelById(item.model_id);
   const image=getImageUrl(item);
   return `<article class="product-card">
-    <div class="product-image" onclick="openProduct('${escapeHTML(item.id)}')">${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy">`:"◇"}</div>
+    <div class="product-image" onclick="openProduct('${escapeJSString(item.id)}')">${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy">`:"◇"}</div>
     <div class="product-info"><div class="product-model">${escapeHTML(model?.name||"")}</div>
     <div class="product-name">${escapeHTML(item.name)}</div><div class="product-price">${formatPrice(item.price)}</div>
-    <div class="product-buttons"><button class="order-btn" onclick="openProduct('${escapeHTML(item.id)}')">التفاصيل</button>
-    <button class="add-cart-btn" onclick="toggleFavorite('${escapeHTML(item.id)}')">إزالة ♥</button></div></div></article>`;
+    <div class="product-buttons"><button class="order-btn" onclick="openProduct('${escapeJSString(item.id)}')">التفاصيل</button>
+    <button class="add-cart-btn" onclick="toggleFavorite('${escapeJSString(item.id)}')">إزالة ♥</button></div></div></article>`;
 }
 
 function openFavorites(){
@@ -1141,7 +1156,7 @@ function openFavorites(){
     const model=getModelById(item.model_id),image=getImageUrl(item);
     return `<div class="utility-result">${image?`<img src="${escapeHTML(image)}" alt="">`:""}
       <div><strong>${escapeHTML(item.name)}</strong><small>${escapeHTML(model?.name||"")} · ${formatPrice(item.price)}</small></div>
-      <div class="utility-result-actions"><button onclick="openProduct('${escapeHTML(item.id)}')">التفاصيل</button><button onclick="toggleFavorite('${escapeHTML(item.id)}');openFavorites()">إزالة</button></div></div>`;
+      <div class="utility-result-actions"><button onclick="openProduct('${escapeJSString(item.id)}')">التفاصيل</button><button onclick="toggleFavorite('${escapeJSString(item.id)}');openFavorites()">إزالة</button></div></div>`;
   }).join(""):'<div class="compare-empty">لم تضف أي منتجات للمفضلة حتى الآن.</div>';
   showUtilityModal("favoritesModal");
 }
@@ -1165,7 +1180,7 @@ function openCompare(){
     return `<div class="compare-card">${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}">`:""}
       <strong>${escapeHTML(item.name)}</strong><p>الموديل: ${escapeHTML(model?.name||"غير محدد")}</p>
       <p>السعر: <b>${formatPrice(item.price)}</b></p><p>الكود: ${escapeHTML(getProductCode(item))}</p>
-      <button class="tool-btn" onclick="toggleCompare('${escapeHTML(item.id)}');openCompare()">إزالة من المقارنة</button></div>`;
+      <button class="tool-btn" onclick="toggleCompare('${escapeJSString(item.id)}');openCompare()">إزالة من المقارنة</button></div>`;
   }).join(""):'<div class="compare-empty">اختر منتجين من الكتالوج لبدء المقارنة.</div>';
   showUtilityModal("compareModal");
 }
@@ -1235,7 +1250,7 @@ function askCatalogAssistant(){
  const shown=results.slice(0,5);
  answer.innerHTML='<div class="assistant-answer-note">لقيت '+results.length+' نتيجة محتملة في الكتالوج. دي أفضل النتائج المتاحة حسب كلمات البحث'+(maxBudget!==null?' وميزانيتك حتى '+maxBudget+' جنيه':'')+'.</div>'+shown.map(({item,model,brand})=>{
   const image=getImageUrl(item);
-  return '<article class="assistant-product">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="assistant-avatar">IP</div>')+'<div><strong>'+escapeHTML(item.name||"منتج")+'</strong><small>'+escapeHTML(brand)+' '+escapeHTML(model?.name||"")+' • '+formatPrice(item.price)+'</small><div class="assistant-product-actions"><button class="primary" onclick="closeUtilityModal();openProduct(\''+escapeHTML(item.id)+'\')">تفاصيل المنتج</button><button onclick="orderProduct(\''+escapeHTML(item.id)+'\')">اسأل على واتساب</button></div></div></article>';
+  return '<article class="assistant-product">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="assistant-avatar">IP</div>')+'<div><strong>'+escapeHTML(item.name||"منتج")+'</strong><small>'+escapeHTML(brand)+' '+escapeHTML(model?.name||"")+' • '+formatPrice(item.price)+'</small><div class="assistant-product-actions"><button class="primary" onclick="closeUtilityModal();openProduct(\''+escapeJSString(item.id)+'\')">تفاصيل المنتج</button><button onclick="orderProduct(\''+escapeJSString(item.id)+'\')">اسأل على واتساب</button></div></div></article>';
  }).join("");
 }
 
@@ -1262,7 +1277,7 @@ function showAssistantResults(){
     const image=getImageUrl(item);
     return `<div class="utility-result">${image?`<img src="${escapeHTML(image)}" alt="">`:""}
       <div><strong>${escapeHTML(item.name)}</strong><small>${formatPrice(item.price)}</small></div>
-      <div class="utility-result-actions"><button onclick="closeUtilityModal();selectModel('${escapeHTML(model.id)}');openProduct('${escapeHTML(item.id)}')">عرض</button></div></div>`;
+      <div class="utility-result-actions"><button onclick="closeUtilityModal();selectModel('${escapeJSString(model.id)}');openProduct('${escapeJSString(item.id)}')">عرض</button></div></div>`;
   }).join(""):'<div class="compare-empty">لا توجد منتجات مسجلة لهذا الموديل حاليًا. يمكنك إرسال طلب منتج غير متوفر.</div><button class="tool-btn primary full" onclick="prefillMissingRequest()">اطلب منتجًا لهذا الهاتف</button>';
 }
 
@@ -1472,12 +1487,12 @@ function renderCart(){
 
           <div class="cart-item-actions">
             <div class="quantity-control">
-              <button onclick="changeCartQuantity('${product.id}',-1)">−</button>
+              <button onclick="changeCartQuantity('${escapeJSString(product.id)}',-1)">−</button>
               <span>${cartItem.qty}</span>
-              <button onclick="changeCartQuantity('${product.id}',1)">+</button>
+              <button onclick="changeCartQuantity('${escapeJSString(product.id)}',1)">+</button>
             </div>
 
-            <button class="remove-item" onclick="removeCartItem('${product.id}')">
+            <button class="remove-item" onclick="removeCartItem('${escapeJSString(product.id)}')">
               حذف المنتج
             </button>
           </div>
@@ -1723,7 +1738,7 @@ function renderFeaturedProducts(){
   if(!items.length){grid.innerHTML='<div class="empty-state">ستظهر المنتجات المميزة هنا بعد إضافة منتجات للكتالوج.</div>';return;}
   grid.innerHTML=items.map(item=>{
     const model=getModelById(item.model_id),image=getImageUrl(item);
-    return '<article class="featured-card"><div class="product-image" onclick="openProduct(\''+escapeHTML(item.id)+'\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">اختيار مميز</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\''+escapeHTML(item.id)+'\')">التفاصيل</button></div></div></article>';
+    return '<article class="featured-card"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">اختيار مميز</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\''+escapeJSString(item.id)+'\')">التفاصيل</button></div></div></article>';
   }).join("");
 }
 
@@ -1748,7 +1763,7 @@ function renderBrands(){
 
     return `
       <div class="brand-card ${active ? "active" : ""}"
-           onclick="selectBrand('${escapeHTML(brand.id)}')">
+           onclick="selectBrand('${escapeJSString(brand.id)}')">
         <div class="brand-symbol">${escapeHTML(brand.name.charAt(0))}</div>
         <strong>${escapeHTML(brand.name)}</strong>
         <small>${count} موديل</small>
@@ -1831,7 +1846,7 @@ function renderModels(){
 
     return `
       <div class="model-card ${active ? "active" : ""}"
-           onclick="selectModel('${model.id}')">
+           onclick="selectModel('${escapeJSString(model.id)}')">
         <div>
           <strong>${escapeHTML(model.name)}</strong>
           <small>${count} كفر متاح</small>
@@ -1952,7 +1967,7 @@ function renderProducts(){
 
     return `
       <article class="product-card" id="product-${item.id}">
-        <div class="product-image" onclick="openProduct('${item.id}')">
+        <div class="product-image" onclick="openProduct('${escapeJSString(item.id)}')">
           ${image
             ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
             : ""
@@ -1969,16 +1984,16 @@ function renderProducts(){
             <div class="product-price">${formatPrice(item.price)}</div>
 
             <div class="product-buttons">
-              <button class="add-cart-btn" onclick="addToCart('${item.id}')">
+              <button class="add-cart-btn" onclick="addToCart('${escapeJSString(item.id)}')">
                 + السلة
               </button>
-              <button class="order-btn" onclick="orderProduct('${item.id}')">
+              <button class="order-btn" onclick="orderProduct('${escapeJSString(item.id)}')">
                 اطلب الآن
               </button>
             </div>
             <div class="product-extra-actions">
-              <button class="${isFavorite(item.id) ? "active" : ""}" onclick="toggleFavorite('${item.id}')">${isFavorite(item.id) ? "♥ محفوظ" : "♡ المفضلة"}</button>
-              <button class="${isCompared(item.id) ? "active" : ""}" onclick="toggleCompare('${item.id}')">${isCompared(item.id) ? "✓ بالمقارنة" : "⇄ قارن"}</button>
+              <button class="${isFavorite(item.id) ? "active" : ""}" onclick="toggleFavorite('${escapeJSString(item.id)}')">${isFavorite(item.id) ? "♥ محفوظ" : "♡ المفضلة"}</button>
+              <button class="${isCompared(item.id) ? "active" : ""}" onclick="toggleCompare('${escapeJSString(item.id)}')">${isCompared(item.id) ? "✓ بالمقارنة" : "⇄ قارن"}</button>
             </div>
           </div>
         </div>
