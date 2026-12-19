@@ -1311,6 +1311,7 @@ function sendMissingRequest(){
   const product=document.getElementById("missingProduct").value.trim();
   const notes=document.getElementById("missingNotes").value.trim();
   if(!brand||!model||!product){showToast("اكتب الشركة والموديل والمنتج المطلوب.");return;}
+  trackSiteEvent("missing_product_request");
   const message=`السلام عليكم، أريد طلب منتج غير موجود في كتالوج Islam Phone.\nالشركة: ${brand}\nالموديل: ${model}\nالمنتج: ${product}\nتفاصيل إضافية: ${notes||"لا يوجد"}\nبرجاء إفادتي بالتوافر والسعر.`;
   window.open("https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message),"_blank","noopener");
   closeUtilityModal();
@@ -1560,6 +1561,7 @@ function closeCart(){
 ========================================== */
 
 function checkoutCart(){
+  trackSiteEvent("cart_checkout");
   if(!cart.length){
     showToast("أضف منتجات للسلة أولًا.");
     return;
@@ -2207,11 +2209,12 @@ ${productLink}
 
 هل المنتج متاح؟`;
 
-  const whatsappUrl =
-    "https://wa.me/" + WHATSAPP_NUMBER +
-    "?text=" + encodeURIComponent(message);
-
-  window.open(whatsappUrl,"_blank","noopener,noreferrer");
+  window.pendingCartOrder = {
+    items: [{ product_id: Number(item.id), quantity: 1 }],
+    message,
+    total: Number(item.price || 0)
+  };
+  openCheckoutForm();
 }
 
 /* ==========================================
