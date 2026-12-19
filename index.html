@@ -340,6 +340,31 @@ a{text-decoration:none;color:inherit}
 @media(max-width:650px){.pointer-aura{display:none}.product-card,.featured-card{backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.product-card,.product-image img,.btn-gold,.btn-outline,.tool-btn,.contact-pill,.reveal-ready .reveal-on-scroll{transition:none!important;transform:none!important}}
 
+
+/* Stronger, touch-friendly premium styling for phone screens */
+@media(max-width:650px){
+  .product-card,.featured-card,.brand-card{
+    background:linear-gradient(155deg,#fff 0%,#fffdf8 58%,#f8f1e3 100%);
+    border:1px solid rgba(190,151,82,.42);
+    box-shadow:0 7px 20px rgba(16,24,39,.09),0 2px 7px rgba(216,181,109,.12);
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+    transition:transform .18s ease,box-shadow .22s ease,border-color .22s ease;
+  }
+  .product-card:active,.featured-card:active,.brand-card:active{
+    transform:scale(.975);
+    border-color:rgba(174,130,53,.8);
+    box-shadow:0 3px 10px rgba(16,24,39,.12),0 0 0 3px rgba(216,181,109,.12);
+  }
+  .product-image{background:linear-gradient(145deg,#f8f5ee,#eee8da)}
+  .product-code{box-shadow:0 2px 8px rgba(0,0,0,.16)}
+  .product-info{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,252,245,.98))}
+  .brand-card{border-radius:18px}
+  .brand-card.active{background:linear-gradient(145deg,#fff8e9,#f4e6c8);border-color:#c39a50}
+  .btn-gold:active,.order-btn:active,.add-cart-btn:active,.tool-btn:active{
+    transform:scale(.97);filter:brightness(.97)
+  }
+}
+
 /* Product modal */
 .modal{
   position:fixed;inset:0;background:rgba(5,12,22,.78);
