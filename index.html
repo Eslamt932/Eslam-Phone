@@ -660,10 +660,58 @@ a{text-decoration:none;color:inherit}
   .salawat-strip{min-height:34px;font-size:10px;padding:6px 8px;gap:6px}
 }
 
+
+/* Cinematic brand intro */
+.brand-intro{
+  position:fixed;inset:0;z-index:9999;display:grid;place-items:center;
+  overflow:hidden;background:
+    radial-gradient(ellipse at 50% 45%,rgba(216,181,109,.16),transparent 32%),
+    radial-gradient(ellipse at 50% 110%,rgba(58,86,119,.25),transparent 55%),
+    #080e18;color:#fff;opacity:1;visibility:visible;
+  transition:opacity .75s ease,visibility .75s ease;
+}
+.brand-intro.is-leaving{opacity:0;visibility:hidden;pointer-events:none}
+.brand-intro:before,.brand-intro:after{
+  content:"";position:absolute;width:min(72vw,440px);aspect-ratio:1;border:1px solid rgba(216,181,109,.24);
+  border-radius:50%;animation:introOrbit 3.2s ease-out both;
+}
+.brand-intro:after{width:min(88vw,540px);border-color:rgba(216,181,109,.10);animation-delay:.12s}
+.brand-intro-content{position:relative;z-index:1;text-align:center;padding:24px;animation:introRise 1s cubic-bezier(.2,.75,.2,1) both}
+.brand-intro-mark{
+  width:94px;height:94px;margin:0 auto 20px;border:1px solid rgba(240,215,159,.85);
+  border-radius:28px;display:grid;place-items:center;color:#f0d79f;font-size:39px;font-weight:900;
+  background:linear-gradient(145deg,rgba(216,181,109,.2),rgba(255,255,255,.025));
+  box-shadow:0 0 35px rgba(216,181,109,.18),inset 0 0 25px rgba(216,181,109,.08);
+  animation:introGlow 2.2s ease-in-out infinite alternate;
+}
+.brand-intro-name{font-size:clamp(27px,6vw,43px);font-weight:900;letter-spacing:2px;margin:0;color:#fff}
+.brand-intro-ar{color:#e6c987;font-size:14px;letter-spacing:5px;margin-top:7px}
+.brand-intro-line{height:1px;width:0;max-width:190px;margin:22px auto 0;background:linear-gradient(90deg,transparent,#e6c987,transparent);animation:introLine 1.1s .35s ease forwards}
+.brand-intro-caption{font-size:10px;color:#9da8b7;letter-spacing:3px;margin-top:15px;opacity:0;animation:introFade .8s .75s ease forwards}
+@keyframes introRise{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes introGlow{from{box-shadow:0 0 22px rgba(216,181,109,.12),inset 0 0 15px rgba(216,181,109,.05)}to{box-shadow:0 0 48px rgba(216,181,109,.3),inset 0 0 28px rgba(216,181,109,.13)}}
+@keyframes introOrbit{from{transform:scale(.72);opacity:0}35%{opacity:1}to{transform:scale(1.12);opacity:0}}
+@keyframes introLine{to{width:190px}}
+@keyframes introFade{to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
+
 </style>
 </head>
 
 <body>
+
+
+<div class="brand-intro" id="brandIntro" aria-label="مرحباً بك في إسلام فون" role="status">
+  <div class="brand-intro-content">
+    <div class="brand-intro-mark" aria-hidden="true">IP</div>
+    <h1 class="brand-intro-name">ISLAM PHONE</h1>
+    <div class="brand-intro-ar">إسلام فون</div>
+    <div class="brand-intro-line"></div>
+    <div class="brand-intro-caption">YOUR TRUSTED PHONE STORE</div>
+  </div>
+</div>
+
+
 
 <div class="salawat-strip" role="note" aria-label="الصلاة على النبي">
   <span class="salawat-star" aria-hidden="true">✦</span>
@@ -2327,52 +2375,17 @@ function openProductFromLink(productId){
   }
 }
 
-/* ==========================================
-   رسالة الترحيب الصوتية
-   محاولة تشغيل تلقائي مرة واحدة، مع إعادة المحاولة
-   عند أول تفاعل إذا منع المتصفح التشغيل التلقائي.
-========================================== */
-(function welcomeVoiceOnce(){
-  const playedKey="islamPhoneWelcomeVoicePlayed";
-  if(sessionStorage.getItem(playedKey)==="1")return;
-  let started=false;
 
-  function speakWelcome(fromUserGesture=false){
-    if(sessionStorage.getItem(playedKey)==="1")return;
-    if(!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window))return;
-    if(started && !fromUserGesture)return;
-    started=true;
-    if(fromUserGesture)window.speechSynthesis.cancel();
-    const message=new SpeechSynthesisUtterance("مرحباً بك في موقع إسلام فون");
-    message.lang="ar-EG";
-    message.rate=0.9;
-    message.pitch=0.95;
-    const voices=window.speechSynthesis.getVoices();
-    const arabicVoice=voices.find(voice=>/^ar(-|_)/i.test(voice.lang));
-    if(arabicVoice)message.voice=arabicVoice;
-    message.onstart=()=>{
-      sessionStorage.setItem(playedKey,"1");
-      ["pointerdown","touchstart","keydown"].forEach(eventName=>
-        window.removeEventListener(eventName,retryAfterInteraction,true)
-      );
-    };
-    message.onerror=()=>{
-      started=false;
-    };
-    window.speechSynthesis.speak(message);
-  }
-
-  function retryAfterInteraction(){
-    if(sessionStorage.getItem(playedKey)==="1")return;
-    started=false;
-    speakWelcome(true);
-  }
-
-  window.addEventListener("pointerdown",retryAfterInteraction,true);
-  window.addEventListener("touchstart",retryAfterInteraction,true);
-  window.addEventListener("keydown",retryAfterInteraction,true);
-  window.addEventListener("load",()=>setTimeout(()=>speakWelcome(false),700),{once:true});
-  if(document.readyState==="complete")setTimeout(()=>speakWelcome(false),700);
+/* One-time cinematic brand intro per tab session */
+(function brandIntroOnce(){
+  const intro=document.getElementById("brandIntro");
+  if(!intro)return;
+  let alreadySeen=false;
+  try{alreadySeen=sessionStorage.getItem("islamPhoneIntroSeen")==="1";}catch(_){}
+  if(alreadySeen){intro.remove();return;}
+  try{sessionStorage.setItem("islamPhoneIntroSeen","1");}catch(_){}
+  const finish=()=>{intro.classList.add("is-leaving");setTimeout(()=>intro.remove(),800);};
+  window.setTimeout(finish,2600);
 })();
 
 /* ==========================================
