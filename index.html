@@ -1221,6 +1221,7 @@ function askCatalogAssistant(){
   return {item,model,brand,score,available};
  }).filter(x=>x.available);
  let results=candidates.filter(x=>x.score>0);
+ if((wantsCheapest||wantsExpensive)&&!results.length)results=candidates.slice();
  if(maxBudget!==null)results=results.filter(x=>Number(x.item.price||0)<=maxBudget);
  results.sort((a,b)=>{
   if(wantsCheapest)return Number(a.item.price||0)-Number(b.item.price||0);
