@@ -50,6 +50,26 @@ small{color:#68758a}
  .row{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}
  header h1{font-size:23px}
 }
+
+/* Admin premium workspace */
+:root{--navy:#101827;--navy2:#20354e;--gold:#d8b56d;--bg:#f4f5f8;--text:#182333}
+body{font-family:Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#edf1f6,#f7f5f0);color:var(--text)}
+header{background:linear-gradient(120deg,#101827,#263b53);padding:30px 16px;box-shadow:0 10px 30px #10182722}
+header h1{letter-spacing:1px}
+main{max-width:1180px}
+.box{border:1px solid #e8eaf0;border-radius:17px;box-shadow:0 8px 26px #1724380b;padding:22px}
+.tabs{position:sticky;top:8px;z-index:5;background:#ffffffed;padding:9px;border:1px solid #e7eaf0;border-radius:15px;backdrop-filter:blur(10px);box-shadow:0 6px 22px #1724380c}
+.tabs button{border-radius:10px;transition:.2s}
+.item{border-radius:13px;border-color:#e7eaf0}
+.admin-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+.admin-form-grid .wide{grid-column:1/-1}
+.banner-preview{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.banner-preview img{width:112px;height:82px;object-fit:cover;border-radius:10px;background:#f1f2f4}
+.banner-status{display:inline-block;padding:4px 9px;border-radius:20px;font-size:11px;background:#e7f5ed;color:#176b45}
+.banner-status.off{background:#fceaea;color:#a12d2d}
+.admin-filter{max-width:430px;margin:0 0 12px}
+@media(max-width:600px){.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .wide{grid-column:auto}.box{padding:15px}.tabs{position:static}}
+
 </style>
 </head>
 <body>
@@ -150,6 +170,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 
 <div class="box">
 <h2>الكفرات الموجودة</h2>
+<input id="adminCoverSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الموديل أو الكود" oninput="renderCovers()">
 <div id="coversList"></div>
 </div>
 </div>
@@ -174,11 +195,25 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 
 <div id="banners" class="panel">
 <div class="box">
-<h2>إدارة البانرات</h2>
-<p>عرض سجلات البانرات الموجودة في قاعدة البيانات.</p>
+<h2>إضافة بانر جديد</h2>
+<p>املأ بيانات العرض، ويمكنك استخدام رابط صورة مباشر أو مسار صورة محفوظ في مساحة banners.</p>
+<input id="bannerEditId" type="hidden">
+<div class="admin-form-grid">
+<div><label>عنوان العرض</label><input id="bannerTitle" maxlength="120" placeholder="عنوان البانر"></div>
+<div><label>النص الفرعي</label><input id="bannerSubtitle" maxlength="220" placeholder="وصف مختصر للعرض"></div>
+<div class="wide"><label>رابط الصورة أو مسارها</label><input id="bannerImagePath" placeholder="https://... أو مسار الصورة في التخزين"></div>
+<div><label>نص الزر</label><input id="bannerButtonText" maxlength="50" placeholder="اكتشف الآن"></div>
+<div><label>رابط الزر</label><input id="bannerButtonUrl" placeholder="#brands أو رابط صفحة"></div>
+<div><label>ترتيب العرض</label><input id="bannerSortOrder" type="number" step="1" value="0"></div>
+<div><label><input id="bannerIsActive" type="checkbox" checked style="width:auto"> البانر نشط</label></div>
+</div>
+<div class="row"><button class="gold" id="saveBannerBtn">حفظ البانر</button><button class="secondary" id="cancelBannerEditBtn" type="button">تفريغ الحقول</button></div>
+<p><small>الحقول المستخدمة: title, subtitle, image_path, button_text, button_url, is_active, sort_order.</small></p>
+</div>
+<div class="box">
+<h2>البانرات الموجودة</h2>
 <button class="secondary" id="refreshBannersBtn">تحديث البانرات</button>
 <div id="bannersList"></div>
-<p><small>إضافة وتعديل البانرات تحتاج مطابقة أعمدة جدول banners قبل تفعيلها؛ لن نرسل بيانات بأسماء أعمدة غير مؤكدة.</small></p>
 </div>
 </div>
 
@@ -242,7 +277,7 @@ function switchTab(tab){
  const button=document.querySelector('[data-tab="'+tab+'"]');
  if(button)button.classList.add("active");
  if(tab==="settings")loadSettings();
- if(tab==="banners")loadGenericTable("banners","bannersList");
+ if(tab==="banners")loadBanners();
  if(tab==="orders")loadOrders();
  if(tab==="analytics")loadAnalytics();
 }
@@ -375,47 +410,31 @@ function renderModels(){
 }
 
 function renderCovers(){
- $("coversList").innerHTML="";
- covers.forEach(cover=>{
+ const area=$("coversList");area.innerHTML="";
+ const term=($("adminCoverSearch")?.value||"").trim().toLowerCase();
+ const visible=covers.filter(cover=>{
   const model=models.find(m=>String(m.id)===String(cover.model_id));
-  const item=document.createElement("div");
-  item.className="item";
-
-  const title=document.createElement("strong");
-  title.textContent=cover.name;
-
-  const info=document.createElement("p");
-  info.textContent=(model?(model.brand||"أخرى")+" - "+model.name:"موديل غير معروف")
-   +" • "+cover.price+" جنيه";
-
+  const hay=[cover.name,cover.product_code,model?.name,model?.brand].join(" ").toLowerCase();
+  return !term||hay.includes(term);
+ });
+ if(!visible.length){area.textContent=term?"لا توجد منتجات مطابقة للبحث.":"لا توجد منتجات مضافة حتى الآن.";return;}
+ visible.forEach(cover=>{
+  const model=models.find(m=>String(m.id)===String(cover.model_id));
+  const item=document.createElement("div");item.className="item";
+  const title=document.createElement("strong");title.textContent=cover.name;
+  const info=document.createElement("p");info.textContent=(model?(model.brand||"أخرى")+" - "+model.name:"موديل غير معروف")+" • "+cover.price+" جنيه";
   item.append(title,info);
-
   if(cover.image_path){
    const {data}=db.storage.from("covers").getPublicUrl(cover.image_path);
-   const img=document.createElement("img");
-   img.src=data.publicUrl;
-   img.alt=cover.name;
-   item.appendChild(img);
+   const img=document.createElement("img");img.src=data.publicUrl;img.alt=cover.name;item.appendChild(img);
   }
-
   const details=document.createElement("small");
-  details.textContent=
-   (cover.is_available===false?"غير متوفر":"متوفر")+
-   (cover.is_featured?" • منتج مميز":"")+
-   (cover.product_code?" • الكود: "+cover.product_code:"");
+  details.textContent=(cover.is_available===false?"غير متوفر":"متوفر")+(cover.is_featured?" • منتج مميز":"")+(cover.product_code?" • الكود: "+cover.product_code:"");
   item.appendChild(details);
-
-  const edit=document.createElement("button");
-  edit.textContent="تعديل المنتج";
-  edit.onclick=()=>editCover(cover);
-
-  const del=document.createElement("button");
-  del.className="danger";
-  del.textContent="حذف الكفر";
-  del.onclick=()=>deleteCover(cover);
-
-  item.append(edit,del);
-  $("coversList").appendChild(item);
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.textContent="تعديل المنتج";edit.onclick=()=>editCover(cover);
+  const del=document.createElement("button");del.className="danger";del.textContent="حذف الكفر";del.onclick=()=>deleteCover(cover);
+  actions.append(edit,del);item.appendChild(actions);area.appendChild(item);
  });
 }
 
@@ -591,6 +610,89 @@ async function saveSettings(){
 }
 
 /* عرض آمن لسجلات جدول مع عدم افتراض أعمدته */
+
+let adminBanners=[];
+function clearBannerForm(){
+ ["bannerEditId","bannerTitle","bannerSubtitle","bannerImagePath","bannerButtonText","bannerButtonUrl"].forEach(id=>$(id).value="");
+ $("bannerSortOrder").value="0";$("bannerIsActive").checked=true;
+ $("saveBannerBtn").textContent="حفظ البانر";
+}
+async function loadBanners(){
+ const area=$("bannersList");area.textContent="جاري تحميل البانرات...";
+ try{
+  const {data,error}=await db.from("banners").select("*").order("sort_order",{ascending:true}).order("id",{ascending:false});
+  if(error)throw error;
+  adminBanners=data||[];area.innerHTML="";
+  if(!adminBanners.length){area.textContent="لا توجد بانرات حتى الآن.";return;}
+  adminBanners.forEach(banner=>{
+   const item=document.createElement("article");item.className="item";
+   const top=document.createElement("div");top.className="banner-preview";
+   if(banner.image_path){
+    const img=document.createElement("img");
+    img.src=/^https?:\/\//i.test(String(banner.image_path))?banner.image_path:db.storage.from("banners").getPublicUrl(banner.image_path).data.publicUrl;
+    img.alt=banner.title||"بانر";top.appendChild(img);
+   }
+   const content=document.createElement("div");
+   const title=document.createElement("strong");title.textContent=banner.title||"بانر بدون عنوان";
+   const sub=document.createElement("small");sub.textContent=banner.subtitle||"بدون وصف";
+   const status=document.createElement("span");status.className="banner-status"+(banner.is_active?"":" off");status.textContent=banner.is_active?"نشط":"متوقف";
+   content.append(title,sub,status);top.appendChild(content);item.appendChild(top);
+   const meta=document.createElement("small");meta.textContent="الترتيب: "+(banner.sort_order??0)+" • زر: "+(banner.button_text||"غير محدد");
+   item.appendChild(meta);
+   const actions=document.createElement("div");actions.className="actions";
+   const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editBanner(banner);
+   const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=banner.is_active?"إيقاف":"تفعيل";toggle.onclick=()=>toggleBanner(banner);
+   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteBanner(banner);
+   actions.append(edit,toggle,del);item.appendChild(actions);area.appendChild(item);
+  });
+ }catch(e){area.textContent="تعذر تحميل البانرات: "+e.message;}
+}
+function editBanner(banner){
+ $("bannerEditId").value=banner.id;
+ $("bannerTitle").value=banner.title||"";
+ $("bannerSubtitle").value=banner.subtitle||"";
+ $("bannerImagePath").value=banner.image_path||"";
+ $("bannerButtonText").value=banner.button_text||"";
+ $("bannerButtonUrl").value=banner.button_url||"";
+ $("bannerSortOrder").value=banner.sort_order??0;
+ $("bannerIsActive").checked=!!banner.is_active;
+ $("saveBannerBtn").textContent="حفظ التعديلات";
+ $("bannerTitle").focus();window.scrollTo({top:0,behavior:"smooth"});
+}
+async function saveBanner(){
+ const title=$("bannerTitle").value.trim();
+ const subtitle=$("bannerSubtitle").value.trim();
+ const image_path=$("bannerImagePath").value.trim();
+ const button_text=$("bannerButtonText").value.trim();
+ const button_url=$("bannerButtonUrl").value.trim();
+ const sort_order=Number($("bannerSortOrder").value||0);
+ if(!title){message("اكتب عنوان البانر أولاً.");return;}
+ if(!Number.isFinite(sort_order)){message("قيمة الترتيب غير صحيحة.");return;}
+ if(button_url&&!/^(https?:\/\/|#|\/)/i.test(button_url)){message("رابط الزر يجب أن يبدأ بـ https:// أو يكون رابطًا داخليًا مثل #brands.");return;}
+ const values={title,subtitle,image_path,button_text,button_url,is_active:$("bannerIsActive").checked,sort_order};
+ try{
+  $("saveBannerBtn").disabled=true;
+  const id=$("bannerEditId").value;
+  const result=id?await db.from("banners").update(values).eq("id",id):await db.from("banners").insert(values);
+  if(result.error)throw result.error;
+  clearBannerForm();await loadBanners();message(id?"تم تحديث البانر بنجاح.":"تمت إضافة البانر بنجاح.");
+ }catch(e){message("تعذر حفظ البانر: "+e.message);}
+ finally{$("saveBannerBtn").disabled=false;}
+}
+async function toggleBanner(banner){
+ try{
+  const {error}=await db.from("banners").update({is_active:!banner.is_active}).eq("id",banner.id);
+  if(error)throw error;await loadBanners();message(banner.is_active?"تم إيقاف البانر.":"تم تفعيل البانر.");
+ }catch(e){message("تعذر تغيير حالة البانر: "+e.message);}
+}
+async function deleteBanner(banner){
+ if(!confirm("هل تريد حذف البانر: "+(banner.title||"بدون عنوان")+"؟"))return;
+ try{
+  const {error}=await db.from("banners").delete().eq("id",banner.id);
+  if(error)throw error;await loadBanners();message("تم حذف البانر.");
+ }catch(e){message("تعذر حذف البانر: "+e.message);}
+}
+
 async function loadGenericTable(table,target){
  const area=$(target);
  area.textContent="جاري التحميل...";
@@ -652,7 +754,9 @@ $("addModelBtn").onclick=addModel;
 $("addCoverBtn").onclick=addCover;
 $("logoutBtn").onclick=logout;
 $("saveSettingsBtn").onclick=saveSettings;
-$("refreshBannersBtn").onclick=()=>loadGenericTable("banners","bannersList");
+$("refreshBannersBtn").onclick=loadBanners;
+$("saveBannerBtn").onclick=saveBanner;
+$("cancelBannerEditBtn").onclick=clearBannerForm;
 $("refreshOrdersBtn").onclick=loadOrders;
 $("refreshAnalyticsBtn").onclick=loadAnalytics;
 
