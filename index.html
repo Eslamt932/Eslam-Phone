@@ -112,6 +112,7 @@ main{
   color:#7a8495;
   font-size:14px;
 }
+
 #models{
   display:flex;
   flex-wrap:wrap;
@@ -178,8 +179,16 @@ main{
   text-decoration:none;
   border-radius:10px;
   font-weight:bold;
+  width:calc(100% - 30px);
+  border:0;
+  cursor:pointer;
+  font-size:15px;
 }
 .order:hover{background:#087b4d}
+.order:disabled{
+  opacity:.6;
+  cursor:wait;
+}
 
 #status{
   text-align:center;
@@ -198,6 +207,7 @@ main{
 .contact h3{color:#126b4b;margin-top:0}
 .contact p{color:#526477;line-height:1.8}
 .contact strong{color:#126b4b}
+
 footer{
   margin-top:45px;
   padding:27px 15px;
@@ -220,7 +230,7 @@ footer p{margin:4px}
   .card h3{font-size:15px;margin:12px 10px 7px}
   .card p{margin:7px 10px;font-size:13px}
   .price{font-size:17px}
-  .order{margin:10px;font-size:13px;padding:11px 5px}
+  .order{margin:10px;width:calc(100% - 20px);font-size:13px;padding:11px 5px}
   .model-btn{padding:11px 14px;font-size:14px}
 }
 </style>
@@ -466,6 +476,94 @@ async function loadCatalog(){
   }
 }
 
+/* تجهيز ومشاركة صورة المنتج الفعلية */
+async function shareCover(item, modelName, imageUrl, button){
+
+  const message =
+    `طلب جديد من Islam Phone\n` +
+    `الكفر: ${item.name}\n` +
+    `الموديل: ${modelName}\n` +
+    `السعر: ${item.price} جنيه\n` +
+    `رقم المركز: 01062452243`;
+
+  const originalText = button.textContent;
+
+  try{
+    button.disabled = true;
+    button.textContent = "جاري تجهيز الصورة...";
+
+    const response = await fetch(imageUrl);
+
+    if(!response.ok){
+      throw new Error("تعذر تحميل صورة المنتج");
+    }
+
+    const blob = await response.blob();
+
+    if(!blob.type.startsWith("image/")){
+      throw new Error("الملف الذي تم تحميله ليس صورة");
+    }
+
+    const extension =
+      blob.type.includes("png") ? "png" :
+      blob.type.includes("webp") ? "webp" : "jpg";
+
+    const file = new File(
+      [blob],
+      `Islam-Phone-Cover-${item.id}.${extension}`,
+      {type:blob.type}
+    );
+
+    if(
+      navigator.share &&
+      navigator.canShare &&
+      navigator.canShare({files:[file]})
+    ){
+
+      await navigator.share({
+        files:[file],
+        title:"طلب من Islam Phone",
+        text:message
+      });
+
+    }else{
+
+      await openWhatsAppFallback(message, imageUrl);
+
+    }
+
+  }catch(error){
+
+    if(error.name === "AbortError"){
+      return;
+    }
+
+    console.error("Share error:", error);
+
+    try{
+      await openWhatsAppFallback(message, imageUrl);
+    }catch(fallbackError){
+      alert("تعذر تجهيز الطلب. حاول مرة أخرى.");
+      console.error(fallbackError);
+    }
+
+  }finally{
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+async function openWhatsAppFallback(message, imageUrl){
+
+  const fullMessage =
+    message + "\nصورة المنتج: " + imageUrl;
+
+  const whatsappUrl =
+    `https://wa.me/${whatsapp}?text=${encodeURIComponent(fullMessage)}`;
+
+  window.open(whatsappUrl, "_blank");
+}
+
 function showCovers(modelId, modelName){
   coversBox.innerHTML = "";
 
@@ -489,12 +587,15 @@ function showCovers(modelId, modelName){
     const img = document.createElement("img");
     img.alt = item.name;
 
+    let imageUrl = "";
+
     if(item.image_path){
       const {data} = db.storage
         .from("covers")
         .getPublicUrl(item.image_path);
 
-      img.src = data.publicUrl;
+      imageUrl = data.publicUrl;
+      img.src = imageUrl;
     }
 
     const title = document.createElement("h3");
@@ -508,18 +609,19 @@ function showCovers(modelId, modelName){
     price.textContent =
       Number(item.price).toLocaleString("ar-EG") + " جنيه";
 
-    const order = document.createElement("a");
+    const order = document.createElement("button");
+    order.type = "button";
     order.className = "order";
     order.textContent = "اطلب عبر واتساب";
 
-    const message =
-      `أريد طلب ${item.name} لهاتف ${modelName} بسعر ${item.price} جنيه`;
+    order.addEventListener("click", () => {
+      if(!imageUrl){
+        alert("صورة هذا المنتج غير متاحة.");
+        return;
+      }
 
-    order.href =
-      `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
-
-    order.target = "_blank";
-    order.rel = "noopener noreferrer";
+      shareCover(item, modelName, imageUrl, order);
+    });
 
     card.append(img, title, model, price, order);
     coversBox.appendChild(card);
