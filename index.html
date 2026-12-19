@@ -1620,12 +1620,7 @@ ${orderLines.join("\n\n")}
 برجاء تأكيد توافر المنتجات وتفاصيل الاستلام.
 شكرًا لكم.`;
 
-  window.pendingCartOrder = {
-    items: cart.map(item => ({ product_id: Number(item.id), quantity: Number(item.qty) })),
-    message,
-    total
-  };
-  openCheckoutForm();
+  openWhatsAppOrder(message);
 }
 
 function openCheckoutForm(){
@@ -2195,6 +2190,14 @@ function closeModalOutside(event){
   }
 }
 
+function openWhatsAppOrder(message){
+  const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message);
+  const opened=window.open(url,"_blank");
+  if(!opened){
+    showToast("اسمح بفتح النوافذ المنبثقة للانتقال إلى واتساب.");
+  }
+}
+
 /* ==========================================
    طلب منتج واحد عبر واتساب
 ========================================== */
@@ -2221,12 +2224,7 @@ ${productLink}
 
 هل المنتج متاح؟`;
 
-  window.pendingCartOrder = {
-    items: [{ product_id: Number(item.id), quantity: 1 }],
-    message,
-    total: Number(item.price || 0)
-  };
-  openCheckoutForm();
+  openWhatsAppOrder(message);
 }
 
 /* ==========================================
