@@ -1043,6 +1043,21 @@ function escapeHTML(value){
   });
 }
 
+
+function escapeJSString(value){
+  return String(value ?? "")
+    .replace(/\\/g,"\\\\")
+    .replace(/'/g,"\\x27")
+    .replace(/"/g,"\\x22")
+    .replace(/</g,"\\x3c")
+    .replace(/>/g,"\\x3e")
+    .replace(/&/g,"\\x26")
+    .replace(/\r/g,"\\r")
+    .replace(/\n/g,"\\n")
+    .replace(/\u2028/g,"\\u2028")
+    .replace(/\u2029/g,"\\u2029");
+}
+
 function getBrandName(model){
   const brand = brands.find(item =>
     String(item.id) === String(model.brand_id)
@@ -1472,12 +1487,12 @@ function renderCart(){
 
           <div class="cart-item-actions">
             <div class="quantity-control">
-              <button onclick="changeCartQuantity('${product.id}',-1)">−</button>
+              <button onclick="changeCartQuantity('${escapeJSString(product.id)}',-1)">−</button>
               <span>${cartItem.qty}</span>
-              <button onclick="changeCartQuantity('${product.id}',1)">+</button>
+              <button onclick="changeCartQuantity('${escapeJSString(product.id)}',1)">+</button>
             </div>
 
-            <button class="remove-item" onclick="removeCartItem('${product.id}')">
+            <button class="remove-item" onclick="removeCartItem('${escapeJSString(product.id)}')">
               حذف المنتج
             </button>
           </div>
@@ -1748,7 +1763,7 @@ function renderBrands(){
 
     return `
       <div class="brand-card ${active ? "active" : ""}"
-           onclick="selectBrand('${escapeHTML(brand.id)}')">
+           onclick="selectBrand('${escapeJSString(brand.id)}')">
         <div class="brand-symbol">${escapeHTML(brand.name.charAt(0))}</div>
         <strong>${escapeHTML(brand.name)}</strong>
         <small>${count} موديل</small>
@@ -1831,7 +1846,7 @@ function renderModels(){
 
     return `
       <div class="model-card ${active ? "active" : ""}"
-           onclick="selectModel('${model.id}')">
+           onclick="selectModel('${escapeJSString(model.id)}')">
         <div>
           <strong>${escapeHTML(model.name)}</strong>
           <small>${count} كفر متاح</small>
@@ -1952,7 +1967,7 @@ function renderProducts(){
 
     return `
       <article class="product-card" id="product-${item.id}">
-        <div class="product-image" onclick="openProduct('${item.id}')">
+        <div class="product-image" onclick="openProduct('${escapeJSString(item.id)}')">
           ${image
             ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
             : ""
@@ -1969,16 +1984,16 @@ function renderProducts(){
             <div class="product-price">${formatPrice(item.price)}</div>
 
             <div class="product-buttons">
-              <button class="add-cart-btn" onclick="addToCart('${item.id}')">
+              <button class="add-cart-btn" onclick="addToCart('${escapeJSString(item.id)}')">
                 + السلة
               </button>
-              <button class="order-btn" onclick="orderProduct('${item.id}')">
+              <button class="order-btn" onclick="orderProduct('${escapeJSString(item.id)}')">
                 اطلب الآن
               </button>
             </div>
             <div class="product-extra-actions">
-              <button class="${isFavorite(item.id) ? "active" : ""}" onclick="toggleFavorite('${item.id}')">${isFavorite(item.id) ? "♥ محفوظ" : "♡ المفضلة"}</button>
-              <button class="${isCompared(item.id) ? "active" : ""}" onclick="toggleCompare('${item.id}')">${isCompared(item.id) ? "✓ بالمقارنة" : "⇄ قارن"}</button>
+              <button class="${isFavorite(item.id) ? "active" : ""}" onclick="toggleFavorite('${escapeJSString(item.id)}')">${isFavorite(item.id) ? "♥ محفوظ" : "♡ المفضلة"}</button>
+              <button class="${isCompared(item.id) ? "active" : ""}" onclick="toggleCompare('${escapeJSString(item.id)}')">${isCompared(item.id) ? "✓ بالمقارنة" : "⇄ قارن"}</button>
             </div>
           </div>
         </div>
