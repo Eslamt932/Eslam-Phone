@@ -2385,7 +2385,7 @@ function openProductFromLink(productId){
   if(alreadySeen){intro.remove();return;}
   try{sessionStorage.setItem("islamPhoneIntroSeen","1");}catch(_){}
   const finish=()=>{intro.classList.add("is-leaving");setTimeout(()=>intro.remove(),800);};
-  window.setTimeout(finish,2600);
+  window.setTimeout(finish,3250);
 })();
 
 /* ==========================================
