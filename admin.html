@@ -70,6 +70,18 @@ main{max-width:1180px}
 .admin-filter{max-width:430px;margin:0 0 12px}
 @media(max-width:600px){.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .wide{grid-column:auto}.box{padding:15px}.tabs{position:static}}
 
+
+.orders-summary,.analytics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.orders-summary .stat,.analytics-summary .stat{background:#f7f8fa;border:1px solid #e7eaf0;border-radius:12px;padding:13px}
+.orders-summary strong,.analytics-summary strong{display:block;font-size:22px;color:#172438;margin-top:6px}
+.order-card{border:1px solid #e6e9ef;background:#fff;border-radius:13px;padding:14px;margin:10px 0}
+.order-card-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.order-card pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f8fa;padding:10px;border-radius:9px;font-size:11px}
+.event-row{display:grid;grid-template-columns:minmax(90px,1fr) 2fr 45px;gap:10px;align-items:center;margin:10px 0;font-size:12px}
+.event-track{height:9px;background:#eceff3;border-radius:20px;overflow:hidden}
+.event-fill{height:100%;background:linear-gradient(90deg,#d8b56d,#a98138);border-radius:20px}
+@media(max-width:600px){.orders-summary,.analytics-summary{grid-template-columns:1fr 1fr}.event-row{grid-template-columns:85px 1fr 30px}}
+
 </style>
 </head>
 <body>
@@ -221,6 +233,8 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div class="box">
 <h2>إدارة الطلبات</h2>
 <button class="secondary" id="refreshOrdersBtn">تحديث الطلبات</button>
+<div class="orders-summary"><div class="stat">إجمالي الطلبات<strong id="ordersTotal">0</strong></div><div class="stat">طلبات اليوم<strong id="ordersToday">—</strong></div><div class="stat">آخر تحديث<strong id="ordersUpdated">—</strong></div></div>
+<input id="ordersSearch" class="admin-filter" placeholder="ابحث في الطلبات..." oninput="renderOrders()">
 <div id="ordersList"></div>
 <p><small>تظهر الطلبات التي تم حفظها بالفعل في جدول orders. يلزم ربط واجهة الشراء بالجدول حتى يتم تسجيل الطلبات الجديدة.</small></p>
 </div>
@@ -230,12 +244,9 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div class="box">
 <h2>إحصائيات الموقع</h2>
 <button class="secondary" id="refreshAnalyticsBtn">تحديث الإحصائيات</button>
-<div class="stat-grid">
-<div class="stat">الأحداث<strong id="statEvents">0</strong></div>
-<div class="stat">مشاهدات المنتجات<strong id="statViews">0</strong></div>
-<div class="stat">النقرات<strong id="statClicks">0</strong></div>
-</div>
-<div id="analyticsList"></div>
+<div class="analytics-summary"><div class="stat">الأحداث<strong id="statEvents">0</strong></div><div class="stat">مشاهدات المنتجات<strong id="statViews">0</strong></div><div class="stat">النقرات<strong id="statClicks">0</strong></div></div>
+<h3>توزيع أنواع الأحداث</h3><div id="analyticsBreakdown"></div>
+<h3>أحدث الأحداث المسجلة</h3><div id="analyticsList"></div>
 <p><small>الإحصائيات تعتمد على الأحداث التي يسجلها الموقع في جدول site_analytics.</small></p>
 </div>
 </div>
@@ -714,30 +725,73 @@ async function loadGenericTable(table,target){
  }
 }
 
-async function loadOrders(){
- await loadGenericTable("orders","ordersList");
- const {data,error}=await db.from("orders").select("*");
- if(!error)$("dashOrders").textContent=(data||[]).length;
-}
 
+let adminOrders=[];
+function orderDate(row){
+ const value=row.created_at||row.createdAt||row.date||row.order_date||row.inserted_at;
+ if(!value)return null;const d=new Date(value);return Number.isNaN(d.getTime())?null:d;
+}
+function renderOrders(){
+ const area=$("ordersList");if(!area)return;area.innerHTML="";
+ const term=($("ordersSearch")?.value||"").trim().toLowerCase();
+ const rows=adminOrders.filter(row=>JSON.stringify(row).toLowerCase().includes(term));
+ if(!rows.length){area.textContent=adminOrders.length?"لا توجد طلبات مطابقة للبحث.":"لا توجد طلبات محفوظة في الجدول حتى الآن.";return;}
+ rows.forEach((row,index)=>{
+  const card=document.createElement("article");card.className="order-card";
+  const head=document.createElement("div");head.className="order-card-head";
+  const title=document.createElement("strong");title.textContent="طلب "+String(row.id??(index+1));
+  const date=orderDate(row);const stamp=document.createElement("small");stamp.textContent=date?date.toLocaleString("ar-EG"):"تاريخ غير متاح";
+  head.append(title,stamp);card.appendChild(head);
+  const pre=document.createElement("pre");pre.textContent=Object.entries(row).map(([key,value])=>key+": "+(value===null?"—":typeof value==="object"?JSON.stringify(value):String(value))).join("\n");
+  card.appendChild(pre);area.appendChild(card);
+ });
+}
+async function loadOrders(){
+ const area=$("ordersList");area.textContent="جاري تحميل الطلبات...";
+ try{
+  const {data,error}=await db.from("orders").select("*").limit(500);
+  if(error)throw error;
+  adminOrders=data||[];
+  $("ordersTotal").textContent=adminOrders.length;
+  const today=new Date();const todayKey=today.toLocaleDateString("en-CA");
+  const todayCount=adminOrders.filter(row=>{const d=orderDate(row);return d&&d.toLocaleDateString("en-CA")===todayKey;}).length;
+  const hasDates=adminOrders.some(row=>orderDate(row));
+  $("ordersToday").textContent=hasDates?todayCount:"—";
+  $("ordersUpdated").textContent=new Date().toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  $("dashOrders").textContent=adminOrders.length;
+  renderOrders();
+ }catch(e){area.textContent="تعذر تحميل الطلبات: "+e.message;}
+}
 async function loadAnalytics(){
  try{
-  const {data,error}=await db.from("site_analytics").select("*").limit(500);
+  const {data,error}=await db.from("site_analytics").select("*").limit(1000);
   if(error)throw error;
   const rows=data||[];
+  const typeOf=row=>String(row.event_type||row.event||row.action||"غير محدد");
+  const views=rows.filter(r=>/view|مشاهد/i.test(typeOf(r))).length;
+  const clicks=rows.filter(r=>/click|نقر/i.test(typeOf(r))).length;
   $("statEvents").textContent=rows.length;
-  $("statViews").textContent=rows.filter(r=>
-   String(r.event_type||"").toLowerCase().includes("view")).length;
-  $("statClicks").textContent=rows.filter(r=>
-   String(r.event_type||"").toLowerCase().includes("click")).length;
-  $("analyticsList").innerHTML="";
-  rows.slice(0,30).forEach(row=>{
-   const item=document.createElement("div");
-   item.className="item";
-   const pre=document.createElement("pre");
-   pre.textContent=JSON.stringify(row,null,2);
-   item.appendChild(pre);
-   $("analyticsList").appendChild(item);
+  $("statViews").textContent=views;
+  $("statClicks").textContent=clicks;
+  const counts={};rows.forEach(r=>{const key=typeOf(r);counts[key]=(counts[key]||0)+1;});
+  const breakdown=$("analyticsBreakdown");breakdown.innerHTML="";
+  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  if(!sorted.length)breakdown.textContent="لا توجد أحداث مسجلة حتى الآن.";
+  const max=Math.max(1,...sorted.map(x=>x[1]));
+  sorted.slice(0,12).forEach(([name,count])=>{
+   const line=document.createElement("div");line.className="event-row";
+   const label=document.createElement("span");label.textContent=name;
+   const track=document.createElement("div");track.className="event-track";
+   const fill=document.createElement("div");fill.className="event-fill";fill.style.width=(count/max*100)+"%";track.appendChild(fill);
+   const value=document.createElement("strong");value.textContent=count;
+   line.append(label,track,value);breakdown.appendChild(line);
+  });
+  const list=$("analyticsList");list.innerHTML="";
+  if(!rows.length)list.textContent="لا توجد بيانات لعرضها.";
+  rows.slice().reverse().slice(0,30).forEach(row=>{
+   const item=document.createElement("div");item.className="item";
+   const pre=document.createElement("pre");pre.textContent=Object.entries(row).map(([key,value])=>key+": "+(value===null?"—":typeof value==="object"?JSON.stringify(value):String(value))).join("\n");
+   item.appendChild(pre);list.appendChild(item);
   });
  }catch(e){message("تعذر تحميل الإحصائيات: "+e.message);}
 }
