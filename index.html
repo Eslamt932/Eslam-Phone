@@ -233,24 +233,25 @@ const SUPABASE_KEY =
   
 const whatsapp = "201062452243";  
   
-let db;  
-let allCovers = [];  
-let allModels = [];  
-  
-const modelSearch = document.getElementById("modelSearch");  
-  
-if (modelSearch) {  
-  modelSearch.addEventListener("input", function () {  
-    const searchText = this.value.trim().toLowerCase();  
-  
-    const filteredModels = allModels.filter(model =>  
-      String(model.name || "").toLowerCase().includes(searchText)  
-    );  
-  
-    renderModels(filteredModels);  
-  });  
-}  
-  
+  let db;
+let allCovers = [];
+let allModels = [];
+
+const modelSearch = document.getElementById("modelSearch");
+
+if (modelSearch) {
+  modelSearch.addEventListener("input", function () {
+    const searchText = this.value.trim().toLowerCase();
+
+    statusBox.textContent = "تم رصد الكتابة: " + this.value;
+
+    const filteredModels = allModels.filter(model =>
+      String(model.name || "").toLowerCase().includes(searchText)
+    );
+
+    renderModels(filteredModels);
+  });
+}
 function showError(message) {  
   statusBox.textContent = message;  
   console.error(message);  
