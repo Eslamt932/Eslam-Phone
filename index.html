@@ -262,14 +262,29 @@ a{text-decoration:none;color:inherit}
 .products-section{background:#fff}
 .products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .product-card{
-  background:#fff;border:1px solid #eeeae2;
-  border-radius:19px;overflow:hidden;transition:.25s;position:relative;
+  --tilt-x:0deg;
+  --tilt-y:0deg;
+  background:rgba(255,255,255,.82);
+  border:1px solid rgba(216,181,109,.24);
+  border-radius:19px;overflow:hidden;
+  transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease;
+  position:relative;isolation:isolate;
+  transform:perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 24px rgba(16,24,39,.045);
 }
+.product-card:before{
+  content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.72),transparent 42%,rgba(216,181,109,.055));
+  opacity:.72;transition:opacity .28s ease;
+}
+.product-card>*{position:relative;z-index:1}
 .product-card:hover{
-  transform:translateY(-5px);
-  box-shadow:0 15px 35px rgba(16,24,39,.1);
-  border-color:#e0d2b5;
+  transform:perspective(900px) translateY(-6px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  box-shadow:0 18px 42px rgba(16,24,39,.13),0 0 0 1px rgba(216,181,109,.12);
+  border-color:rgba(216,181,109,.58);
 }
+.product-card:hover:before{opacity:1}
 .product-image{
   height:220px;background:#f5f4f1;
   display:grid;place-items:center;overflow:hidden;position:relative;cursor:pointer;
@@ -320,8 +335,17 @@ a{text-decoration:none;color:inherit}
 .modal.show{display:flex}
 .modal-box{
   width:min(780px,100%);max-height:90vh;overflow:auto;
-  background:#fff;border-radius:22px;position:relative;
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(216,181,109,.32);
+  border-radius:22px;position:relative;
   display:grid;grid-template-columns:1fr 1fr;
+  box-shadow:0 28px 90px rgba(0,0,0,.28);
+  animation:cinematicModalIn .42s cubic-bezier(.2,.75,.25,1) both;
+  transform-origin:center;
+}
+@keyframes cinematicModalIn{
+  from{opacity:0;transform:translateY(18px) scale(.965);filter:blur(5px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
 }
 .modal-image{background:#f4f2ed;min-height:330px;display:grid;place-items:center}
 .modal-image img{width:100%;height:100%;max-height:470px;object-fit:contain}
@@ -2397,6 +2421,32 @@ function openProductFromLink(productId){
   try{sessionStorage.setItem("islamPhoneIntroSeen","1");}catch(_){}
   const finish=()=>{intro.classList.add("is-leaving");setTimeout(()=>intro.remove(),750);};
   window.setTimeout(finish,2250);
+})();
+
+/* Subtle 3D product-card tilt for pointer devices only */
+(function enableProductTilt(){
+  if(!window.matchMedia||!window.matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+  const grid=document.getElementById("productsGrid");
+  if(!grid)return;
+  grid.addEventListener("pointermove",event=>{
+    const card=event.target.closest(".product-card");
+    if(!card||!grid.contains(card))return;
+    const rect=card.getBoundingClientRect();
+    const x=(event.clientX-rect.left)/rect.width-.5;
+    const y=(event.clientY-rect.top)/rect.height-.5;
+    card.style.setProperty("--tilt-x",(-y*4).toFixed(2)+"deg");
+    card.style.setProperty("--tilt-y",(x*4).toFixed(2)+"deg");
+  });
+  const resetCard=card=>{
+    if(!card)return;
+    card.style.setProperty("--tilt-x","0deg");
+    card.style.setProperty("--tilt-y","0deg");
+  };
+  grid.addEventListener("pointerout",event=>{
+    const card=event.target.closest(".product-card");
+    if(card&&(!event.relatedTarget||!card.contains(event.relatedTarget)))resetCard(card);
+  });
+  grid.addEventListener("pointerleave",()=>grid.querySelectorAll(".product-card").forEach(resetCard));
 })();
 
 /* ==========================================
