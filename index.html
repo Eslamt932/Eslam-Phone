@@ -568,6 +568,36 @@ a{text-decoration:none;color:inherit}
   .product-price{font-size:12px}
   .product-buttons button{font-size:8px;padding:7px 5px}
 }
+
+/* Premium catalog upgrades */
+.promo-section{padding:26px 0 8px;background:var(--cream)}
+.promo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.promo-card{position:relative;display:flex;align-items:center;min-height:165px;overflow:hidden;border-radius:20px;padding:22px;background:linear-gradient(120deg,#172438,#263b53);color:#fff;box-shadow:var(--shadow)}
+.promo-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #d8b56d55;border-radius:50%;left:-45px;top:-75px;box-shadow:0 0 0 20px #d8b56d12,0 0 0 45px #d8b56d0a}
+.promo-copy{position:relative;z-index:1;max-width:72%}
+.promo-copy small{color:var(--gold2);font-weight:800;font-size:10px}
+.promo-copy h3{font-size:20px;margin:7px 0;line-height:1.5}
+.promo-copy p{font-size:11px;color:#d0d6df;margin:0 0 12px;line-height:1.8}
+.promo-copy a{display:inline-block;background:var(--gold2);color:var(--navy);padding:8px 14px;border-radius:9px;font-size:10px;font-weight:900}
+.promo-image{position:absolute;left:15px;top:12px;width:31%;height:calc(100% - 24px);object-fit:contain;border-radius:12px;z-index:1}
+.promo-dots{display:flex;justify-content:center;gap:6px;padding:12px}
+.promo-dot{width:7px;height:7px;border-radius:50%;background:#c8c0b0}
+.promo-dot.active{width:22px;border-radius:8px;background:var(--gold)}
+.featured-section{background:#f4f1e9;padding-top:45px;padding-bottom:45px}
+.featured-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.featured-card{background:#fff;border:1px solid var(--line);border-radius:17px;overflow:hidden;transition:.25s}
+.featured-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.featured-card .product-image{height:185px}
+.featured-tag{position:absolute;top:10px;left:10px;background:var(--gold2);color:var(--navy);border-radius:20px;padding:5px 9px;font-size:9px;font-weight:900}
+.featured-card .product-info{padding:12px}
+.catalog-filters{background:#faf9f6;border:1px solid var(--line);border-radius:17px;padding:15px;margin:-5px 0 22px;display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr 1fr;gap:9px;align-items:end}
+.catalog-filters label{display:block;font-size:10px;font-weight:800;color:#78613b;margin-bottom:5px}
+.catalog-filters select,.catalog-filters input{width:100%;min-width:0;border:1px solid #e5dfd3;border-radius:9px;padding:10px;background:#fff;color:var(--text);font:inherit;font-size:11px;outline-color:var(--gold)}
+.filter-price{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.filter-reset{border:0;border-radius:9px;background:var(--navy);color:#fff;padding:10px;font:inherit;font-size:10px;font-weight:800}
+@media(max-width:850px){.catalog-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.promo-grid{grid-template-columns:1fr}.promo-card{min-height:155px}.promo-copy{max-width:72%}.promo-copy h3{font-size:17px}.promo-image{width:28%}.catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:11px}.featured-card .product-image{height:155px}.featured-section{padding:34px 0}}
+
 </style>
 </head>
 
@@ -626,6 +656,23 @@ a{text-decoration:none;color:inherit}
       <div class="hero-visual">
         <div class="hero-circle"><div class="hero-phone"></div></div>
       </div>
+    </div>
+  </section>
+
+
+  <section class="promo-section" id="promoBanners">
+    <div class="container">
+      <div class="promo-grid" id="bannerSlides">
+        <article class="promo-card"><div class="promo-copy"><small>ISLAM PHONE</small><h3>اختار إكسسوارات موبايلك بسهولة</h3><p>تصفح الكتالوج واكتشف المتاح لموديل هاتفك.</p><a href="#brands">ابدأ التسوق</a></div></article>
+        <article class="promo-card"><div class="promo-copy"><small>خدمة أسرع وأسهل</small><h3>مش لاقي المنتج؟</h3><p>ابعتلنا طلبك مباشرة وهنساعدك.</p><a href="#contact">تواصل معنا</a></div></article>
+      </div>
+      <div class="promo-dots" id="bannerDots" hidden></div>
+    </div>
+  </section>
+  <section class="section featured-section" id="featured">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">اختيارات من الكتالوج</div><h2 class="section-title">منتجات مميزة</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى Islam Phone</div></div><a class="tool-btn" href="#brands">تصفح الكتالوج ←</a></div>
+      <div class="featured-grid" id="featuredGrid"><div class="loading"><div class="spinner"></div>جاري تجهيز المنتجات...</div></div>
     </div>
   </section>
 
@@ -710,6 +757,15 @@ a{text-decoration:none;color:inherit}
           <div class="section-subtitle" id="productsSubtitle">اختار موديل هاتفك لمشاهدة الكفرات</div>
         </div>
         <div class="count-label" id="productCount"></div>
+      </div>
+
+
+      <div class="catalog-filters" aria-label="فلاتر الكتالوج">
+        <div><label for="filterBrand">الشركة</label><select id="filterBrand" onchange="onCatalogBrandFilter(this.value)"><option value="">كل الشركات</option></select></div>
+        <div><label for="filterModel">الموديل</label><select id="filterModel" onchange="onCatalogModelFilter(this.value)"><option value="">كل الموديلات</option></select></div>
+        <div><label>السعر (جنيه)</label><div class="filter-price"><input id="filterMinPrice" type="number" min="0" placeholder="من" oninput="renderProducts()"><input id="filterMaxPrice" type="number" min="0" placeholder="إلى" oninput="renderProducts()"></div></div>
+        <div><label for="filterSort">ترتيب المنتجات</label><select id="filterSort" onchange="renderProducts()"><option value="newest">الأحدث أولاً</option><option value="priceAsc">السعر: الأقل</option><option value="priceDesc">السعر: الأعلى</option><option value="name">الاسم</option></select></div>
+        <button class="filter-reset" type="button" onclick="resetCatalogFilters()">إعادة ضبط الفلاتر</button>
       </div>
 
       <div class="products-grid" id="productsGrid">
@@ -900,6 +956,7 @@ const db = window.supabase.createClient(
 let brands = [];
 let models = [];
 let covers = [];
+let banners = [];
 
 let selectedBrandId = null;
 let selectedModelId = null;
@@ -1447,10 +1504,11 @@ async function loadData(){
     '<div class="loading"><div class="spinner"></div>جاري تحميل الشركات...</div>';
 
   try{
-    const [brandsResult,modelsResult,coversResult] = await Promise.all([
+    const [brandsResult,modelsResult,coversResult,bannersResult] = await Promise.all([
       db.from("brands").select("*").order("name"),
       db.from("models").select("*").order("name"),
-      db.from("covers").select("*").order("id",{ascending:false})
+      db.from("covers").select("*").order("id",{ascending:false}),
+      db.from("banners").select("*").eq("is_active",true).order("sort_order",{ascending:true})
     ]);
 
     if(modelsResult.error) throw modelsResult.error;
@@ -1458,6 +1516,7 @@ async function loadData(){
 
     models = modelsResult.data || [];
     covers = coversResult.data || [];
+    banners = !bannersResult.error && Array.isArray(bannersResult.data) ? bannersResult.data : [];
 
     if(!brandsResult.error && brandsResult.data){
       brands = brandsResult.data;
@@ -1484,6 +1543,9 @@ async function loadData(){
     saveCart();
     renderBrands();
     renderModels();
+    renderCatalogFilterOptions();
+    renderBanners();
+    renderFeaturedProducts();
     renderProducts();
     renderCart();
     favorites=favorites.filter(id=>covers.some(p=>String(p.id)===String(id)));
@@ -1512,6 +1574,67 @@ async function loadData(){
     modelsGrid.innerHTML = "";
     productsGrid.innerHTML = "";
   }
+}
+
+
+function renderCatalogFilterOptions(){
+  const brandSelect=document.getElementById("filterBrand");
+  const modelSelect=document.getElementById("filterModel");
+  if(!brandSelect||!modelSelect)return;
+  const currentBrand=selectedBrandId===null?"":String(selectedBrandId);
+  brandSelect.innerHTML='<option value="">كل الشركات</option>'+brands.map(b=>'<option value="'+escapeHTML(b.id)+'">'+escapeHTML(b.name)+'</option>').join("");
+  brandSelect.value=currentBrand;
+  const brandId=currentBrand;
+  const modelList=models.filter(m=>!brandId||String(m.brand_id)===brandId||(!m.brand_id&&brands.some(b=>String(b.id)===brandId&&b.name===m.brand)));
+  modelSelect.innerHTML='<option value="">كل الموديلات</option>'+modelList.map(m=>'<option value="'+escapeHTML(m.id)+'">'+escapeHTML(m.name)+'</option>').join("");
+  modelSelect.value=selectedModelId===null?"":String(selectedModelId);
+}
+function onCatalogBrandFilter(value){
+  selectedBrandId=value||null;selectedModelId=null;
+  renderCatalogFilterOptions();renderBrands();renderModels();renderProducts();
+}
+function onCatalogModelFilter(value){
+  selectedModelId=value||null;
+  if(selectedModelId){
+    const model=getModelById(selectedModelId);
+    if(model&&model.brand_id)selectedBrandId=String(model.brand_id);
+  }
+  renderCatalogFilterOptions();renderBrands();renderModels();renderProducts();
+}
+function resetCatalogFilters(){
+  selectedBrandId=null;selectedModelId=null;
+  searchInput.value="";
+  ["filterMinPrice","filterMaxPrice"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("filterSort").value="newest";
+  renderCatalogFilterOptions();renderBrands();renderModels();renderProducts();
+}
+function bannerImageUrl(path){
+  if(!path)return "";
+  if(/^https?:\/\//i.test(String(path)))return String(path);
+  return db.storage.from("banners").getPublicUrl(String(path)).data?.publicUrl||"";
+}
+function renderBanners(){
+  const area=document.getElementById("bannerSlides"),dots=document.getElementById("bannerDots");
+  if(!area)return;
+  if(!banners.length){dots.hidden=true;return;}
+  area.innerHTML=banners.map((b,index)=>{
+    const image=bannerImageUrl(b.image_path);
+    const target=/^(https?:\/\/|#|\/)/i.test(String(b.button_url||""))?String(b.button_url):"#brands";
+    return '<article class="promo-card">'+(image?'<img class="promo-image" src="'+escapeHTML(image)+'" alt="'+escapeHTML(b.title||"عرض Islam Phone")+'" loading="lazy">':"")+
+      '<div class="promo-copy"><small>عرض من ISLAM PHONE</small><h3>'+escapeHTML(b.title||"عروض Islam Phone")+'</h3><p>'+escapeHTML(b.subtitle||"اكتشف أحدث المنتجات المتاحة لدينا.")+'</p><a href="'+escapeHTML(target)+'">'+escapeHTML(b.button_text||"اكتشف الآن")+'</a></div></article>';
+  }).join("");
+  dots.hidden=banners.length<2;
+  dots.innerHTML=banners.map((_,i)=>'<span class="promo-dot '+(i===0?"active":"")+'"></span>').join("");
+}
+function renderFeaturedProducts(){
+  const grid=document.getElementById("featuredGrid");
+  if(!grid)return;
+  const items=covers.slice(0,4);
+  if(!items.length){grid.innerHTML='<div class="empty-state">ستظهر المنتجات المميزة هنا بعد إضافة منتجات للكتالوج.</div>';return;}
+  grid.innerHTML=items.map(item=>{
+    const model=getModelById(item.model_id),image=getImageUrl(item);
+    return '<article class="featured-card"><div class="product-image" onclick="openProduct(\''+escapeHTML(item.id)+'\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">اختيار مميز</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\''+escapeHTML(item.id)+'\')">التفاصيل</button></div></div></article>';
+  }).join("");
 }
 
 /* ==========================================
@@ -1551,9 +1674,10 @@ function selectBrand(brandId){
 
   renderBrands();
   renderModels();
+  renderCatalogFilterOptions();
   renderProducts();
 
-  document.getElementById("modelsTitle").textContent =
+  document.getElementById("modelsTitle".textContent =
     "موديلات " + getSelectedBrandName();
 
   document.getElementById("modelsSubtitle").textContent =
@@ -1632,6 +1756,7 @@ function selectModel(modelId,productId = null){
   selectedModelId = modelId;
 
   renderModels();
+  renderCatalogFilterOptions();
   renderProducts();
 
   const model = getModelById(modelId);
@@ -1711,9 +1836,22 @@ function renderProducts(){
   document.getElementById("productCount").textContent =
     list.length + " منتج";
 
+  const minPrice=Number(document.getElementById("filterMinPrice")?.value||0);
+  const maxRaw=document.getElementById("filterMaxPrice")?.value;
+  const maxPrice=maxRaw===""||maxRaw===undefined?Infinity:Number(maxRaw);
+  list=list.filter(item=>{
+    const price=Number(item.price||0);
+    return price>=minPrice&&price<=maxPrice;
+  });
+  const sortMode=document.getElementById("filterSort")?.value||"newest";
+  if(sortMode==="priceAsc")list.sort((a,b)=>Number(a.price||0)-Number(b.price||0));
+  else if(sortMode==="priceDesc")list.sort((a,b)=>Number(b.price||0)-Number(a.price||0));
+  else if(sortMode==="name")list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
+  else list.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
+
   if(!list.length){
     productsGrid.innerHTML =
-      '<div class="empty-state"><strong>مفيش منتجات ظاهرة حاليًا</strong>اختار شركة وموديل، أو جرّب البحث باسم منتج تاني.</div>';
+      '<div class="empty-state"><strong>مفيش منتجات مطابقة للفلاتر</strong>جرّب تغيير الشركة أو الموديل أو نطاق السعر.</div>';
     return;
   }
 
