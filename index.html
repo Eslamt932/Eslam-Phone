@@ -263,15 +263,17 @@ let allModels = [];
 
 const modelSearch = document.getElementById("modelSearch");
 
-modelSearch.addEventListener("input", function () {
-  const searchText = this.value.trim().toLowerCase();
+if (modelSearch) {
+  modelSearch.addEventListener("input", function () {
+    const searchText = this.value.trim().toLowerCase();
 
-  const filteredModels = allModels.filter(model =>
-    model.name.toLowerCase().includes(searchText)
-  );
+    const filteredModels = allModels.filter(model =>
+      String(model.name || "").toLowerCase().includes(searchText)
+    );
 
-  renderModels(filteredModels);
-});
+    renderModels(filteredModels);
+  });
+}
 
 function showError(message) {
   statusBox.textContent = message;
