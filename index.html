@@ -1221,7 +1221,7 @@ function askCatalogAssistant(){
  if(!covers.length){answer.innerHTML='<div class="assistant-answer-note">الكتالوج لسه محمّلش المنتجات. جرّب تحديث الصفحة بعد لحظات.</div>';return;}
  const query=normalizeAssistantText(raw);
  const tokens=query.split(" ").filter(t=>t.length>1);
- const budgetMatch=query.match(/(?:اقل من|تحت|حدود|بحد اقصي|ميزانيه|بسعر)s*(d{2,7})/);
+ const budgetMatch=query.match(/(?:اقل من|تحت|حدود|بحد اقصي|ميزانيه|بسعر)\s*(\d{2,7})/);
  const maxBudget=budgetMatch?Number(budgetMatch[1]):null;
  const wantsCheapest=/اقل سعر|ارخص|الارخص|اقلهم/.test(query);
  const wantsExpensive=/اغلي|الاغلي|اعلي سعر/.test(query);
