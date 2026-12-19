@@ -259,6 +259,19 @@ const whatsapp = "201062452243";
 
 let db;
 let allCovers = [];
+let allModels = [];
+
+const modelSearch = document.getElementById("modelSearch");
+
+modelSearch.addEventListener("input", function () {
+  const searchText = this.value.trim().toLowerCase();
+
+  const filteredModels = allModels.filter(model =>
+    model.name.toLowerCase().includes(searchText)
+  );
+
+  renderModels(filteredModels);
+});
 
 function showError(message) {
   statusBox.textContent = message;
@@ -301,23 +314,8 @@ async function loadCatalog() {
       return;
     }
 
-    models.forEach(model => {
-      const btn = document.createElement("button");
-
-      btn.className = "model-btn";
-      btn.textContent = model.name;
-
-      btn.onclick = () => {
-        document.querySelectorAll(".model-btn").forEach(b => {
-          b.classList.remove("active");
-        });
-
-        btn.classList.add("active");
-        showCovers(model.id, model.name);
-      };
-
-      modelsBox.appendChild(btn);
-    });
+    allModels = models || [];
+renderModels(allModels);
 
     statusBox.textContent = "اختر موديل هاتفك لعرض الكفرات.";
 
@@ -326,6 +324,32 @@ async function loadCatalog() {
   }
 }
 
+function renderModels(models) {
+  modelsBox.innerHTML = "";
+
+  if (models.length === 0) {
+    modelsBox.textContent = "لا توجد موديلات مطابقة للبحث.";
+    return;
+  }
+
+  models.forEach(model => {
+    const btn = document.createElement("button");
+
+    btn.className = "model-btn";
+    btn.textContent = model.name;
+
+    btn.onclick = () => {
+      document.querySelectorAll(".model-btn").forEach(b => {
+        b.classList.remove("active");
+      });
+
+      btn.classList.add("active");
+      showCovers(model.id, model.name);
+    };
+
+    modelsBox.appendChild(btn);
+  });
+}
 function showCovers(modelId, modelName) {
   coversBox.innerHTML = "";
 
