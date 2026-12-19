@@ -5,30 +5,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Islam Phone | إسلام فون</title>
+
   <style>
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       font-family: Arial, sans-serif;
       background: #f4f6f9;
       color: #172033;
     }
+
     header {
       background: #101d35;
       color: white;
       text-align: center;
       padding: 28px 15px;
     }
+
     header h1 { margin: 0 0 10px; }
     header p { margin: 0; color: #d6dfef; }
-    main { max-width: 950px; margin: auto; padding: 20px 14px; }
-    h2 { margin-top: 12px; }
+
+    main {
+      max-width: 950px;
+      margin: auto;
+      padding: 20px 14px;
+    }
+
     #models {
       display: flex;
       flex-wrap: wrap;
       gap: 9px;
       margin: 15px 0 22px;
     }
+
     .model-btn {
       border: 1px solid #172d50;
       background: white;
@@ -37,15 +47,18 @@
       border-radius: 9px;
       cursor: pointer;
     }
+
     .model-btn.active {
       background: #172d50;
       color: white;
     }
+
     #covers {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
       gap: 14px;
     }
+
     .card {
       background: white;
       border-radius: 12px;
@@ -53,14 +66,21 @@
       box-shadow: 0 2px 9px #00000012;
       padding-bottom: 13px;
     }
+
     .card img {
       width: 100%;
       height: 175px;
       object-fit: contain;
-      background: #fff;
+      background: white;
     }
+
     .card h3, .card p { margin: 9px 12px; }
-    .price { color: #087b54; font-weight: bold; }
+
+    .price {
+      color: #087b54;
+      font-weight: bold;
+    }
+
     .order {
       display: block;
       margin: 12px;
@@ -71,7 +91,13 @@
       text-decoration: none;
       border-radius: 8px;
     }
-    #status { text-align: center; padding: 20px; color: #657087; }
+
+    #status {
+      text-align: center;
+      padding: 20px;
+      color: #657087;
+    }
+
     footer {
       text-align: center;
       padding: 22px;
@@ -81,6 +107,7 @@
     }
   </style>
 </head>
+
 <body>
 
 <header>
@@ -94,6 +121,7 @@
 
   <h2>الكفرات المتاحة</h2>
   <div id="covers"></div>
+
   <div id="status">جاري تحميل المنتجات...</div>
 </main>
 
@@ -103,25 +131,41 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL = "https://mnrkqdmcrtwhofmfdoh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-console.log("Supabase loaded:", !!window.supabase);
-console.log("Supabase URL:", SUPABASE_URL);
-statusBox.textContent = "اختبار المكتبة: " + !!window.supabase;
-const whatsapp = "201062452243";
-
 const modelsBox = document.getElementById("models");
 const coversBox = document.getElementById("covers");
 const statusBox = document.getElementById("status");
 
-let allCovers = [];
-let selectedModel = null;
+const SUPABASE_URL =
+  "https://mnrkqdmcrtwhfofmfdoh.supabase.co";
 
-async function loadCatalog() {statusBox.textContent = "بدأ تحميل المنتجات...";
+const SUPABASE_KEY =
+  "sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
+
+const whatsapp = "201062452243";
+
+let db;
+let allCovers = [];
+
+function showError(message) {
+  statusBox.textContent = message;
+  console.error(message);
+}
+
+async function loadCatalog() {
+  statusBox.textContent = "جاري تحميل المنتجات...";
+
   try {
+    if (!window.supabase) {
+      throw new Error("مكتبة Supabase لم يتم تحميلها. تحقق من الاتصال.");
+    }
+
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
     const { data: models, error } = await db
       .from("models")
       .select("*")
@@ -138,6 +182,7 @@ async function loadCatalog() {statusBox.textContent = "بدأ تحميل الم�
 
     allCovers = covers || [];
     modelsBox.innerHTML = "";
+    coversBox.innerHTML = "";
 
     if (!models || models.length === 0) {
       statusBox.textContent = "لا توجد موديلات مضافة حتى الآن.";
@@ -146,14 +191,15 @@ async function loadCatalog() {statusBox.textContent = "بدأ تحميل الم�
 
     models.forEach(model => {
       const btn = document.createElement("button");
+
       btn.className = "model-btn";
       btn.textContent = model.name;
 
       btn.onclick = () => {
-        selectedModel = model.id;
-        document.querySelectorAll(".model-btn").forEach(b =>
-          b.classList.remove("active")
-        );
+        document.querySelectorAll(".model-btn").forEach(b => {
+          b.classList.remove("active");
+        });
+
         btn.classList.add("active");
         showCovers(model.id, model.name);
       };
@@ -164,15 +210,16 @@ async function loadCatalog() {statusBox.textContent = "بدأ تحميل الم�
     statusBox.textContent = "اختر موديل هاتفك لعرض الكفرات.";
 
   } catch (error) {
-  statusBox.textContent = "خطأ في الاتصال: " + error.message;
-  console.error(error);
-} 
+    showError("خطأ في الاتصال: " + (error.message || error));
+  }
 }
 
 function showCovers(modelId, modelName) {
   coversBox.innerHTML = "";
 
-  const items = allCovers.filter(item => item.model_id === modelId);
+  const items = allCovers.filter(item =>
+    String(item.model_id) === String(modelId)
+  );
 
   if (items.length === 0) {
     statusBox.textContent = "لا توجد كفرات مضافة لهذا الموديل حاليًا.";
@@ -182,16 +229,19 @@ function showCovers(modelId, modelName) {
   statusBox.textContent = "";
 
   items.forEach(item => {
-    const imageUrl = item.image_path
-      ? db.storage.from("covers").getPublicUrl(item.image_path).data.publicUrl
-      : "";
-
     const card = document.createElement("div");
     card.className = "card";
 
     const img = document.createElement("img");
     img.alt = item.name;
-    if (imageUrl) img.src = imageUrl;
+
+    if (item.image_path) {
+      const { data } = db.storage
+        .from("covers")
+        .getPublicUrl(item.image_path);
+
+      img.src = data.publicUrl;
+    }
 
     const title = document.createElement("h3");
     title.textContent = item.name;
@@ -201,14 +251,21 @@ function showCovers(modelId, modelName) {
 
     const price = document.createElement("p");
     price.className = "price";
-    price.textContent = Number(item.price).toLocaleString("ar-EG") + " جنيه";
+    price.textContent =
+      Number(item.price).toLocaleString("ar-EG") + " جنيه";
 
     const order = document.createElement("a");
     order.className = "order";
     order.textContent = "اطلب عبر واتساب";
-    const message = `أريد طلب ${item.name} لهاتف ${modelName} بسعر ${item.price} جنيه`;
-    order.href = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+
+    const message =
+      `أريد طلب ${item.name} لهاتف ${modelName} بسعر ${item.price} جنيه`;
+
+    order.href =
+      `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+
     order.target = "_blank";
+    order.rel = "noopener noreferrer";
 
     card.append(img, title, model, price, order);
     coversBox.appendChild(card);
@@ -217,5 +274,6 @@ function showCovers(modelId, modelName) {
 
 loadCatalog();
 </script>
+
 </body>
 </html>
