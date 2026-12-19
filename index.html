@@ -161,14 +161,9 @@ a{text-decoration:none;color:inherit}
   box-shadow:0 0 0 22px rgba(216,181,109,.035),0 0 70px rgba(216,181,109,.1);
 }
 .hero-circle:after{
-  content:"";position:absolute;inset:-13px;border:1px solid rgba(216,181,109,.28);
+  content:"";position:absolute;inset:-13px;border:1px solid rgba(240,215,159,.48);
   border-radius:50%;pointer-events:none;
-  box-shadow:0 0 14px rgba(216,181,109,.10);
-  animation:heroRingPulse 2.8s ease-in-out infinite;
-}
-@keyframes heroRingPulse{
-  0%,100%{opacity:.28;transform:scale(.985)}
-  50%{opacity:.78;transform:scale(1.025)}
+  box-shadow:0 0 8px rgba(216,181,109,.22),0 0 20px rgba(216,181,109,.16),0 0 34px rgba(216,181,109,.08);
 }
 .hero-phone{
   width:105px;height:190px;border-radius:24px;
@@ -714,7 +709,7 @@ a{text-decoration:none;color:inherit}
 @keyframes introOrbit{from{transform:scale(.72);opacity:0}35%{opacity:1}to{transform:scale(1.12);opacity:0}}
 @keyframes introLine{to{width:190px}}
 @keyframes introFade{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark, .hero-circle:after,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
 
 </style>
 </head>
