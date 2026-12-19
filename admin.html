@@ -3,43 +3,60 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Islam Phone - لوحة التحكم</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Islam Phone | لوحة الإدارة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{--navy:#101d35;--navy2:#203b61;--gold:#c9a45c;--bg:#f3f5f9;--text:#172033}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f4f8;color:#172033}
-header{background:#101d35;color:white;text-align:center;padding:22px}
-main{max-width:850px;margin:20px auto;padding:15px}
-.box{background:white;padding:18px;margin-bottom:16px;border-radius:12px;box-shadow:0 2px 8px #0001}
-h2{font-size:20px}
-input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:8px;font-size:15px}
-input,select{border:1px solid #ccd2dc}
-button{border:0;background:#172d50;color:white;cursor:pointer}
-button:disabled{opacity:.6;cursor:not-allowed}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--navy2));color:white;text-align:center;padding:24px 15px;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:27px;letter-spacing:2px}
+header p{margin:8px 0 0;color:#e6d3ad}
+main{max-width:1100px;margin:22px auto;padding:12px}
+.box{background:white;padding:19px;margin-bottom:17px;border-radius:15px;box-shadow:0 4px 18px #101d3510}
+h2{font-size:19px;margin:0 0 15px;color:var(--navy)}
+input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:9px;font-size:15px}
+input,select,textarea{border:1px solid #d6dce6;background:white;color:var(--text)}
+textarea{min-height:80px;resize:vertical}
+button{border:0;background:var(--navy);color:white;cursor:pointer;font-weight:bold}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.gold{background:var(--gold);color:#172033}
 button.danger{background:#b83232}
 button.secondary{background:#68758a}
-.hidden{display:none}
-.item{padding:12px;border:1px solid #ddd;border-radius:9px;margin:9px 0}
-#message{padding:12px;text-align:center;color:#176b45;line-height:1.7}
-img.qr{max-width:220px;display:block;margin:15px auto}
+.hidden{display:none!important}
+#message{padding:13px;text-align:center;color:#176b45;line-height:1.7;font-weight:bold}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:17px}
+.tabs button{font-size:14px;padding:13px 5px}
+.tabs button.active{background:var(--gold);color:#172033}
+.panel{display:none}
+.panel.active{display:block}
+.item{padding:14px;border:1px solid #e0e4eb;border-radius:11px;margin:10px 0;background:white}
+.item small{display:block;color:#68758a;margin:6px 0}
+.item img{width:120px;height:120px;object-fit:cover;border-radius:9px;margin:8px 0}
+.brand-heading{background:#eaf7f1;color:#126b4b;padding:11px;border-radius:8px;margin-top:15px;font-weight:bold}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f4f6fa;border-radius:12px;padding:16px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#b18a43;margin-top:8px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.actions button{flex:1}
+label{display:block;margin-top:9px;font-size:14px}
+.qr{max-width:220px;display:block;margin:15px auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f6f8;padding:10px;border-radius:8px}
 small{color:#68758a}
-.brand-heading{
-  background:#eaf7f1;
-  color:#126b4b;
-  padding:12px;
-  border-radius:8px;
-  margin-top:15px;
-  font-weight:bold
+@media(max-width:600px){
+ main{padding:9px}.tabs{grid-template-columns:repeat(2,1fr)}
+ .row{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}
+ header h1{font-size:23px}
 }
-.item small{display:block;margin:6px 0}
 </style>
 </head>
 <body>
 
 <header>
 <h1>ISLAM PHONE</h1>
-<p>لوحة التحكم الخاصة</p>
+<p>لوحة الإدارة والتحكم</p>
 </header>
 
 <main>
@@ -54,41 +71,75 @@ small{color:#68758a}
 
 <section id="mfaBox" class="box hidden">
 <h2>التحقق بخطوتين</h2>
-<p id="mfaInstructions">افتح Google Authenticator وأدخل رمز التحقق.</p>
+<p id="mfaInstructions">أدخل رمز التحقق من تطبيق المصادقة.</p>
 <div id="qrArea"></div>
-<input id="otpCode" inputmode="numeric" autocomplete="one-time-code"
-placeholder="رمز التحقق المكون من 6 أرقام">
+<input id="otpCode" inputmode="numeric" maxlength="6"
+autocomplete="one-time-code" placeholder="رمز التحقق المكون من 6 أرقام">
 <button id="verifyBtn">تأكيد الرمز</button>
 </section>
 
 <section id="adminBox" class="hidden">
 
+<div class="tabs">
+<button class="active" data-tab="dashboard">الرئيسية</button>
+<button data-tab="products">المنتجات</button>
+<button data-tab="settings">إعدادات الموقع</button>
+<button data-tab="banners">البانرات</button>
+<button data-tab="orders">الطلبات</button>
+<button data-tab="analytics">الإحصائيات</button>
+</div>
+
+<div id="dashboard" class="panel active">
+<div class="box">
+<h2>مرحبًا بك في لوحة Islam Phone</h2>
+<p>إدارة المنتجات وبيانات الموقع من مكان واحد.</p>
+<div class="stat-grid">
+<div class="stat">الموديلات<strong id="dashModels">0</strong></div>
+<div class="stat">الكفرات<strong id="dashCovers">0</strong></div>
+<div class="stat">الطلبات<strong id="dashOrders">0</strong></div>
+</div>
+</div>
+<div class="box">
+<h2>اختصارات سريعة</h2>
+<button class="gold" onclick="switchTab('products')">إدارة المنتجات</button>
+<button onclick="switchTab('settings')">إعدادات الموقع</button>
+<button onclick="switchTab('orders')">عرض الطلبات</button>
+</div>
+</div>
+
+<div id="products" class="panel">
+
 <div class="box">
 <h2>إضافة موديل هاتف</h2>
-
-<label for="brandSelect">الشركة</label>
+<label>الشركة</label>
 <select id="brandSelect">
 <option value="">اختر الشركة</option>
-<option value="Samsung">Samsung</option>
-<option value="OPPO">OPPO</option>
-<option value="Realme">Realme</option>
-<option value="أخرى">أخرى</option>
+<option>Samsung</option>
+<option>OPPO</option>
+<option>Realme</option>
+<option>Xiaomi</option>
+<option>Infinix</option>
+<option>TECNO</option>
+<option>Apple</option>
+<option>أخرى</option>
 </select>
-
+<input id="customBrand" placeholder="أو اكتب اسم شركة جديدة">
 <input id="modelName" placeholder="اسم الموديل مثال: A15">
 <button id="addModelBtn">إضافة الموديل</button>
 </div>
 
 <div class="box">
 <h2>إضافة كفر جديد</h2>
-<select id="modelSelect">
-<option value="">اختر موديل الهاتف</option>
-</select>
+<select id="modelSelect"><option value="">اختر موديل الهاتف</option></select>
 <input id="coverName" placeholder="اسم الكفر">
 <input id="coverPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
+<textarea id="coverDescription" placeholder="وصف المنتج"></textarea>
+<input id="coverCode" placeholder="كود المنتج">
 <label>صورة الكفر</label>
 <input id="coverImage" type="file" accept="image/jpeg,image/png,image/webp">
-<small>الحد الأقصى لحجم الصورة 5 ميجابايت.</small>
+<label><input id="coverFeatured" type="checkbox" style="width:auto"> منتج مميز</label>
+<label><input id="coverAvailable" type="checkbox" checked style="width:auto"> متوفر للبيع</label>
+<small>الحد الأقصى للصورة 5 ميجابايت.</small>
 <button id="addCoverBtn">إضافة الكفر</button>
 </div>
 
@@ -101,473 +152,530 @@ placeholder="رمز التحقق المكون من 6 أرقام">
 <h2>الكفرات الموجودة</h2>
 <div id="coversList"></div>
 </div>
+</div>
+
+<div id="settings" class="panel">
+<div class="box">
+<h2>إعدادات الموقع</h2>
+<p>بيانات الموقع الأساسية وروابط التواصل.</p>
+<label>اسم الموقع</label>
+<input id="settingSiteName" placeholder="Islam Phone">
+<label>رقم واتساب</label>
+<input id="settingWhatsapp" placeholder="01062452243">
+<label>رقم الهاتف</label>
+<input id="settingPhone" placeholder="01007442521">
+<label>العنوان</label>
+<input id="settingAddress" placeholder="هربيط حي الشيخ عيسى">
+<label>رابط صفحة Facebook</label>
+<input id="settingFacebook" type="url" placeholder="https://www.facebook.com/...">
+<button class="gold" id="saveSettingsBtn">حفظ الإعدادات</button>
+</div>
+</div>
+
+<div id="banners" class="panel">
+<div class="box">
+<h2>إدارة البانرات</h2>
+<p>عرض سجلات البانرات الموجودة في قاعدة البيانات.</p>
+<button class="secondary" id="refreshBannersBtn">تحديث البانرات</button>
+<div id="bannersList"></div>
+<p><small>إضافة وتعديل البانرات تحتاج مطابقة أعمدة جدول banners قبل تفعيلها؛ لن نرسل بيانات بأسماء أعمدة غير مؤكدة.</small></p>
+</div>
+</div>
+
+<div id="orders" class="panel">
+<div class="box">
+<h2>إدارة الطلبات</h2>
+<button class="secondary" id="refreshOrdersBtn">تحديث الطلبات</button>
+<div id="ordersList"></div>
+<p><small>تظهر الطلبات التي تم حفظها بالفعل في جدول orders. يلزم ربط واجهة الشراء بالجدول حتى يتم تسجيل الطلبات الجديدة.</small></p>
+</div>
+</div>
+
+<div id="analytics" class="panel">
+<div class="box">
+<h2>إحصائيات الموقع</h2>
+<button class="secondary" id="refreshAnalyticsBtn">تحديث الإحصائيات</button>
+<div class="stat-grid">
+<div class="stat">الأحداث<strong id="statEvents">0</strong></div>
+<div class="stat">مشاهدات المنتجات<strong id="statViews">0</strong></div>
+<div class="stat">النقرات<strong id="statClicks">0</strong></div>
+</div>
+<div id="analyticsList"></div>
+<p><small>الإحصائيات تعتمد على الأحداث التي يسجلها الموقع في جدول site_analytics.</small></p>
+</div>
+</div>
 
 <div class="box">
 <button id="logoutBtn" class="danger">تسجيل الخروج</button>
 </div>
-
 </section>
 </main>
 
 <script>
-const SUPABASE_URL = "https://mnrkqdmcrtwhfofmfdoh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
-const ADMIN_EMAIL = "eslamt932@gmail.com";
+const SUPABASE_URL="https://mnrkqdmcrtwhfofmfdoh.supabase.co";
+const SUPABASE_KEY="sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
+const ADMIN_EMAIL="eslamt932@gmail.com";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const $ = id => document.getElementById(id);
+let currentFactorId=null;
+let models=[];
+let covers=[];
 
-let currentFactorId = null;
-let currentChallengeId = null;
-let enrollmentPending = false;
-let models = [];
-let covers = [];
+function message(t){$("message").textContent=t;}
 
-function message(text){
-  $("message").textContent = text;
+function showOnly(id){
+ ["loginBox","mfaBox","adminBox"].forEach(x=>$(x).classList.add("hidden"));
+ if(id)$(id).classList.remove("hidden");
 }
 
-function showOnly(section){
-  ["loginBox","mfaBox","adminBox"].forEach(id=>{
-    $(id).classList.add("hidden");
-  });
-  if(section) $(section).classList.remove("hidden");
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
+
+function switchTab(tab){
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ $(tab).classList.add("active");
+ const button=document.querySelector('[data-tab="'+tab+'"]');
+ if(button)button.classList.add("active");
+ if(tab==="settings")loadSettings();
+ if(tab==="banners")loadGenericTable("banners","bannersList");
+ if(tab==="orders")loadOrders();
+ if(tab==="analytics")loadAnalytics();
+}
+
+document.querySelectorAll("[data-tab]").forEach(b=>{
+ b.onclick=()=>switchTab(b.dataset.tab);
+});
 
 async function beginMfa(){
-  const {data:assurance,error} =
-    await db.auth.mfa.getAuthenticatorAssuranceLevel();
+ const {data:assurance,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(error)throw error;
+ if(assurance.currentLevel==="aal2"){await openAdmin();return;}
 
-  if(error) throw error;
+ const {data:factors,error:factorError}=await db.auth.mfa.listFactors();
+ if(factorError)throw factorError;
 
-  if(assurance.currentLevel === "aal2"){
-    await openAdmin();
-    return;
-  }
+ const verified=(factors.totp||[]).find(f=>f.status==="verified");
+ $("qrArea").innerHTML="";
 
-  const {data:factors,error:factorError} =
-    await db.auth.mfa.listFactors();
-
-  if(factorError) throw factorError;
-
-  const verified = (factors.totp || []).find(
-    factor=>factor.status === "verified"
-  );
-
-  if(verified){
-    currentFactorId = verified.id;
-    enrollmentPending = false;
-    $("qrArea").innerHTML = "";
-    $("mfaInstructions").textContent =
-      "افتح Google Authenticator وأدخل الرمز الحالي.";
-  }else{
-    const {data,error:enrollError} =
-      await db.auth.mfa.enroll({
-        factorType:"totp",
-        issuer:"Islam Phone",
-        friendlyName:"Islam Phone Admin"
-      });
-
-    if(enrollError) throw enrollError;
-
-    currentFactorId = data.id;
-    enrollmentPending = true;
-
-    $("mfaInstructions").textContent =
-      "امسح رمز QR باستخدام Google Authenticator، ثم أدخل الرمز المكون من 6 أرقام.";
-
-    const qr = document.createElement("img");
-    qr.className = "qr";
-    qr.src = data.totp.qr_code;
-    qr.alt = "رمز تسجيل التحقق بخطوتين";
-
-    $("qrArea").innerHTML = "";
-    $("qrArea").appendChild(qr);
-
-    const secret = document.createElement("p");
-    secret.textContent = "المفتاح اليدوي: " + data.totp.secret;
-    $("qrArea").appendChild(secret);
-  }
-
-  showOnly("mfaBox");
-  message("مطلوب التحقق بخطوتين.");
+ if(verified){
+  currentFactorId=verified.id;
+  $("mfaInstructions").textContent="افتح تطبيق المصادقة وأدخل الرمز الحالي.";
+ }else{
+  const {data,error:enrollError}=await db.auth.mfa.enroll({
+   factorType:"totp",issuer:"Islam Phone",friendlyName:"Islam Phone Admin"
+  });
+  if(enrollError)throw enrollError;
+  currentFactorId=data.id;
+  $("mfaInstructions").textContent="امسح رمز QR باستخدام تطبيق المصادقة ثم أدخل الرمز.";
+  const img=document.createElement("img");
+  img.className="qr";img.src=data.totp.qr_code;img.alt="رمز التحقق";
+  $("qrArea").appendChild(img);
+ }
+ showOnly("mfaBox");
+ message("مطلوب التحقق بخطوتين.");
 }
 
 async function verifyMfa(){
-  const code = $("otpCode").value.trim();
-
-  if(!/^\d{6}$/.test(code)){
-    message("اكتب رمز التحقق المكون من 6 أرقام.");
-    return;
-  }
-
-  try{
-    $("verifyBtn").disabled = true;
-
-    const {data:challenge,error:challengeError} =
-      await db.auth.mfa.challenge({
-        factorId:currentFactorId
-      });
-
-    if(challengeError) throw challengeError;
-
-    currentChallengeId = challenge.id;
-
-    const {error:verifyError} = await db.auth.mfa.verify({
-      factorId:currentFactorId,
-      challengeId:currentChallengeId,
-      code
-    });
-
-    if(verifyError) throw verifyError;
-
-    $("otpCode").value = "";
-    await openAdmin();
-
-  }catch(error){
-    message("فشل التحقق: " + error.message);
-  }finally{
-    $("verifyBtn").disabled = false;
-  }
+ const code=$("otpCode").value.trim();
+ if(!/^\d{6}$/.test(code)){message("اكتب رمز التحقق المكون من 6 أرقام.");return;}
+ try{
+  $("verifyBtn").disabled=true;
+  const {data:challenge,error}=await db.auth.mfa.challenge({factorId:currentFactorId});
+  if(error)throw error;
+  const {error:verifyError}=await db.auth.mfa.verify({
+   factorId:currentFactorId,challengeId:challenge.id,code
+  });
+  if(verifyError)throw verifyError;
+  $("otpCode").value="";
+  await openAdmin();
+ }catch(e){message("فشل التحقق: "+e.message);}
+ finally{$("verifyBtn").disabled=false;}
 }
 
 async function openAdmin(){
-  const {data:assurance,error} =
-    await db.auth.mfa.getAuthenticatorAssuranceLevel();
-
-  if(error) throw error;
-
-  if(assurance.currentLevel !== "aal2"){
-    throw new Error("يجب إكمال التحقق بخطوتين أولاً.");
-  }
-
-  showOnly("adminBox");
-  message("تم تسجيل الدخول بنجاح.");
-  await loadData();
+ const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(error)throw error;
+ if(data.currentLevel!=="aal2")throw new Error("يجب إكمال التحقق بخطوتين أولاً.");
+ showOnly("adminBox");
+ message("تم تسجيل الدخول بنجاح.");
+ await loadData();
 }
 
 async function login(){
-  try{
-    $("loginBtn").disabled = true;
-
-    const email = $("email").value.trim().toLowerCase();
-    const password = $("password").value;
-
-    if(email !== ADMIN_EMAIL){
-      throw new Error("هذا الحساب غير مسموح له بدخول لوحة التحكم.");
-    }
-
-    const {error} = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if(error) throw error;
-
-    await beginMfa();
-
-  }catch(error){
-    message("خطأ: " + error.message);
-  }finally{
-    $("loginBtn").disabled = false;
-  }
+ try{
+  $("loginBtn").disabled=true;
+  const email=$("email").value.trim().toLowerCase();
+  if(email!==ADMIN_EMAIL)throw new Error("هذا الحساب غير مسموح له بدخول لوحة التحكم.");
+  const {error}=await db.auth.signInWithPassword({email,password:$("password").value});
+  if(error)throw error;
+  await beginMfa();
+ }catch(e){message("خطأ: "+e.message);}
+ finally{$("loginBtn").disabled=false;}
 }
 
 async function loadData(){
-  const {data:modelData,error:modelError} = await db
-    .from("models")
-    .select("*")
-    .order("brand")
-    .order("name");
+ const {data:modelData,error:modelError}=await db.from("models")
+  .select("*").order("brand").order("name");
+ if(modelError)throw modelError;
 
-  if(modelError) throw modelError;
+ const {data:coverData,error:coverError}=await db.from("covers")
+  .select("*").order("created_at",{ascending:false});
+ if(coverError)throw coverError;
 
-  const {data:coverData,error:coverError} = await db
-    .from("covers")
-    .select("*")
-    .order("created_at",{ascending:false});
-
-  if(coverError) throw coverError;
-
-  models = modelData || [];
-  covers = coverData || [];
-
-  renderModels();
-  renderCovers();
+ models=modelData||[];
+ covers=coverData||[];
+ renderModels();
+ renderCovers();
+ $("dashModels").textContent=models.length;
+ $("dashCovers").textContent=covers.length;
 }
 
 function renderModels(){
-  $("modelsList").innerHTML = "";
-  $("modelSelect").innerHTML =
-    '<option value="">اختر موديل الهاتف</option>';
+ $("modelsList").innerHTML="";
+ $("modelSelect").innerHTML='<option value="">اختر موديل الهاتف</option>';
 
-  const brands = [...new Set(
-    models.map(model=>model.brand || "أخرى")
-  )];
+ const brands=[...new Set(models.map(m=>m.brand||"أخرى"))];
+ brands.forEach(brand=>{
+  const heading=document.createElement("div");
+  heading.className="brand-heading";
+  heading.textContent=brand;
+  $("modelsList").appendChild(heading);
 
-  brands.forEach(brand=>{
-    const heading = document.createElement("div");
-    heading.className = "brand-heading";
-    heading.textContent = brand;
-    $("modelsList").appendChild(heading);
+  models.filter(m=>(m.brand||"أخرى")===brand).forEach(model=>{
+   const option=document.createElement("option");
+   option.value=model.id;
+   option.textContent=brand+" - "+model.name;
+   $("modelSelect").appendChild(option);
 
-    models.filter(model=>(model.brand || "أخرى")===brand)
-      .forEach(model=>{
-        const option = document.createElement("option");
-        option.value = model.id;
-        option.textContent = brand + " - " + model.name;
-        $("modelSelect").appendChild(option);
+   const item=document.createElement("div");
+   item.className="item";
+   const title=document.createElement("strong");
+   title.textContent=model.name;
+   const info=document.createElement("small");
+   info.textContent="الشركة: "+brand;
 
-        const item = document.createElement("div");
-        item.className = "item";
+   const edit=document.createElement("button");
+   edit.textContent="تعديل الموديل";
+   edit.onclick=()=>editModel(model);
 
-        const name = document.createElement("strong");
-        name.textContent = model.name;
+   const del=document.createElement("button");
+   del.className="danger";
+   del.textContent="حذف الموديل";
+   del.onclick=()=>deleteModel(model.id,model.name);
 
-        const brandText = document.createElement("small");
-        brandText.textContent = "الشركة: " + brand;
-
-        const remove = document.createElement("button");
-        remove.className = "danger";
-        remove.textContent = "حذف الموديل";
-        remove.onclick = ()=>deleteModel(model.id,model.name);
-
-        item.append(name,brandText,remove);
-        $("modelsList").appendChild(item);
-      });
+   item.append(title,info,edit,del);
+   $("modelsList").appendChild(item);
   });
+ });
 }
 
 function renderCovers(){
-  $("coversList").innerHTML = "";
+ $("coversList").innerHTML="";
+ covers.forEach(cover=>{
+  const model=models.find(m=>String(m.id)===String(cover.model_id));
+  const item=document.createElement("div");
+  item.className="item";
 
-  covers.forEach(cover=>{
-    const model = models.find(
-      m=>String(m.id)===String(cover.model_id)
-    );
+  const title=document.createElement("strong");
+  title.textContent=cover.name;
 
-    const item = document.createElement("div");
-    item.className = "item";
+  const info=document.createElement("p");
+  info.textContent=(model?(model.brand||"أخرى")+" - "+model.name:"موديل غير معروف")
+   +" • "+cover.price+" جنيه";
 
-    const title = document.createElement("strong");
-    title.textContent = cover.name;
+  item.append(title,info);
 
-    const details = document.createElement("p");
-    details.textContent =
-      (model ? (model.brand || "أخرى") + " - " + model.name : "موديل غير معروف") +
-      " - " + cover.price + " جنيه";
+  if(cover.image_path){
+   const {data}=db.storage.from("covers").getPublicUrl(cover.image_path);
+   const img=document.createElement("img");
+   img.src=data.publicUrl;
+   img.alt=cover.name;
+   item.appendChild(img);
+  }
 
-    const edit = document.createElement("button");
-    edit.textContent = "تعديل الاسم والسعر";
-    edit.onclick = ()=>editCover(cover);
+  const details=document.createElement("small");
+  details.textContent=
+   (cover.is_available===false?"غير متوفر":"متوفر")+
+   (cover.is_featured?" • منتج مميز":"")+
+   (cover.product_code?" • الكود: "+cover.product_code:"");
+  item.appendChild(details);
 
-    const remove = document.createElement("button");
-    remove.className = "danger";
-    remove.textContent = "حذف الكفر";
-    remove.onclick = ()=>deleteCover(cover);
+  const edit=document.createElement("button");
+  edit.textContent="تعديل المنتج";
+  edit.onclick=()=>editCover(cover);
 
-    item.append(title,details,edit,remove);
-    $("coversList").appendChild(item);
-  });
+  const del=document.createElement("button");
+  del.className="danger";
+  del.textContent="حذف الكفر";
+  del.onclick=()=>deleteCover(cover);
+
+  item.append(edit,del);
+  $("coversList").appendChild(item);
+ });
 }
 
 async function addModel(){
-  const brand = $("brandSelect").value;
-  const name = $("modelName").value.trim();
+ const brand=$("customBrand").value.trim()||$("brandSelect").value;
+ const name=$("modelName").value.trim();
+ if(!brand||!name){message("اختر الشركة واكتب اسم الموديل.");return;}
 
-  if(!brand){
-    message("اختر الشركة أولاً.");
-    return;
-  }
+ try{
+  $("addModelBtn").disabled=true;
+  const {error}=await db.from("models").insert({name,brand});
+  if(error)throw error;
+  $("modelName").value="";
+  $("customBrand").value="";
+  $("brandSelect").value="";
+  await loadData();
+  message("تم إضافة الموديل بنجاح.");
+ }catch(e){message("تعذر إضافة الموديل: "+e.message);}
+ finally{$("addModelBtn").disabled=false;}
+}
 
-  if(!name){
-    message("اكتب اسم الموديل أولاً.");
-    return;
-  }
-
-  try{
-    $("addModelBtn").disabled = true;
-
-    const {error} = await db.from("models").insert({
-      name,
-      brand
-    });
-
-    if(error) throw error;
-
-    $("modelName").value = "";
-    $("brandSelect").value = "";
-
-    await loadData();
-    message("تم إضافة الموديل بنجاح.");
-
-  }catch(error){
-    message("تعذر إضافة الموديل: " + error.message);
-  }finally{
-    $("addModelBtn").disabled = false;
-  }
+async function uploadImage(file){
+ if(!file)return null;
+ if(file.size>5*1024*1024)throw new Error("حجم الصورة أكبر من 5 ميجابايت.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))
+  throw new Error("صيغة الصورة غير مدعومة.");
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path=Date.now()+"-"+safeName;
+ const {error}=await db.storage.from("covers").upload(path,file,{
+  contentType:file.type,upsert:false
+ });
+ if(error)throw error;
+ return path;
 }
 
 async function addCover(){
-  const modelId = $("modelSelect").value;
-  const name = $("coverName").value.trim();
-  const price = Number($("coverPrice").value);
-  const file = $("coverImage").files[0];
+ const modelId=$("modelSelect").value;
+ const name=$("coverName").value.trim();
+ const priceText=$("coverPrice").value;
+ const price=Number(priceText);
+ const file=$("coverImage").files[0];
 
-  if(!modelId || !name || $("coverPrice").value === "" ||
-      !Number.isFinite(price) || price < 0){
-    message("اختر الموديل واكتب اسم الكفر والسعر الصحيح.");
-    return;
-  }
+ if(!modelId||!name||priceText===""||!Number.isFinite(price)||price<0){
+  message("اختر الموديل واكتب الاسم والسعر الصحيح.");return;
+ }
 
-  if(file && file.size > 5*1024*1024){
-    message("حجم الصورة أكبر من 5 ميجابايت.");
-    return;
-  }
+ try{
+  $("addCoverBtn").disabled=true;
+  const imagePath=await uploadImage(file);
+  const {error}=await db.from("covers").insert({
+   model_id:Number(modelId),
+   name,price,image_path:imagePath,
+   description:$("coverDescription").value.trim(),
+   product_code:$("coverCode").value.trim()||null,
+   is_featured:$("coverFeatured").checked,
+   is_available:$("coverAvailable").checked
+  });
+  if(error)throw error;
 
-  try{
-    $("addCoverBtn").disabled = true;
-    let imagePath = null;
+  ["coverName","coverPrice","coverDescription","coverCode","coverImage"]
+   .forEach(id=>$(id).value="");
+  $("coverFeatured").checked=false;
+  $("coverAvailable").checked=true;
+  await loadData();
+  message("تم إضافة الكفر بنجاح.");
+ }catch(e){message("تعذر إضافة الكفر: "+e.message);}
+ finally{$("addCoverBtn").disabled=false;}
+}
 
-    if(file){
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-      imagePath = `${Date.now()}-${safeName}`;
+async function editModel(model){
+ const name=prompt("اسم الموديل:",model.name);
+ if(name===null)return;
+ const brand=prompt("الشركة:",model.brand||"أخرى");
+ if(brand===null)return;
+ if(!name.trim()||!brand.trim()){message("البيانات غير صحيحة.");return;}
 
-      const {error:uploadError} = await db.storage
-        .from("covers")
-        .upload(imagePath,file,{
-          contentType:file.type,
-          upsert:false
-        });
-
-      if(uploadError) throw uploadError;
-    }
-
-    const {error} = await db.from("covers").insert({
-      model_id:Number(modelId),
-      name,
-      price,
-      image_path:imagePath
-    });
-
-    if(error) throw error;
-
-    $("coverName").value = "";
-    $("coverPrice").value = "";
-    $("coverImage").value = "";
-
-    await loadData();
-    message("تم إضافة الكفر بنجاح.");
-
-  }catch(error){
-    message("تعذر إضافة الكفر: " + error.message);
-  }finally{
-    $("addCoverBtn").disabled = false;
-  }
+ try{
+  const {error}=await db.from("models")
+   .update({name:name.trim(),brand:brand.trim()}).eq("id",model.id);
+  if(error)throw error;
+  await loadData();
+  message("تم تعديل الموديل.");
+ }catch(e){message("تعذر التعديل: "+e.message);}
 }
 
 async function editCover(cover){
-  const name = prompt("اكتب الاسم الجديد للكفر:",cover.name);
-  if(name===null) return;
+ const name=prompt("اسم الكفر:",cover.name);
+ if(name===null)return;
+ const priceText=prompt("السعر:",cover.price);
+ if(priceText===null)return;
+ const price=Number(priceText);
+ if(!name.trim()||priceText.trim()===""||!Number.isFinite(price)||price<0){
+  message("الاسم أو السعر غير صحيح.");return;
+ }
+ const description=prompt("وصف المنتج:",cover.description||"");
+ if(description===null)return;
+ const code=prompt("كود المنتج:",cover.product_code||"");
+ if(code===null)return;
 
-  const priceText = prompt("اكتب السعر الجديد:",cover.price);
-  if(priceText===null) return;
-
-  const price = Number(priceText);
-
-  if(!name.trim() || priceText.trim()==="" ||
-      !Number.isFinite(price) || price<0){
-    message("الاسم أو السعر غير صحيح.");
-    return;
-  }
-
-  try{
-    const {error} = await db.from("covers")
-      .update({name:name.trim(),price})
-      .eq("id",cover.id);
-
-    if(error) throw error;
-
-    await loadData();
-    message("تم تعديل الكفر.");
-
-  }catch(error){
-    message("تعذر التعديل: " + error.message);
-  }
+ try{
+  const {error}=await db.from("covers").update({
+   name:name.trim(),price,
+   description,
+   product_code:code.trim()||null,
+   is_featured:confirm("هل تريد جعل المنتج مميزًا؟"),
+   is_available:confirm("هل المنتج متوفر للبيع؟")
+  }).eq("id",cover.id);
+  if(error)throw error;
+  await loadData();
+  message("تم تعديل المنتج.");
+ }catch(e){message("تعذر التعديل: "+e.message);}
 }
 
 async function deleteCover(cover){
-  if(!confirm("هل تريد حذف هذا الكفر؟")) return;
-
-  try{
-    const {error} = await db.from("covers")
-      .delete()
-      .eq("id",cover.id);
-
-    if(error) throw error;
-
-    await loadData();
-    message("تم حذف الكفر.");
-
-  }catch(error){
-    message("تعذر الحذف: " + error.message);
-  }
+ if(!confirm("هل تريد حذف هذا الكفر؟"))return;
+ try{
+  const {error}=await db.from("covers").delete().eq("id",cover.id);
+  if(error)throw error;
+  await loadData();
+  message("تم حذف الكفر.");
+ }catch(e){message("تعذر الحذف: "+e.message);}
 }
 
 async function deleteModel(id,name){
-  if(!confirm("سيتم حذف موديل " + name +
-      " والكفرات المرتبطة به. هل تريد المتابعة؟")) return;
+ if(!confirm("سيتم حذف موديل "+name+" والكفرات المرتبطة به. هل تريد المتابعة؟"))return;
+ try{
+  const {error}=await db.from("models").delete().eq("id",id);
+  if(error)throw error;
+  await loadData();
+  message("تم حذف الموديل.");
+ }catch(e){message("تعذر الحذف: "+e.message);}
+}
 
-  try{
-    const {error} = await db.from("models")
-      .delete()
-      .eq("id",id);
+/* إعدادات الموقع: الجدول الحالي يستخدم أعمدة مباشرة */
+async function loadSettings(){
+ try{
+  const {data,error}=await db.from("site_settings").select("*").limit(1);
+  if(error)throw error;
+  const row=(data||[])[0]||{};
+  $("settingSiteName").value=row.site_name||"Islam Phone";
+  $("settingWhatsapp").value=row.whatsapp_number||"01062452243";
+  $("settingPhone").value=row.phone_number||"01007442521";
+  $("settingAddress").value=row.address||"هربيط حي الشيخ عيسى";
+  $("settingFacebook").value=row.facebook_url||"https://www.facebook.com/share/1Fgpv7ZSun/";
+ }catch(e){message("تعذر تحميل الإعدادات: "+e.message);}
+}
 
-    if(error) throw error;
-
-    await loadData();
-    message("تم حذف الموديل.");
-
-  }catch(error){
-    message("تعذر الحذف: " + error.message);
+async function saveSettings(){
+ const values={
+  site_name:$("settingSiteName").value.trim(),
+  whatsapp_number:$("settingWhatsapp").value.trim(),
+  phone_number:$("settingPhone").value.trim(),
+  address:$("settingAddress").value.trim(),
+  facebook_url:$("settingFacebook").value.trim()
+ };
+ try{
+  $("saveSettingsBtn").disabled=true;
+  const {data:rows,error:readError}=await db.from("site_settings").select("*").limit(1);
+  if(readError)throw readError;
+  let query;
+  if(rows&&rows.length){
+   const row=rows[0];
+   if(row.id!==undefined)query=db.from("site_settings").update(values).eq("id",row.id);
+   else throw new Error("تعذر تحديد سجل الإعدادات؛ لم يتم إجراء أي تعديل.");
+  }else{
+   query=db.from("site_settings").insert(values);
   }
+  const {error}=await query;
+  if(error)throw error;
+  message("تم حفظ إعدادات الموقع.");
+ }catch(e){message("تعذر حفظ الإعدادات: "+e.message);}
+ finally{$("saveSettingsBtn").disabled=false;}
+}
+
+/* عرض آمن لسجلات جدول مع عدم افتراض أعمدته */
+async function loadGenericTable(table,target){
+ const area=$(target);
+ area.textContent="جاري التحميل...";
+ try{
+  const {data,error}=await db.from(table).select("*").limit(50);
+  if(error)throw error;
+  area.innerHTML="";
+  if(!data||!data.length){area.textContent="لا توجد سجلات حاليًا.";return;}
+  data.forEach(row=>{
+   const item=document.createElement("div");
+   item.className="item";
+   const pre=document.createElement("pre");
+   pre.textContent=JSON.stringify(row,null,2);
+   item.appendChild(pre);
+   area.appendChild(item);
+  });
+ }catch(e){
+  area.textContent="تعذر تحميل البيانات: "+e.message;
+ }
+}
+
+async function loadOrders(){
+ await loadGenericTable("orders","ordersList");
+ const {data,error}=await db.from("orders").select("*");
+ if(!error)$("dashOrders").textContent=(data||[]).length;
+}
+
+async function loadAnalytics(){
+ try{
+  const {data,error}=await db.from("site_analytics").select("*").limit(500);
+  if(error)throw error;
+  const rows=data||[];
+  $("statEvents").textContent=rows.length;
+  $("statViews").textContent=rows.filter(r=>
+   String(r.event_type||"").toLowerCase().includes("view")).length;
+  $("statClicks").textContent=rows.filter(r=>
+   String(r.event_type||"").toLowerCase().includes("click")).length;
+  $("analyticsList").innerHTML="";
+  rows.slice(0,30).forEach(row=>{
+   const item=document.createElement("div");
+   item.className="item";
+   const pre=document.createElement("pre");
+   pre.textContent=JSON.stringify(row,null,2);
+   item.appendChild(pre);
+   $("analyticsList").appendChild(item);
+  });
+ }catch(e){message("تعذر تحميل الإحصائيات: "+e.message);}
 }
 
 async function logout(){
-  await db.auth.signOut();
-  showOnly("loginBox");
-  message("تم تسجيل الخروج.");
+ await db.auth.signOut();
+ showOnly("loginBox");
+ message("تم تسجيل الخروج.");
 }
 
-$("loginBtn").onclick = login;
-$("verifyBtn").onclick = verifyMfa;
-$("addModelBtn").onclick = addModel;
-$("addCoverBtn").onclick = addCover;
-$("logoutBtn").onclick = logout;
+$("loginBtn").onclick=login;
+$("verifyBtn").onclick=verifyMfa;
+$("addModelBtn").onclick=addModel;
+$("addCoverBtn").onclick=addCover;
+$("logoutBtn").onclick=logout;
+$("saveSettingsBtn").onclick=saveSettings;
+$("refreshBannersBtn").onclick=()=>loadGenericTable("banners","bannersList");
+$("refreshOrdersBtn").onclick=loadOrders;
+$("refreshAnalyticsBtn").onclick=loadAnalytics;
 
 async function start(){
-  try{
-    const {data,error} = await db.auth.getSession();
-    if(error) throw error;
-
-    if(data.session){
-      if(data.session.user.email?.toLowerCase() !== ADMIN_EMAIL){
-        await db.auth.signOut();
-        showOnly("loginBox");
-        message("هذا الحساب غير مسموح له بدخول لوحة التحكم.");
-        return;
-      }
-
-      await beginMfa();
-    }else{
-      showOnly("loginBox");
-      message("سجل الدخول للمتابعة.");
-    }
-
-  }catch(error){
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session){
+   if(data.session.user.email?.toLowerCase()!==ADMIN_EMAIL){
+    await db.auth.signOut();
     showOnly("loginBox");
-    message("تعذر فتح لوحة التحكم: " + error.message);
+    message("هذا الحساب غير مسموح له بدخول لوحة التحكم.");
+    return;
+   }
+   await beginMfa();
+  }else{
+   showOnly("loginBox");
+   message("سجل الدخول للمتابعة.");
   }
+ }catch(e){
+  showOnly("loginBox");
+  message("تعذر فتح لوحة التحكم: "+e.message);
+ }
 }
 
 start();
