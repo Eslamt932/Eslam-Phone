@@ -1,441 +1,1189 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
 <title>Islam Phone | إسلام فون</title>
-<meta name="theme-color" content="#101d35">
+<meta name="description" content="اكتشف أحدث كفرات الموبايل في Islam Phone. اختار موديل هاتفك وشاهد المنتجات والأسعار واطلب عبر واتساب.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
+:root{
+  --navy:#101827;
+  --navy2:#172438;
+  --navy3:#22334a;
+  --gold:#d8b56d;
+  --gold2:#f0d79f;
+  --cream:#f7f5f0;
+  --white:#fff;
+  --text:#182333;
+  --muted:#87909c;
+  --line:#e9e6df;
+  --green:#159b65;
+  --shadow:0 14px 40px rgba(16,24,39,.09);
+  --radius:22px;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f7fa;color:#172033}
-header{background:#101d35;color:white;padding:18px 5%;box-shadow:0 3px 15px #0002}
-.nav{max-width:1150px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.logo{font-size:25px;font-weight:900}
-.logo span{color:#32d49b}
-.nav small{color:#d5dfed}
-.hero{background:linear-gradient(135deg,#101d35,#254b73);color:white;text-align:center;padding:65px 18px}
-.hero h1{font-size:36px;margin:0 0 16px}
-.hero h1 span{color:#32d49b}
-.hero p{color:#e0e8f3;line-height:2;font-size:16px}
-.hero-tag{display:inline-block;border:1px solid #32d49b;color:#32d49b;padding:11px 25px;border-radius:30px;margin-top:15px}
-main{max-width:1150px;margin:auto;padding:35px 18px}
-.section-title{font-size:23px;margin:12px 0}
-.section-desc{color:#7a8495;margin:0 0 20px}
-.search-wrap{position:relative;width:100%;max-width:500px;margin:15px 0 22px}
-#modelSearch{width:100%;padding:16px;border:1px solid #dce3ed;border-radius:12px;font-size:16px;outline:none;background:white}
-#modelSearch:focus{border-color:#159b65;box-shadow:0 0 0 3px #159b6518}
-#modelSuggestions{display:none;position:absolute;top:calc(100% + 5px);right:0;left:0;background:white;border:1px solid #dce3ed;border-radius:12px;box-shadow:0 8px 25px #0002;z-index:20;overflow:hidden}
-.suggestion-btn{display:block;width:100%;padding:14px 16px;border:0;border-bottom:1px solid #edf0f4;background:white;color:#172d50;text-align:right;font-size:15px;cursor:pointer}
-.suggestion-btn:hover{background:#eaf7f1;color:#078456}
-.no-suggestions{padding:14px;color:#7a8495;font-size:14px}
-#models{display:flex;flex-wrap:wrap;gap:11px;margin:20px 0 38px}
-.model-btn{border:1px solid #dce3ed;background:white;color:#172d50;padding:13px 20px;border-radius:12px;cursor:pointer;font-size:15px;font-weight:bold;transition:.2s}
-.model-btn:hover,.model-btn.active{background:#172d50;color:white;border-color:#172d50;transform:translateY(-2px)}
-#covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px}
-.card{background:white;border-radius:17px;overflow:hidden;border:1px solid #e9edf3;box-shadow:0 5px 20px #1720330d;padding-bottom:15px;transition:.25s}
-.card:hover{transform:translateY(-5px);box-shadow:0 10px 25px #17203315}
-.card img{width:100%;height:235px;object-fit:contain;background:#fafbfd;display:block}
-.card h3{margin:16px 15px 8px;font-size:18px}
-.card p{margin:8px 15px;color:#7a8495}
-.product-code{display:inline-block;margin:5px 15px;padding:6px 10px;background:#eef3f8;color:#254b73;border-radius:7px;font-size:13px;font-weight:bold;direction:ltr}
-.price{color:#078456!important;font-size:20px;font-weight:bold}
-.order{display:block;margin:15px;padding:13px;text-align:center;background:#159b65;color:white;text-decoration:none;border-radius:10px;font-weight:bold;width:calc(100% - 30px);border:0;cursor:pointer;font-size:15px}
-.order:hover{background:#087b4d}
-#status{text-align:center;padding:20px;color:#657087;line-height:1.8}
-.contact{background:#eaf7f1;border:1px solid #d4eee1;border-radius:17px;padding:25px;text-align:center;margin-top:45px}
-.contact h3{color:#126b4b;margin-top:0}
-.contact p{color:#526477;line-height:1.8}
-.contact strong{color:#126b4b}
-footer{margin-top:45px;padding:27px 15px;text-align:center;background:#101d35;color:white;line-height:1.9}
-footer p{margin:4px}
-
-/* تمييز المنتج الذي فتحه صاحب المركز */
-.card.product-highlight{
-  border:3px solid #159b65;
-  box-shadow:0 0 0 4px #159b6520;
-  transform:translateY(-3px);
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font-family:"Cairo",Arial,sans-serif;
+  background:var(--cream);
+  color:var(--text);
 }
-.product-highlight-label{
-  background:#eaf7f1;
-  color:#087b4d;
-  padding:10px;
-  margin:10px;
-  border-radius:8px;
-  text-align:center;
-  font-weight:bold;
+button,input{font:inherit}
+button{cursor:pointer}
+a{text-decoration:none;color:inherit}
+.container{width:min(1160px,92%);margin:auto}
+
+/* Header */
+.header{
+  background:rgba(16,24,39,.97);
+  color:#fff;
+  position:sticky;
+  top:0;
+  z-index:50;
+  box-shadow:0 5px 25px rgba(0,0,0,.12);
+  backdrop-filter:blur(15px);
+}
+.header-inner{
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.brand-logo{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  min-width:fit-content;
+}
+.logo-mark{
+  width:45px;height:45px;
+  border:1px solid rgba(216,181,109,.65);
+  border-radius:14px;
+  display:grid;place-items:center;
+  color:var(--gold2);
+  font-weight:900;font-size:22px;
+  background:linear-gradient(145deg,#26354b,#111b2a);
+}
+.logo-text strong{display:block;font-size:19px;line-height:1.2}
+.logo-text span{font-size:10px;color:var(--gold);letter-spacing:2px}
+.header-links{display:flex;align-items:center;gap:25px;font-size:13px;color:#d9dce2}
+.header-links a:hover{color:var(--gold2)}
+.header-action{
+  border:1px solid rgba(216,181,109,.55);
+  color:var(--gold2);
+  padding:9px 17px;
+  border-radius:30px;
+  font-size:12px;
+  font-weight:700;
+  background:transparent;
+}
+.header-action:hover{background:var(--gold);color:var(--navy)}
+
+/* Hero */
+.hero{
+  background:
+    radial-gradient(circle at 15% 25%,rgba(216,181,109,.15),transparent 28%),
+    radial-gradient(circle at 90% 100%,rgba(66,105,145,.25),transparent 35%),
+    linear-gradient(125deg,#101827 0%,#1b2b40 58%,#26384d 100%);
+  color:#fff;
+  overflow:hidden;
+  position:relative;
+}
+.hero:after{
+  content:"";
+  position:absolute;
+  width:360px;height:360px;
+  border:1px solid rgba(216,181,109,.13);
+  border-radius:50%;
+  left:-120px;top:-170px;
+  box-shadow:0 0 0 35px rgba(216,181,109,.025),0 0 0 75px rgba(216,181,109,.02);
+}
+.hero-inner{
+  min-height:380px;
+  padding:65px 0 58px;
+  display:grid;
+  grid-template-columns:1.3fr .7fr;
+  align-items:center;
+  gap:35px;
+  position:relative;z-index:1;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--gold2);
+  font-size:12px;font-weight:700;
+  border:1px solid rgba(216,181,109,.35);
+  padding:7px 14px;border-radius:30px;
+  background:rgba(216,181,109,.07);
+}
+.hero h1{
+  font-size:clamp(32px,5vw,53px);
+  line-height:1.35;
+  margin:18px 0 12px;
+  font-weight:900;
+}
+.hero h1 span{color:var(--gold2)}
+.hero p{
+  color:#c3ccd6;
+  line-height:2;
+  font-size:15px;
+  max-width:570px;
+  margin:0 0 25px;
+}
+.hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.btn-gold{
+  background:linear-gradient(135deg,var(--gold2),var(--gold));
+  color:#182333;border:0;
+  border-radius:12px;padding:13px 24px;
+  font-weight:800;font-size:13px;
+  box-shadow:0 8px 22px rgba(216,181,109,.2);
+}
+.btn-outline{
+  border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.04);
+  color:#fff;border-radius:12px;
+  padding:12px 22px;font-size:13px;font-weight:700;
+}
+.hero-visual{
+  min-height:240px;
+  display:grid;place-items:center;
+  position:relative;
+}
+.hero-circle{
+  width:245px;height:245px;border-radius:50%;
+  border:1px solid rgba(216,181,109,.35);
+  display:grid;place-items:center;
+  background:radial-gradient(circle,rgba(216,181,109,.13),rgba(255,255,255,.015) 65%);
+  box-shadow:0 0 0 22px rgba(216,181,109,.035),0 0 70px rgba(216,181,109,.1);
+}
+.hero-phone{
+  width:105px;height:190px;border-radius:24px;
+  border:4px solid #c8b17e;
+  background:linear-gradient(145deg,#34465c,#111b2b);
+  box-shadow:15px 20px 35px rgba(0,0,0,.35);
+  transform:rotate(-12deg);
+  position:relative;
+}
+.hero-phone:before{
+  content:"";position:absolute;top:8px;left:50%;
+  transform:translateX(-50%);
+  width:35px;height:5px;border-radius:10px;background:#0b1421;
+}
+.hero-phone:after{
+  content:"IP";position:absolute;inset:0;
+  display:grid;place-items:center;
+  font-size:32px;font-weight:900;color:var(--gold2);
 }
 
-@media(max-width:600px){
-  .hero{padding:48px 15px}
-  .hero h1{font-size:29px}
-  main{padding:25px 13px}
-  #covers{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .card img{height:175px}
-  .card h3{font-size:15px;margin:12px 10px 7px}
-  .card p{margin:7px 10px;font-size:13px}
-  .price{font-size:17px}
-  .order{margin:10px;width:calc(100% - 20px);font-size:13px;padding:11px 5px}
-  .model-btn{padding:11px 14px;font-size:14px}
+/* Benefits */
+.benefits{padding:22px 0;background:#fff;border-bottom:1px solid var(--line)}
+.benefits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.benefit{display:flex;align-items:center;justify-content:center;gap:12px}
+.benefit-icon{
+  width:42px;height:42px;border-radius:13px;
+  display:grid;place-items:center;
+  background:#f5f0e5;color:#9d7839;font-size:19px;
+}
+.benefit strong{display:block;font-size:12px}
+.benefit span{display:block;color:var(--muted);font-size:10px}
+
+/* Sections */
+.section{padding:55px 0}
+.section-head{
+  display:flex;align-items:end;justify-content:space-between;
+  gap:15px;margin-bottom:25px;
+}
+.eyebrow{color:#a17e42;font-size:11px;font-weight:800;letter-spacing:1px}
+.section-title{font-size:25px;font-weight:900;margin:3px 0 0;color:var(--navy)}
+.section-subtitle{color:var(--muted);font-size:12px;margin-top:5px}
+.count-label{font-size:11px;color:var(--muted)}
+
+/* Search */
+.search-wrap{margin:0 0 30px}
+.search-box{
+  display:flex;align-items:center;gap:12px;
+  background:#fff;border:1px solid var(--line);
+  border-radius:15px;padding:0 17px;
+  box-shadow:0 5px 20px rgba(0,0,0,.025);
+}
+.search-box span{font-size:18px;color:#9c854f}
+.search-box input{
+  width:100%;border:0;outline:0;background:transparent;
+  padding:15px 0;font-size:13px;color:var(--text);
+}
+.search-box input::placeholder{color:#a5abb3}
+
+/* Brand cards */
+.brands-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:13px;
+}
+.brand-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:17px;padding:20px 12px;
+  text-align:center;transition:.25s;
+  cursor:pointer;min-height:112px;
+}
+.brand-card:hover,.brand-card.active{
+  transform:translateY(-4px);
+  border-color:var(--gold);
+  box-shadow:var(--shadow);
+}
+.brand-symbol{
+  width:42px;height:42px;border-radius:13px;
+  margin:0 auto 9px;
+  display:grid;place-items:center;
+  background:#f4f1e9;color:#94733d;
+  font-size:17px;font-weight:900;
+}
+.brand-card strong{font-size:13px;display:block}
+.brand-card small{color:var(--muted);font-size:10px}
+
+/* Models */
+.models-area{margin-top:38px}
+.models-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;
+}
+.model-card{
+  background:#fff;border:1px solid var(--line);
+  border-radius:14px;padding:14px 15px;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;transition:.2s;cursor:pointer;
+}
+.model-card:hover,.model-card.active{
+  border-color:var(--gold);
+  background:#fffdf8;
+  box-shadow:0 6px 20px rgba(0,0,0,.05);
+}
+.model-card strong{font-size:12px}
+.model-card small{display:block;color:var(--muted);font-size:10px}
+.model-arrow{color:#b4975e;font-size:19px}
+
+/* Products */
+.products-section{background:#fff}
+.products-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:18px;
+}
+.product-card{
+  background:#fff;border:1px solid #eeeae2;
+  border-radius:19px;overflow:hidden;
+  transition:.25s;position:relative;
+}
+.product-card:hover{
+  transform:translateY(-5px);
+  box-shadow:0 15px 35px rgba(16,24,39,.1);
+  border-color:#e0d2b5;
+}
+.product-image{
+  height:220px;background:#f5f4f1;
+  display:grid;place-items:center;
+  overflow:hidden;position:relative;
+  cursor:pointer;
+}
+.product-image img{
+  width:100%;height:100%;object-fit:cover;
+  transition:transform .4s;
+}
+.product-card:hover .product-image img{transform:scale(1.045)}
+.image-placeholder{font-size:45px;color:#c9c2b5}
+.product-code{
+  position:absolute;top:11px;right:11px;
+  background:rgba(16,24,39,.82);
+  color:#fff;border-radius:7px;
+  padding:5px 8px;font-size:9px;direction:ltr;
+}
+.product-info{padding:14px}
+.product-model{font-size:10px;color:#a08045;font-weight:800}
+.product-name{
+  font-size:13px;font-weight:800;
+  margin:4px 0 10px;min-height:24px;
+}
+.product-bottom{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.product-price{font-size:16px;font-weight:900;color:var(--navy)}
+.product-price small{font-size:9px;color:var(--muted);font-weight:500}
+.order-btn{
+  background:var(--navy);color:#fff;
+  border:0;border-radius:9px;padding:9px 12px;
+  font-size:10px;font-weight:800;white-space:nowrap;
+}
+.order-btn:hover{background:#263a54}
+.empty-state{
+  grid-column:1/-1;text-align:center;
+  padding:45px 15px;color:var(--muted);
+  background:#faf9f6;border:1px dashed #ddd5c6;
+  border-radius:18px;font-size:13px;
+}
+.empty-state strong{display:block;color:var(--navy);font-size:16px;margin-bottom:7px}
+.loading{
+  grid-column:1/-1;text-align:center;
+  padding:35px;color:var(--muted);font-size:13px;
+}
+.spinner{
+  width:25px;height:25px;border:3px solid #eee;
+  border-top-color:var(--gold);border-radius:50%;
+  animation:spin .8s linear infinite;margin:0 auto 12px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Product modal */
+.modal{
+  position:fixed;inset:0;background:rgba(5,12,22,.78);
+  z-index:100;display:none;align-items:center;justify-content:center;
+  padding:18px;backdrop-filter:blur(5px);
+}
+.modal.show{display:flex}
+.modal-box{
+  width:min(780px,100%);max-height:90vh;overflow:auto;
+  background:#fff;border-radius:22px;position:relative;
+  display:grid;grid-template-columns:1fr 1fr;
+}
+.modal-image{background:#f4f2ed;min-height:330px;display:grid;place-items:center}
+.modal-image img{width:100%;height:100%;max-height:470px;object-fit:contain}
+.modal-content{padding:35px 25px;display:flex;flex-direction:column;justify-content:center}
+.modal-content h3{font-size:22px;margin:8px 0}
+.modal-content p{font-size:12px;color:var(--muted);line-height:2}
+.modal-price{font-size:25px;font-weight:900;color:#9d7839;margin:15px 0}
+.close-modal{
+  position:absolute;top:12px;left:12px;z-index:2;
+  width:35px;height:35px;border:0;border-radius:50%;
+  background:#fff;box-shadow:0 3px 12px #0002;font-size:20px;
+}
+.modal-order{width:100%;padding:13px}
+
+/* About and footer */
+.about-strip{
+  background:linear-gradient(120deg,#172438,#101827);
+  color:#fff;padding:40px 0;
+}
+.about-inner{display:flex;align-items:center;justify-content:space-between;gap:25px}
+.about-inner h2{font-size:22px;margin:0 0 8px}
+.about-inner p{font-size:12px;color:#c2cbd5;line-height:2;margin:0}
+.about-contact{display:flex;gap:10px;flex-wrap:wrap}
+.contact-pill{
+  border:1px solid rgba(216,181,109,.45);
+  color:var(--gold2);padding:10px 15px;
+  border-radius:10px;font-size:11px;font-weight:700;
+}
+.footer{background:#0b1320;color:#fff;padding:28px 0 75px}
+.footer-inner{display:flex;justify-content:space-between;gap:15px;align-items:center}
+.footer p{font-size:10px;color:#929ba8;margin:4px 0}
+.footer strong{font-size:14px}
+.footer-links{display:flex;gap:15px;font-size:11px;color:#c5cbd2}
+
+/* Mobile navigation */
+.mobile-nav{
+  display:none;position:fixed;bottom:0;right:0;left:0;
+  z-index:60;background:rgba(16,24,39,.97);
+  border-top:1px solid rgba(216,181,109,.25);
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  grid-template-columns:repeat(3,1fr);
+  backdrop-filter:blur(12px);
+}
+.mobile-nav a{
+  color:#c8ced6;text-align:center;font-size:10px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+}
+.mobile-nav a span{font-size:19px}
+.mobile-nav a:hover{color:var(--gold2)}
+.toast{
+  position:fixed;bottom:85px;left:50%;
+  transform:translateX(-50%);
+  background:#172438;color:#fff;
+  padding:11px 18px;border-radius:10px;
+  font-size:12px;z-index:150;
+  opacity:0;pointer-events:none;transition:.25s;
+}
+.toast.show{opacity:1}
+
+@media(max-width:900px){
+  .products-grid{grid-template-columns:repeat(3,1fr)}
+  .brands-grid{grid-template-columns:repeat(4,1fr)}
+  .models-grid{grid-template-columns:repeat(3,1fr)}
+  .hero-inner{min-height:340px}
+}
+@media(max-width:650px){
+  .header-inner{min-height:65px}
+  .header-links{display:none}
+  .logo-mark{width:39px;height:39px}
+  .logo-text strong{font-size:16px}
+  .header-action{padding:8px 12px;font-size:10px}
+  .hero-inner{grid-template-columns:1fr;padding:45px 0 40px;gap:5px}
+  .hero h1{font-size:34px}
+  .hero p{font-size:13px}
+  .hero-visual{min-height:170px}
+  .hero-circle{width:165px;height:165px}
+  .hero-phone{transform:rotate(-12deg) scale(.75)}
+  .benefits-grid{gap:7px}
+  .benefit{gap:6px;justify-content:flex-start}
+  .benefit-icon{width:34px;height:34px;font-size:15px}
+  .benefit strong{font-size:10px}
+  .benefit span{font-size:8px}
+  .section{padding:38px 0}
+  .section-title{font-size:21px}
+  .brands-grid{grid-template-columns:repeat(3,1fr);gap:9px}
+  .brand-card{padding:14px 5px;min-height:100px}
+  .brand-symbol{width:36px;height:36px}
+  .models-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .model-card{padding:12px 10px}
+  .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .product-image{height:165px}
+  .product-info{padding:10px}
+  .product-name{font-size:11px;margin-bottom:8px}
+  .product-price{font-size:14px}
+  .order-btn{padding:8px;font-size:9px}
+  .product-code{font-size:8px}
+  .about-inner{display:block}
+  .about-contact{margin-top:17px}
+  .footer-inner{display:block;text-align:center}
+  .footer-links{justify-content:center;margin-top:12px}
+  .mobile-nav{display:grid}
+  .modal-box{grid-template-columns:1fr;max-width:420px}
+  .modal-image{min-height:230px;max-height:280px}
+  .modal-content{padding:20px}
+  .modal-content h3{font-size:19px}
+}
+@media(max-width:360px){
+  .products-grid{gap:7px}
+  .product-image{height:145px}
+  .product-price{font-size:12px}
+  .order-btn{font-size:8px;padding:7px}
 }
 </style>
 </head>
 
 <body>
 
-<header>
-  <div class="nav">
-    <div class="logo">ISLAM <span>PHONE</span></div>
-    <small>كفرات وإكسسوارات الموبايل</small>
+<header class="header">
+  <div class="container header-inner">
+    <a class="brand-logo" href="#">
+      <div class="logo-mark">IP</div>
+      <div class="logo-text">
+        <strong>Islam Phone</strong>
+        <span>إسلام فون</span>
+      </div>
+    </a>
+
+    <nav class="header-links">
+      <a href="#home">الرئيسية</a>
+      <a href="#brands">الشركات</a>
+      <a href="#models">الموديلات</a>
+      <a href="#products">الكفرات</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+
+    <a class="header-action" href="https://wa.me/201062452243" target="_blank">
+      اطلب عبر واتساب
+    </a>
   </div>
 </header>
 
-<section class="hero">
-  <h1>أهلاً بيك في <span>ISLAM PHONE</span></h1>
-  <p>
-    اختار موديل موبايلك واكتشف الكفر المناسب ليك<br>
-    كل المنتجات والأسعار في مكان واحد
-  </p>
-  <div class="hero-tag">ثقتك تهمنا وزيارتك تسعدنا</div>
-</section>
-
 <main>
-  <h2 class="section-title">اختار موديل هاتفك</h2>
-  <p class="section-desc">اكتب اسم الموديل وهتظهرلك اقتراحات فورية</p>
+  <section class="hero" id="home">
+    <div class="container hero-inner">
+      <div>
+        <div class="hero-kicker">✦ عالم إكسسوارات الموبايل</div>
+        <h1>اختار كفر موبايلك<br><span>بستايل يليق بيك</span></h1>
+        <p>
+          اكتشف تشكيلتنا من كفرات الموبايل، اختار الشركة والموديل،
+          وشوف الصور والأسعار واطلب بسهولة من Islam Phone.
+        </p>
+        <div class="hero-buttons">
+          <button class="btn-gold" onclick="document.getElementById('brands').scrollIntoView({behavior:'smooth'})">
+            اكتشف المنتجات
+          </button>
+          <a class="btn-outline" href="https://wa.me/201062452243" target="_blank">تواصل معنا</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-circle"><div class="hero-phone"></div></div>
+      </div>
+    </div>
+  </section>
 
-  <div class="search-wrap">
-    <input id="modelSearch" type="search" placeholder="ابحث عن موديل موبايلك..." autocomplete="off">
-    <div id="modelSuggestions"></div>
-  </div>
+  <section class="benefits">
+    <div class="container benefits-grid">
+      <div class="benefit">
+        <div class="benefit-icon">✦</div>
+        <div><strong>تشكيلة متنوعة</strong><span>اختيارات لموديلات مختلفة</span></div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">♢</div>
+        <div><strong>أسعار واضحة</strong><span>شاهد السعر قبل الطلب</span></div>
+      </div>
+      <div class="benefit">
+        <div class="benefit-icon">◉</div>
+        <div><strong>طلب سهل</strong><span>تواصل معنا عبر واتساب</span></div>
+      </div>
+    </div>
+  </section>
 
-  <div id="models"></div>
+  <section class="section" id="brands">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">اختر نوع هاتفك</div>
+          <h2 class="section-title">تصفح حسب الشركة</h2>
+          <div class="section-subtitle">اختار الشركة علشان نعرض لك الموديلات المتاحة</div>
+        </div>
+        <div class="count-label" id="brandCount"></div>
+      </div>
 
-  <h2 class="section-title">الكفرات المتاحة</h2>
-  <div id="covers"></div>
-  <div id="status">جاري تحميل المنتجات...</div>
+      <div class="search-wrap">
+        <div class="search-box">
+          <span>⌕</span>
+          <input id="searchInput" type="search" placeholder="ابحث عن شركة أو موديل أو كفر..." autocomplete="off">
+        </div>
+      </div>
 
-  <div class="contact">
-    <h3>تواصل معانا</h3>
-    <p>للطلب والاستفسار عن المنتجات</p>
-    <p><strong>واتساب: 01062452243</strong></p>
-    <p>هربيط - حي الشيخ عيسى</p>
-  </div>
+      <div class="brands-grid" id="brandsGrid">
+        <div class="loading"><div class="spinner"></div>جاري تحميل الشركات...</div>
+      </div>
+
+      <div class="models-area" id="models">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">الموديلات المتاحة</div>
+            <h2 class="section-title" id="modelsTitle">موديلات الهواتف</h2>
+            <div class="section-subtitle" id="modelsSubtitle">اختار الشركة لعرض موديلاتها</div>
+          </div>
+          <div class="count-label" id="modelCount"></div>
+        </div>
+        <div class="models-grid" id="modelsGrid">
+          <div class="empty-state">اختار شركة من الشركات الموجودة بالأعلى.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section products-section" id="products">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">تشكيلتنا المميزة</div>
+          <h2 class="section-title" id="productsTitle">الكفرات المتاحة</h2>
+          <div class="section-subtitle" id="productsSubtitle">اختار موديل هاتفك لمشاهدة الكفرات</div>
+        </div>
+        <div class="count-label" id="productCount"></div>
+      </div>
+
+      <div class="products-grid" id="productsGrid">
+        <div class="empty-state">اختار موديل هاتفك علشان تشوف الكفرات المتاحة.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about-strip" id="contact">
+    <div class="container about-inner">
+      <div>
+        <h2>Islam Phone — إسلام فون</h2>
+        <p>
+          هدفنا نوفر لك اختيارات متنوعة وتجربة طلب سهلة.<br>
+          يسعدنا تواصلك واستفسارك عن المنتجات.
+        </p>
+      </div>
+      <div class="about-contact">
+        <a class="contact-pill" href="https://wa.me/201062452243" target="_blank">واتساب: 01062452243</a>
+        <a class="contact-pill" href="tel:01007442521">اتصال: 01007442521</a>
+      </div>
+    </div>
+  </section>
 </main>
 
-<footer>
-  <p><strong>ISLAM PHONE</strong></p>
-  <p>ثقتك تهمنا وزيارتك تسعدنا</p>
-  <p>© 2026 جميع الحقوق محفوظة</p>
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <strong>Islam Phone | إسلام فون</strong>
+      <p>هربيط — حي الشيخ عيسى</p>
+      <p>جميع الحقوق محفوظة © Islam Phone</p>
+    </div>
+    <div class="footer-links">
+      <a href="#home">الرئيسية</a>
+      <a href="#brands">الشركات</a>
+      <a href="#contact">تواصل معنا</a>
+    </div>
+  </div>
 </footer>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<nav class="mobile-nav">
+  <a href="#home"><span>⌂</span>الرئيسية</a>
+  <a href="#brands"><span>▦</span>الشركات</a>
+  <a href="#contact"><span>☏</span>تواصل</a>
+</nav>
+
+<div class="modal" id="productModal" onclick="closeModalOutside(event)">
+  <div class="modal-box">
+    <button class="close-modal" onclick="closeProductModal()">×</button>
+    <div class="modal-image"><img id="modalImage" src="" alt="صورة المنتج"></div>
+    <div class="modal-content">
+      <div class="eyebrow" id="modalCode"></div>
+      <h3 id="modalName"></h3>
+      <p id="modalModel"></p>
+      <div class="modal-price" id="modalPrice"></div>
+      <button class="order-btn modal-order" id="modalOrder">اطلب المنتج عبر واتساب</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
 
 <script>
-const modelsBox = document.getElementById("models");
-const coversBox = document.getElementById("covers");
-const statusBox = document.getElementById("status");
-const modelSearch = document.getElementById("modelSearch");
-const suggestionsBox = document.getElementById("modelSuggestions");
+/* ==========================================
+   إعدادات Supabase — لا تغيّرها
+========================================== */
 
 const SUPABASE_URL = "https://mnrkqdmcrtwhfofmfdoh.supabase.co";
 const SUPABASE_KEY = "sb_publishable_4EVoJbd3kRcGrWO5LgilLQ_vHe6zz5f";
 
-const whatsapp = "201062452243";
+const WHATSAPP_NUMBER = "201062452243";
 const SITE_URL = "https://eslam-phone.vercel.app";
 
-let db;
-let allCovers = [];
-let allModels = [];
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+/* ==========================================
+   بيانات الموقع
+========================================== */
+
+let brands = [];
+let models = [];
+let covers = [];
+
+let selectedBrandId = null;
 let selectedModelId = null;
+let selectedProductId = null;
+
+const brandsGrid = document.getElementById("brandsGrid");
+const modelsGrid = document.getElementById("modelsGrid");
+const productsGrid = document.getElementById("productsGrid");
+const searchInput = document.getElementById("searchInput");
+
+/* ==========================================
+   أدوات مساعدة
+========================================== */
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
+  });
+}
+
+function getBrandName(model){
+  const brand = brands.find(item => String(item.id) === String(model.brand_id));
+  return brand?.name || model.brand || "أخرى";
+}
 
 function getProductCode(item){
   return "IP-" + String(item.id).padStart(4,"0");
 }
 
-function showError(message){
-  statusBox.textContent = message;
-  console.error(message);
-}
+function getImageUrl(item){
+  if(!item.image_path) return "";
 
-function hideSuggestions(){
-  suggestionsBox.style.display = "none";
-  suggestionsBox.innerHTML = "";
-}
-
-function renderSuggestions(matches){
-  suggestionsBox.innerHTML = "";
-
-  if(matches.length === 0){
-    const message = document.createElement("div");
-    message.className = "no-suggestions";
-    message.textContent = "مفيش موديلات مطابقة للبحث.";
-    suggestionsBox.appendChild(message);
-    suggestionsBox.style.display = "block";
-    return;
+  if(String(item.image_path).startsWith("http")){
+    return item.image_path;
   }
 
-  matches.slice(0,8).forEach(model => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "suggestion-btn";
-    button.textContent = model.name;
+  const {data} = db.storage
+    .from("covers")
+    .getPublicUrl(item.image_path);
 
-    button.addEventListener("click",()=>{
-      modelSearch.value = model.name;
-      hideSuggestions();
-      selectModel(model);
-    });
-
-    suggestionsBox.appendChild(button);
-  });
-
-  suggestionsBox.style.display = "block";
+  return data?.publicUrl || "";
 }
 
-function renderModels(models){
-  modelsBox.innerHTML = "";
-
-  if(models.length === 0){
-    modelsBox.textContent = "لا توجد موديلات مطابقة للبحث.";
-    return;
-  }
-
-  models.forEach(model => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "model-btn";
-
-    if(String(selectedModelId) === String(model.id)){
-      button.classList.add("active");
-    }
-
-    button.textContent = model.name;
-    button.addEventListener("click",()=>selectModel(model));
-    modelsBox.appendChild(button);
-  });
+function formatPrice(price){
+  const value = Number(price || 0);
+  return value.toLocaleString("en-US") + " جنيه";
 }
 
-function selectModel(model, productId = null){
-  selectedModelId = model.id;
-  modelSearch.value = model.name;
-  hideSuggestions();
-  renderModels(allModels);
-  showCovers(model.id,model.name,productId);
+function showToast(message){
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  setTimeout(() => toast.classList.remove("show"),2500);
 }
 
-modelSearch.addEventListener("input",function(){
-  const searchText = this.value.trim().toLowerCase();
+function getProductLink(item){
+  return SITE_URL + "/?product=" + encodeURIComponent(item.id);
+}
 
-  if(searchText === ""){
-    hideSuggestions();
-    renderModels(allModels);
-    return;
-  }
+/* ==========================================
+   تحميل البيانات من قاعدة البيانات
+========================================== */
 
-  const matches = allModels.filter(model =>
-    String(model.name || "").toLowerCase().includes(searchText)
-  );
-
-  renderSuggestions(matches);
-  renderModels(matches);
-});
-
-modelSearch.addEventListener("keydown",function(event){
-  if(event.key === "Escape") hideSuggestions();
-
-  if(event.key === "Enter"){
-    const searchText = this.value.trim().toLowerCase();
-    const match = allModels.find(model =>
-      String(model.name || "").toLowerCase().includes(searchText)
-    );
-
-    if(match){
-      event.preventDefault();
-      selectModel(match);
-    }
-  }
-});
-
-document.addEventListener("click",function(event){
-  if(!event.target.closest(".search-wrap")) hideSuggestions();
-});
-
-async function loadCatalog(){
-  statusBox.textContent = "جاري تحميل المنتجات...";
+async function loadData(){
+  brandsGrid.innerHTML = '<div class="loading"><div class="spinner"></div>جاري تحميل الشركات...</div>';
 
   try{
-    if(!window.supabase){
-      throw new Error("مكتبة Supabase لم يتم تحميلها. تحقق من الاتصال.");
+    const [brandsResult,modelsResult,coversResult] = await Promise.all([
+      db.from("brands").select("*").order("name"),
+      db.from("models").select("*").order("name"),
+      db.from("covers").select("*").order("id",{ascending:false})
+    ]);
+
+    if(modelsResult.error) throw modelsResult.error;
+    if(coversResult.error) throw coversResult.error;
+
+    models = modelsResult.data || [];
+    covers = coversResult.data || [];
+
+    // في حالة وجود بيانات شركات في الجدول
+    if(!brandsResult.error && brandsResult.data){
+      brands = brandsResult.data;
     }
 
-    db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-    const {data:models,error:modelsError} = await db
-      .from("models")
-      .select("*")
-      .order("name");
-
-    if(modelsError) throw modelsError;
-
-    const {data:covers,error:coversError} = await db
-      .from("covers")
-      .select("*")
-      .order("created_at",{ascending:false});
-
-    if(coversError) throw coversError;
-
-    allModels = models || [];
-    allCovers = covers || [];
-
-    renderModels(allModels);
-
-    if(allModels.length === 0){
-      statusBox.textContent = "لا توجد موديلات مضافة حتى الآن.";
-      return;
+    // بديل احتياطي إذا لم تكن هناك شركات في جدول brands
+    if(!brands.length){
+      const names = [...new Set(models.map(model => model.brand).filter(Boolean))];
+      brands = names.map((name,index) => ({
+        id:"fallback-" + index,
+        name:name
+      }));
     }
 
-    /* لو الرابط يحتوي على رقم منتج، افتحه تلقائياً */
+    renderBrands();
+    renderModels();
+    renderProducts();
+
+    document.getElementById("brandCount").textContent =
+      brands.length + " شركة";
+
+    // فتح المنتج مباشرة إذا كان الرابط يحتوي على product
     const params = new URLSearchParams(window.location.search);
     const productId = params.get("product");
 
     if(productId){
-      const product = allCovers.find(item =>
-        String(item.id) === String(productId)
-      );
-
-      if(product){
-        const model = allModels.find(item =>
-          String(item.id) === String(product.model_id)
-        );
-
-        if(model){
-          selectModel(model,product.id);
-          return;
-        }
-      }
-
-      statusBox.textContent = "المنتج المطلوب غير موجود أو لم يعد متاحاً.";
-      return;
+      openProductFromLink(productId);
     }
 
-    statusBox.textContent =
-      `تم تحميل ${allModels.length} موديل. ابحث عن موديل هاتفك.`;
-
   }catch(error){
-    showError("خطأ في الاتصال: " + (error.message || error));
+    console.error("Supabase loading error:",error);
+
+    brandsGrid.innerHTML =
+      '<div class="empty-state"><strong>تعذر تحميل البيانات</strong>راجع اتصال قاعدة البيانات وحاول تحديث الصفحة.</div>';
+
+    modelsGrid.innerHTML = "";
+    productsGrid.innerHTML = "";
   }
 }
 
-/* تجهيز رسالة واتساب مع رابط المنتج المباشر */
-function orderCover(item,modelName){
-  const productCode = getProductCode(item);
+/* ==========================================
+   عرض الشركات
+========================================== */
 
-  const productUrl =
-    `${SITE_URL}/?product=${encodeURIComponent(item.id)}`;
+function renderBrands(){
+  if(!brands.length){
+    brandsGrid.innerHTML =
+      '<div class="empty-state">لا توجد شركات مضافة حتى الآن.</div>';
+    return;
+  }
+
+  brandsGrid.innerHTML = brands.map(brand => {
+    const count = models.filter(model =>
+      String(model.brand_id) === String(brand.id) ||
+      (!model.brand_id && model.brand === brand.name)
+    ).length;
+
+    const active = String(selectedBrandId) === String(brand.id);
+
+    return `
+      <div class="brand-card ${active ? "active" : ""}"
+           onclick="selectBrand('${escapeHTML(brand.id)}')">
+        <div class="brand-symbol">${escapeHTML(brand.name.charAt(0))}</div>
+        <strong>${escapeHTML(brand.name)}</strong>
+        <small>${count} موديل</small>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectBrand(brandId){
+  selectedBrandId = brandId;
+  selectedModelId = null;
+  selectedProductId = null;
+
+  renderBrands();
+  renderModels();
+  renderProducts();
+
+  document.getElementById("modelsTitle").textContent =
+    "موديلات " + getSelectedBrandName();
+
+  document.getElementById("modelsSubtitle").textContent =
+    "اختار موديل هاتفك لمشاهدة الكفرات";
+
+  document.getElementById("models").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function getSelectedBrandName(){
+  const brand = brands.find(item => String(item.id) === String(selectedBrandId));
+  return brand?.name || "";
+}
+
+/* ==========================================
+   عرض الموديلات
+========================================== */
+
+function getFilteredModels(){
+  let result = models;
+
+  if(selectedBrandId !== null){
+    const brand = brands.find(item => String(item.id) === String(selectedBrandId));
+
+    if(brand){
+      result = result.filter(model =>
+        String(model.brand_id) === String(brand.id) ||
+        (!model.brand_id && model.brand === brand.name)
+      );
+    }
+  }
+
+  return result;
+}
+
+function renderModels(){
+  const list = getFilteredModels();
+
+  document.getElementById("modelCount").textContent =
+    list.length + " موديل";
+
+  if(!list.length){
+    modelsGrid.innerHTML =
+      '<div class="empty-state">لا توجد موديلات مضافة لهذه الشركة حتى الآن.</div>';
+    return;
+  }
+
+  modelsGrid.innerHTML = list.map(model => {
+    const count = covers.filter(item =>
+      String(item.model_id) === String(model.id)
+    ).length;
+
+    const active = String(selectedModelId) === String(model.id);
+
+    return `
+      <div class="model-card ${active ? "active" : ""}"
+           onclick="selectModel('${model.id}')">
+        <div>
+          <strong>${escapeHTML(model.name)}</strong>
+          <small>${count} كفر متاح</small>
+        </div>
+        <span class="model-arrow">‹</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectModel(modelId,productId = null){
+  selectedModelId = modelId;
+  selectedProductId = productId;
+
+  renderModels();
+  renderProducts();
+
+  const model = models.find(item => String(item.id) === String(modelId));
+
+  if(model){
+    document.getElementById("productsTitle").textContent =
+      "كفرات " + model.name;
+
+    document.getElementById("productsSubtitle").textContent =
+      "اختار الكفر المناسب لهاتفك واطلبه بسهولة";
+  }
+
+  document.getElementById("products").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+  if(productId){
+    setTimeout(() => {
+      const card = document.getElementById("product-" + productId);
+      if(card){
+        card.scrollIntoView({behavior:"smooth",block:"center"});
+        card.style.outline = "2px solid #d8b56d";
+        setTimeout(() => card.style.outline = "",3000);
+      }
+    },350);
+  }
+}
+
+/* ==========================================
+   عرض الكفرات
+========================================== */
+
+function renderProducts(){
+  let list = covers;
+
+  if(selectedModelId !== null){
+    list = list.filter(item =>
+      String(item.model_id) === String(selectedModelId)
+    );
+  }else if(selectedBrandId !== null){
+    const brand = brands.find(item => String(item.id) === String(selectedBrandId));
+
+    const brandModelIds = models
+      .filter(model =>
+        String(model.brand_id) === String(selectedBrandId) ||
+        (!model.brand_id && model.brand === brand?.name)
+      )
+      .map(model => String(model.id));
+
+    list = list.filter(item =>
+      brandModelIds.includes(String(item.model_id))
+    );
+  }else{
+    list = [];
+  }
+
+  const query = searchInput.value.trim().toLowerCase();
+
+  if(query){
+    list = list.filter(item => {
+      const model = models.find(model =>
+        String(model.id) === String(item.model_id)
+      );
+
+      const brandName = model ? getBrandName(model) : "";
+
+      return (
+        String(item.name || "").toLowerCase().includes(query) ||
+        String(model?.name || "").toLowerCase().includes(query) ||
+        String(brandName).toLowerCase().includes(query) ||
+        getProductCode(item).toLowerCase().includes(query)
+      );
+    });
+  }
+
+  document.getElementById("productCount").textContent =
+    list.length + " منتج";
+
+  if(!list.length){
+    productsGrid.innerHTML =
+      '<div class="empty-state"><strong>مفيش منتجات ظاهرة حاليًا</strong>اختار شركة وموديل، أو جرّب البحث باسم منتج تاني.</div>';
+    return;
+  }
+
+  productsGrid.innerHTML = list.map(item => {
+    const model = models.find(model =>
+      String(model.id) === String(item.model_id)
+    );
+
+    const image = getImageUrl(item);
+    const code = getProductCode(item);
+
+    return `
+      <article class="product-card" id="product-${item.id}">
+        <div class="product-image" onclick="openProduct('${item.id}')">
+          ${image
+            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
+            : ""
+          }
+          <div class="image-placeholder" style="${image ? "display:none" : ""}">◇</div>
+          <span class="product-code">${code}</span>
+        </div>
+
+        <div class="product-info">
+          <div class="product-model">${escapeHTML(model?.name || "")}</div>
+          <div class="product-name">${escapeHTML(item.name)}</div>
+
+          <div class="product-bottom">
+            <div class="product-price">
+              ${formatPrice(item.price)}
+            </div>
+            <button class="order-btn" onclick="orderProduct('${item.id}')">
+              اطلب الآن
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+/* ==========================================
+   البحث
+========================================== */
+
+searchInput.addEventListener("input",function(){
+  const query = this.value.trim().toLowerCase();
+
+  if(!query){
+    renderBrands();
+    renderModels();
+    renderProducts();
+    return;
+  }
+
+  const matchingBrand = brands.find(brand =>
+    brand.name.toLowerCase().includes(query)
+  );
+
+  if(matchingBrand){
+    selectedBrandId = matchingBrand.id;
+    selectedModelId = null;
+  }
+
+  const matchingModel = models.find(model =>
+    model.name.toLowerCase().includes(query)
+  );
+
+  if(matchingModel){
+    selectedModelId = matchingModel.id;
+    selectedBrandId = matchingModel.brand_id || null;
+  }
+
+  renderBrands();
+  renderModels();
+  renderProducts();
+});
+
+/* ==========================================
+   تفاصيل المنتج
+========================================== */
+
+function openProduct(productId){
+  const item = covers.find(product =>
+    String(product.id) === String(productId)
+  );
+
+  if(!item) return;
+
+  const model = models.find(model =>
+    String(model.id) === String(item.model_id)
+  );
+
+  const image = getImageUrl(item);
+
+  document.getElementById("modalImage").src = image || "";
+  document.getElementById("modalName").textContent = item.name || "";
+  document.getElementById("modalModel").textContent =
+    "الموديل: " + (model?.name || "غير محدد");
+
+  document.getElementById("modalCode").textContent =
+    "كود المنتج: " + getProductCode(item);
+
+  document.getElementById("modalPrice").textContent =
+    formatPrice(item.price);
+
+  document.getElementById("modalOrder").onclick = () =>
+    orderProduct(item.id);
+
+  document.getElementById("productModal").classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+
+function closeProductModal(){
+  document.getElementById("productModal").classList.remove("show");
+  document.body.style.overflow = "";
+}
+
+function closeModalOutside(event){
+  if(event.target.id === "productModal"){
+    closeProductModal();
+  }
+}
+
+/* ==========================================
+   طلب المنتج عبر واتساب
+========================================== */
+
+function orderProduct(productId){
+  const item = covers.find(product =>
+    String(product.id) === String(productId)
+  );
+
+  if(!item) return;
+
+  const model = models.find(model =>
+    String(model.id) === String(item.model_id)
+  );
+
+  const productLink = getProductLink(item);
 
   const message =
-    `السلام عليكم، عايز أطلب المنتج ده من Islam Phone\n\n` +
-    `كود المنتج: ${productCode}\n` +
-    `اسم الكفر: ${item.name}\n` +
-    `الموديل: ${modelName}\n` +
-    `السعر: ${item.price} جنيه\n\n` +
-    `رابط المنتج:\n${productUrl}\n\n` +
-    `من فضلك أكدلي توافر المنتج.`;
+`السلام عليكم، عايز أستفسر عن المنتج ده من Islam Phone:
+
+اسم المنتج: ${item.name}
+الموديل: ${model?.name || "غير محدد"}
+كود المنتج: ${getProductCode(item)}
+السعر: ${formatPrice(item.price)}
+
+رابط المنتج:
+${productLink}
+
+هل المنتج متاح؟`;
 
   const whatsappUrl =
-    `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+    "https://wa.me/" + WHATSAPP_NUMBER +
+    "?text=" + encodeURIComponent(message);
 
   window.open(whatsappUrl,"_blank");
 }
 
-function showCovers(modelId,modelName,highlightProductId = null){
-  coversBox.innerHTML = "";
+/* ==========================================
+   فتح منتج من رابط مباشر
+========================================== */
 
-  const items = allCovers.filter(item =>
-    String(item.model_id) === String(modelId)
+function openProductFromLink(productId){
+  const item = covers.find(product =>
+    String(product.id) === String(productId)
   );
 
-  if(items.length === 0){
-    statusBox.textContent = "لا توجد كفرات مضافة لهذا الموديل حاليًا.";
-    return;
-  }
+  if(!item) return;
 
-  statusBox.textContent =
-    `الكفرات المتاحة لموديل ${modelName}: ${items.length}`;
+  const model = models.find(model =>
+    String(model.id) === String(item.model_id)
+  );
 
-  items.forEach(item => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.id = "product-card-" + item.id;
+  if(model){
+    selectedBrandId = model.brand_id || null;
+    selectedModelId = model.id;
 
-    const isTarget = highlightProductId !== null &&
-      String(item.id) === String(highlightProductId);
+    renderBrands();
+    renderModels();
+    renderProducts();
 
-    if(isTarget){
-      card.classList.add("product-highlight");
-    }
+    setTimeout(() => {
+      const card = document.getElementById("product-" + productId);
 
-    const img = document.createElement("img");
-    img.alt = item.name;
-
-    if(item.image_path){
-      const {data} = db.storage
-        .from("covers")
-        .getPublicUrl(item.image_path);
-
-      img.src = data.publicUrl;
-    }
-
-    const title = document.createElement("h3");
-    title.textContent = item.name;
-
-    const model = document.createElement("p");
-    model.textContent = modelName;
-
-    const code = document.createElement("div");
-    code.className = "product-code";
-    code.textContent = "كود المنتج: " + getProductCode(item);
-
-    const price = document.createElement("p");
-    price.className = "price";
-    price.textContent =
-      Number(item.price).toLocaleString("ar-EG") + " جنيه";
-
-    const order = document.createElement("button");
-    order.type = "button";
-    order.className = "order";
-    order.textContent = "اطلب عبر واتساب";
-    order.addEventListener("click",()=>orderCover(item,modelName));
-
-    card.append(img,title,model,code,price,order);
-
-    if(isTarget){
-      const label = document.createElement("div");
-      label.className = "product-highlight-label";
-      label.textContent = "المنتج المطلوب";
-      card.appendChild(label);
-    }
-
-    coversBox.appendChild(card);
-  });
-
-  if(highlightProductId !== null){
-    requestAnimationFrame(()=>{
-      const target = document.getElementById(
-        "product-card-" + highlightProductId
-      );
-
-      if(target){
-        target.scrollIntoView({
-          behavior:"smooth",
-          block:"center"
-        });
+      if(card){
+        card.scrollIntoView({behavior:"smooth",block:"center"});
+        card.style.outline = "2px solid #d8b56d";
       }
-    });
+
+      openProduct(productId);
+    },400);
+  }else{
+    openProduct(productId);
   }
 }
 
-loadCatalog();
+/* ==========================================
+   بدء تشغيل الموقع
+========================================== */
+
+loadData();
 </script>
 
 </body>
