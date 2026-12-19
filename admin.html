@@ -740,14 +740,41 @@ function renderOrders(){
   const title=document.createElement("strong");title.textContent="طلب "+String(row.id??(index+1));
   const date=orderDate(row);const stamp=document.createElement("small");stamp.textContent=date?date.toLocaleString("ar-EG"):"تاريخ غير متاح";
   head.append(title,stamp);card.appendChild(head);
+  const statusRow=document.createElement("div");statusRow.className="order-status-row";
+  const statusLabel=document.createElement("label");statusLabel.textContent="حالة الطلب";
+  const statusSelect=document.createElement("select");
+  statusSelect.setAttribute("aria-label","حالة الطلب "+String(row.id));
+  [["new","جديد"],["confirmed","تم التأكيد"],["preparing","قيد التجهيز"],["completed","مكتمل"],["cancelled","ملغي"]].forEach(([value,label])=>{
+   const option=document.createElement("option");option.value=value;option.textContent=label;
+   statusSelect.appendChild(option);
+  });
+  statusSelect.value=["new","confirmed","preparing","completed","cancelled"].includes(row.status)?row.status:"new";
+  statusSelect.onchange=()=>updateOrderStatus(row.id,statusSelect.value,statusSelect);
+  statusRow.append(statusLabel,statusSelect);card.appendChild(statusRow);
   const pre=document.createElement("pre");pre.textContent=Object.entries(row).map(([key,value])=>key+": "+(value===null?"—":typeof value==="object"?JSON.stringify(value):String(value))).join("\n");
   card.appendChild(pre);area.appendChild(card);
  });
 }
+async function updateOrderStatus(orderId,status,control){
+ const allowed=["new","confirmed","preparing","completed","cancelled"];
+ if(!allowed.includes(status)){message("حالة الطلب غير صحيحة.");return;}
+ control.disabled=true;
+ try{
+  const {error}=await db.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",orderId);
+  if(error)throw error;
+  const row=adminOrders.find(item=>String(item.id)===String(orderId));
+  if(row)row.status=status;
+  message("تم تحديث حالة الطلب.");
+ }catch(e){
+  message("تعذر تحديث حالة الطلب: "+e.message);
+  await loadOrders();
+ }finally{control.disabled=false;}
+}
+
 async function loadOrders(){
  const area=$("ordersList");area.textContent="جاري تحميل الطلبات...";
  try{
-  const {data,error}=await db.from("orders").select("*").limit(500);
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);
   if(error)throw error;
   adminOrders=data||[];
   $("ordersTotal").textContent=adminOrders.length;
