@@ -682,11 +682,18 @@ a{text-decoration:none;color:inherit}
 .brand-intro:after{width:min(88vw,540px);border-color:rgba(216,181,109,.10);animation-delay:.12s}
 .brand-intro-content{position:relative;z-index:1;text-align:center;padding:24px;animation:introRise 1s cubic-bezier(.2,.75,.2,1) both}
 .brand-intro-mark{
+  position:relative;
   width:94px;height:94px;margin:0 auto 20px;border:1px solid rgba(240,215,159,.85);
   border-radius:28px;display:grid;place-items:center;color:#f0d79f;font-size:39px;font-weight:900;
   background:linear-gradient(145deg,rgba(216,181,109,.2),rgba(255,255,255,.025));
   box-shadow:0 0 35px rgba(216,181,109,.18),inset 0 0 25px rgba(216,181,109,.08);
   animation:introGlow 2.2s ease-in-out infinite alternate;
+}
+.brand-intro-mark:after{
+  content:"";position:absolute;inset:-11px;border:1px solid rgba(240,215,159,.42);
+  border-radius:50%;pointer-events:none;
+  box-shadow:0 0 12px rgba(216,181,109,.12);
+  animation:introRingPulse 2.4s ease-in-out infinite;
 }
 .brand-intro-name{font-size:clamp(27px,6vw,43px);font-weight:900;letter-spacing:2px;margin:0;color:#fff}
 .brand-intro-ar{color:#e6c987;font-size:14px;letter-spacing:5px;margin-top:7px}
@@ -694,10 +701,11 @@ a{text-decoration:none;color:inherit}
 .brand-intro-caption{font-size:10px;color:#9da8b7;letter-spacing:3px;margin-top:15px;opacity:0;animation:introFade .8s .75s ease forwards}
 @keyframes introRise{from{opacity:0;transform:translateY(22px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes introGlow{from{box-shadow:0 0 22px rgba(216,181,109,.12),inset 0 0 15px rgba(216,181,109,.05)}to{box-shadow:0 0 48px rgba(216,181,109,.3),inset 0 0 28px rgba(216,181,109,.13)}}
+@keyframes introRingPulse{0%,100%{opacity:.35;transform:scale(.98)}50%{opacity:.85;transform:scale(1.035)}}
 @keyframes introOrbit{from{transform:scale(.72);opacity:0}35%{opacity:1}to{transform:scale(1.12);opacity:0}}
 @keyframes introLine{to{width:190px}}
 @keyframes introFade{to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brand-intro{transition:none}.brand-intro:before,.brand-intro:after,.brand-intro-content,.brand-intro-mark,.brand-intro-mark:after,.brand-intro-line,.brand-intro-caption{animation:none}.brand-intro-line{width:190px}.brand-intro-caption{opacity:1}}
 
 </style>
 </head>
