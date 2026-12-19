@@ -579,17 +579,22 @@ async function deleteModel(id,name){
  }catch(e){message("تعذر الحذف: "+e.message);}
 }
 
-/* إعدادات الموقع: الجدول الحالي يستخدم أعمدة مباشرة */
+/* إعدادات الموقع: جدول site_settings يعتمد مفتاح key وقيمة JSONB */
 async function loadSettings(){
  try{
-  const {data,error}=await db.from("site_settings").select("*").limit(1);
+  const {data,error}=await db.from("site_settings").select("key,value");
   if(error)throw error;
-  const row=(data||[])[0]||{};
-  $("settingSiteName").value=row.site_name||"Islam Phone";
-  $("settingWhatsapp").value=row.whatsapp_number||"01062452243";
-  $("settingPhone").value=row.phone_number||"01007442521";
-  $("settingAddress").value=row.address||"هربيط حي الشيخ عيسى";
-  $("settingFacebook").value=row.facebook_url||"https://www.facebook.com/share/1Fgpv7ZSun/";
+  const settings=Object.fromEntries((data||[]).map(row=>[row.key,row.value]));
+  const getValue=(key,fallback)=>{
+   const value=settings[key];
+   return value===null||value===undefined?fallback:
+    (typeof value==="string"?value:String(value));
+  };
+  $("settingSiteName").value=getValue("site_name","Islam Phone");
+  $("settingWhatsapp").value=getValue("whatsapp_number","01062452243");
+  $("settingPhone").value=getValue("phone_number","01007442521");
+  $("settingAddress").value=getValue("address","هربيط حي الشيخ عيسى");
+  $("settingFacebook").value=getValue("facebook_url","https://www.facebook.com/share/1Fgpv7ZSun/");
  }catch(e){message("تعذر تحميل الإعدادات: "+e.message);}
 }
 
@@ -603,17 +608,10 @@ async function saveSettings(){
  };
  try{
   $("saveSettingsBtn").disabled=true;
-  const {data:rows,error:readError}=await db.from("site_settings").select("*").limit(1);
-  if(readError)throw readError;
-  let query;
-  if(rows&&rows.length){
-   const row=rows[0];
-   if(row.id!==undefined)query=db.from("site_settings").update(values).eq("id",row.id);
-   else throw new Error("تعذر تحديد سجل الإعدادات؛ لم يتم إجراء أي تعديل.");
-  }else{
-   query=db.from("site_settings").insert(values);
-  }
-  const {error}=await query;
+  const rows=Object.entries(values).map(([key,value])=>({
+   key,value,updated_at:new Date().toISOString()
+  }));
+  const {error}=await db.from("site_settings").upsert(rows,{onConflict:"key"});
   if(error)throw error;
   message("تم حفظ إعدادات الموقع.");
  }catch(e){message("تعذر حفظ الإعدادات: "+e.message);}
@@ -742,14 +740,41 @@ function renderOrders(){
   const title=document.createElement("strong");title.textContent="طلب "+String(row.id??(index+1));
   const date=orderDate(row);const stamp=document.createElement("small");stamp.textContent=date?date.toLocaleString("ar-EG"):"تاريخ غير متاح";
   head.append(title,stamp);card.appendChild(head);
+  const statusRow=document.createElement("div");statusRow.className="order-status-row";
+  const statusLabel=document.createElement("label");statusLabel.textContent="حالة الطلب";
+  const statusSelect=document.createElement("select");
+  statusSelect.setAttribute("aria-label","حالة الطلب "+String(row.id));
+  [["new","جديد"],["confirmed","تم التأكيد"],["preparing","قيد التجهيز"],["completed","مكتمل"],["cancelled","ملغي"]].forEach(([value,label])=>{
+   const option=document.createElement("option");option.value=value;option.textContent=label;
+   statusSelect.appendChild(option);
+  });
+  statusSelect.value=["new","confirmed","preparing","completed","cancelled"].includes(row.status)?row.status:"new";
+  statusSelect.onchange=()=>updateOrderStatus(row.id,statusSelect.value,statusSelect);
+  statusRow.append(statusLabel,statusSelect);card.appendChild(statusRow);
   const pre=document.createElement("pre");pre.textContent=Object.entries(row).map(([key,value])=>key+": "+(value===null?"—":typeof value==="object"?JSON.stringify(value):String(value))).join("\n");
   card.appendChild(pre);area.appendChild(card);
  });
 }
+async function updateOrderStatus(orderId,status,control){
+ const allowed=["new","confirmed","preparing","completed","cancelled"];
+ if(!allowed.includes(status)){message("حالة الطلب غير صحيحة.");return;}
+ control.disabled=true;
+ try{
+  const {error}=await db.from("orders").update({status,updated_at:new Date().toISOString()}).eq("id",orderId);
+  if(error)throw error;
+  const row=adminOrders.find(item=>String(item.id)===String(orderId));
+  if(row)row.status=status;
+  message("تم تحديث حالة الطلب.");
+ }catch(e){
+  message("تعذر تحديث حالة الطلب: "+e.message);
+  await loadOrders();
+ }finally{control.disabled=false;}
+}
+
 async function loadOrders(){
  const area=$("ordersList");area.textContent="جاري تحميل الطلبات...";
  try{
-  const {data,error}=await db.from("orders").select("*").limit(500);
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);
   if(error)throw error;
   adminOrders=data||[];
   $("ordersTotal").textContent=adminOrders.length;
