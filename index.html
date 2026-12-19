@@ -668,12 +668,11 @@ a{text-decoration:none;color:inherit}
     radial-gradient(ellipse at 50% 45%,rgba(216,181,109,.16),transparent 32%),
     radial-gradient(ellipse at 50% 110%,rgba(58,86,119,.25),transparent 55%),
     #080e18;color:#fff;opacity:1;visibility:visible;
-  transition:clip-path .9s cubic-bezier(.77,0,.18,1);
-  clip-path:inset(0 0 0 0);
-  will-change:clip-path;
+  transition:opacity .75s ease;
+  will-change:opacity;
 }
 .brand-intro.is-leaving{
-  clip-path:inset(100% 0 0 0);
+  opacity:0;
   pointer-events:none;
 }
 .brand-intro:before,.brand-intro:after{
@@ -2389,8 +2388,8 @@ function openProductFromLink(productId){
   try{alreadySeen=sessionStorage.getItem("islamPhoneIntroSeen")==="1";}catch(_){}
   if(alreadySeen){intro.remove();return;}
   try{sessionStorage.setItem("islamPhoneIntroSeen","1");}catch(_){}
-  const finish=()=>{intro.classList.add("is-leaving");setTimeout(()=>intro.remove(),950);};
-  window.setTimeout(finish,3250);
+  const finish=()=>{intro.classList.add("is-leaving");setTimeout(()=>intro.remove(),750);};
+  window.setTimeout(finish,2250);
 })();
 
 /* ==========================================
