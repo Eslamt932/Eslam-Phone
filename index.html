@@ -227,10 +227,17 @@ a{text-decoration:none;color:inherit}
   transform:translateY(-4px);border-color:var(--gold);box-shadow:var(--shadow);
 }
 .brand-symbol{
-  width:42px;height:42px;border-radius:13px;margin:0 auto 9px;
-  display:grid;place-items:center;background:#f4f1e9;
+  width:48px;height:48px;border-radius:13px;margin:0 auto 9px;
+  display:grid;place-items:center;background:#fff;
   color:#94733d;font-size:17px;font-weight:900;
+  overflow:hidden;
 }
+.brand-symbol img{
+  width:100%;height:100%;object-fit:contain;padding:5px;
+}
+.brand-symbol .brand-letter{display:none}
+.brand-symbol img.is-fallback{display:none}
+.brand-symbol img.is-fallback + .brand-letter{display:block}
 .brand-card strong{font-size:13px;display:block}
 .brand-card small{color:var(--muted);font-size:10px}
 
@@ -1835,6 +1842,30 @@ function renderFeaturedProducts(){
    عرض الشركات
 ========================================== */
 
+function getBrandLogoUrl(brandName){
+  const name=String(brandName||"").trim().toLowerCase();
+  const aliases=[
+    [/oppo|أوبو|اوبو/,"oppo"],
+    [/samsung|سامسونج/,"samsung"],
+    [/apple|iphone|آيفون|ايفون|ابل/,"apple"],
+    [/xiaomi|شاومي|redmi|ريدمي|poco|بوكو/,"xiaomi"],
+    [/vivo|فيفو/,"vivo"],
+    [/huawei|هواوي/,"huawei"],
+    [/realme|ريلمي/,"realme"],
+    [/oneplus|ون.?بلس/,"oneplus"],
+    [/infinix|انفنكس|إنفنكس/,"infinix"],
+    [/tecno|تكنو/,"tecno"],
+    [/honor|هونر/,"honor"],
+    [/motorola|موتورولا/,"motorola"],
+    [/nokia|نوكيا/,"nokia"],
+    [/lenovo|لينوفو/,"lenovo"],
+    [/asus|اسوس|أسوس/,"asus"],
+    [/google|pixel|بيكسل/,"google"]
+  ];
+  const match=aliases.find(([pattern])=>pattern.test(name));
+  return match?"https://cdn.simpleicons.org/"+match[1]:"";
+}
+
 function renderBrands(){
   if(!brands.length){
     brandsGrid.innerHTML =
@@ -1849,11 +1880,15 @@ function renderBrands(){
     ).length;
 
     const active = String(selectedBrandId) === String(brand.id);
+    const logoUrl=getBrandLogoUrl(brand.name);
+    const symbol=logoUrl
+      ? '<img src="'+logoUrl+'" alt="شعار '+escapeHTML(brand.name)+'" loading="lazy" onerror="this.classList.add(\'is-fallback\')"><span class="brand-letter">'+escapeHTML(brand.name.charAt(0))+'</span>'
+      : '<span class="brand-letter" style="display:block">'+escapeHTML(brand.name.charAt(0))+'</span>';
 
     return `
       <div class="brand-card ${active ? "active" : ""}"
            onclick="selectBrand('${escapeJSString(brand.id)}')">
-        <div class="brand-symbol">${escapeHTML(brand.name.charAt(0))}</div>
+        <div class="brand-symbol">${symbol}</div>
         <strong>${escapeHTML(brand.name)}</strong>
         <small>${count} موديل</small>
       </div>
