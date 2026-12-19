@@ -294,6 +294,7 @@ async function loadCatalog() {
     }  
   
     allModels = models || [];
+statusBox.textContent = "عدد الموديلات المحملة: " + allModels.length;
 
 renderModels(allModels);
 
