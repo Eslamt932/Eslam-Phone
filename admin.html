@@ -570,18 +570,20 @@ async function editBrand(brand){
  try{
   const {error}=await db.from("brands").update({name:name.trim()}).eq("id",brand.id);
   if(error)throw error;
-  await db.from("models").update({brand:name.trim()}).eq("brand_id",brand.id);
+  await db.from("models").update({brand:name.trim(),brand_id:brand.id}).eq("brand_id",brand.id);
+  await db.from("models").update({brand:name.trim(),brand_id:brand.id}).eq("brand",brand.name);
   await db.from("products").update({manufacturer:name.trim()}).eq("brand_id",brand.id);
   await loadData();message("تم تعديل اسم الشركة.");
  }catch(e){message("تعذر تعديل الشركة: "+e.message);}
 }
 async function deleteBrand(brand){
- const [modelCheck,productCheck]=await Promise.all([
+ const [modelCheck,legacyModelCheck,productCheck]=await Promise.all([
   db.from("models").select("id",{count:"exact",head:true}).eq("brand_id",brand.id),
+  db.from("models").select("id",{count:"exact",head:true}).eq("brand",brand.name),
   db.from("products").select("id",{count:"exact",head:true}).eq("brand_id",brand.id)
  ]);
- if(modelCheck.error||productCheck.error){message("تعذر التحقق من ارتباطات الشركة.");return;}
- if((modelCheck.count||0)+(productCheck.count||0)>0){message("لا يمكن حذف شركة مرتبطة بموديلات أو منتجات.");return;}
+ if(modelCheck.error||legacyModelCheck.error||productCheck.error){message("تعذر التحقق من ارتباطات الشركة.");return;}
+ if((modelCheck.count||0)+(legacyModelCheck.count||0)+(productCheck.count||0)>0){message("لا يمكن حذف شركة مرتبطة بموديلات أو منتجات.");return;}
  if(!confirm("حذف شركة "+brand.name+"؟"))return;
  try{const {error}=await db.from("brands").delete().eq("id",brand.id);if(error)throw error;await loadData();message("تم حذف الشركة.");}
  catch(e){message("تعذر حذف الشركة: "+e.message);}
@@ -642,6 +644,7 @@ async function addProduct(){
    is_featured:$("productFeatured").checked,is_available:$("productAvailable").checked
   });
   if(error)throw error;
+  imagePath=null;
   ["productName","productPrice","productDescription","productCode","productImage"].forEach(id=>$(id).value="");
   $("productBrandSelect").value="";$("productModelSelect").value="";$("productConnectionType").value="";
   $("productFeatured").checked=false;$("productAvailable").checked=true;
