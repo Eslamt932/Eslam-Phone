@@ -2195,7 +2195,7 @@ function renderCategories(){
   grid.innerHTML=categories.map(category=>{
     const count=covers.filter(p=>String(p.category_id)===String(category.id)).length;
     const active=String(selectedCategoryId)===String(category.id);
-    return '<button type="button" class="shop-category-card '+(active?'active':'')+'" onclick="selectCategory(\\''+escapeJSString(category.id)+'\\')" aria-label="تصفح قسم '+escapeHTML(category.name)+'"><span class="shop-category-art '+categoryArtClass(category.slug)+'" aria-hidden="true">'+categoryIcon(category.slug)+'</span><strong>'+escapeHTML(category.name)+'</strong><small>'+count+' منتج</small></button>';
+    return '<button type="button" class="shop-category-card '+(active?'active':'')+'" onclick="selectCategory(\\''+escapeJSString(category.id)+'\')" aria-label="تصفح قسم '+escapeHTML(category.name)+'"><span class="shop-category-art '+categoryArtClass(category.slug)+'" aria-hidden="true">'+categoryIcon(category.slug)+'</span><strong>'+escapeHTML(category.name)+'</strong><small>'+count+' منتج</small></button>';
   }).join("");
 }
 function selectCategory(categoryId){
@@ -2492,7 +2492,7 @@ function openProduct(productId){
     '<details class="story-accordion" open><summary>الوصف والتفاصيل</summary><p class="story-copy">'+escapeHTML(description||"لا يوجد وصف إضافي مسجل لهذا المنتج حاليًا.")+'</p></details>'+
     '<details class="story-accordion"><summary>التوفر والطلب</summary><p class="story-copy">'+(available?"هذا المنتج مسجل كمتاح للطلب في الكتالوج. يمكنك إضافته إلى السلة أو إرسال طلب مباشر عبر واتساب.":"هذا المنتج غير مسجل كمتاح حاليًا. يمكنك التواصل معنا للاستفسار عن إمكانية توفيره.")+'</p></details>'+
     '<details class="story-accordion"><summary>كيف تستفسر عن المنتج؟</summary><p class="story-copy">استخدم زر الطلب عبر واتساب لإرسال استفسارك مع بيانات المنتج وكوده، أو أضفه إلى المفضلة للرجوع إليه لاحقًا.</p></details></section>'+
-    (related.length?'<section><div class="story-kicker">YOU MAY ALSO LIKE</div><h4 class="story-title">منتجات أخرى قد تهمك</h4><div class="story-related">'+related.map(p=>'<button type="button" onclick="openProduct(\\''+escapeJSString(p.id)+'\\')"><strong>'+escapeHTML(p.name||"منتج")+'</strong><small>'+formatPrice(p.price)+'</small></button>').join("")+'</div></section>':'');
+    (related.length?'<section><div class="story-kicker">YOU MAY ALSO LIKE</div><h4 class="story-title">منتجات أخرى قد تهمك</h4><div class="story-related">'+related.map(p=>'<button type="button" onclick="openProduct(\''+escapeJSString(p.id)+'\')"><strong>'+escapeHTML(p.name||"منتج")+'</strong><small>'+formatPrice(p.price)+'</small></button>').join("")+'</div></section>':'');
   const modalActions=document.querySelector("#productModal .modal-buttons");
   if(!document.getElementById("modalFavorite")){
     const favoriteButton=document.createElement("button");favoriteButton.id="modalFavorite";favoriteButton.className="add-cart-btn";modalActions.insertBefore(favoriteButton,modalActions.firstChild);
