@@ -175,6 +175,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <label>القسم</label><select id="productCategorySelect"><option value="">اختر القسم</option></select>
 <div id="productBrandWrap"><label>الشركة / الماركة</label><select id="productBrandSelect"><option value="">اختر الشركة إن وجدت</option></select></div>
 <div id="productModelWrap"><label>موديل الهاتف (للكڤرات)</label><select id="productModelSelect"><option value="">اختر الموديل</option></select></div>
+<div id="productConnectionWrap" hidden><label>نوع السماعة</label><select id="productConnectionType"><option value="">اختر النوع</option><option value="wired">سلكية</option><option value="wireless">لاسلكية</option></select></div>
 <div><label>اسم المنتج</label><input id="productName" maxlength="140" placeholder="اسم المنتج"></div>
 <div><label>السعر بالجنيه</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="السعر"></div>
 <div><label>وصف المنتج</label><textarea id="productDescription" maxlength="1000" placeholder="تفاصيل ومواصفات المنتج"></textarea></div>
@@ -483,7 +484,8 @@ function renderProductsAdmin(){
    img.src=/^https?:\/\//i.test(String(product.image_path))?product.image_path:db.storage.from("covers").getPublicUrl(product.image_path).data.publicUrl;
    item.appendChild(img);
   }
-  const details=document.createElement("small");details.textContent=(product.is_available===false?"غير متوفر":"متوفر")+(product.is_featured?" • منتج مميز":"")+(product.product_code?" • الكود: "+product.product_code:"");
+  const connectionLabel=product.connection_type==="wired"?"سلكية":product.connection_type==="wireless"?"لاسلكية":"";
+  const details=document.createElement("small");details.textContent=(product.is_available===false?"غير متوفر":"متوفر")+(connectionLabel?" • "+connectionLabel:"")+(product.is_featured?" • منتج مميز":"")+(product.product_code?" • الكود: "+product.product_code:"");
   const actions=document.createElement("div");actions.className="actions";
   const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editProduct(product);
   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteProduct(product);
@@ -495,6 +497,7 @@ function updateProductFormContext(){
  const isCover=category?.slug==="covers";
  $("productModelWrap").hidden=!isCover;
  $("productBrandWrap").hidden=category?.slug==="covers";
+ $("productConnectionWrap").hidden=category?.slug!=="earphones";
  if(!isCover)$("productModelSelect").value="";
 }
 async function ensureBrand(name){
@@ -623,6 +626,8 @@ async function addProduct(){
  if(category.slug==="covers"&&!modelId){message("اختر موديل الهاتف للكفر.");return;}
  if(category.slug==="mobiles"&&!selectedBrand){message("اختر شركة الموبايل.");return;}
  const model=models.find(m=>String(m.id)===String(modelId));
+ const connectionType=$("productConnectionType").value||null;
+ if(category.slug==="earphones"&&!connectionType){message("حدد إذا كانت السماعة سلكية أم لاسلكية.");return;}
  const brandId=selectedBrand?.id||model?.brand_id||null;
  const manufacturer=selectedBrand?.name||model?.brand||null;
  let imagePath=null;
@@ -631,14 +636,14 @@ async function addProduct(){
   imagePath=await uploadImage($("productImage").files[0]);
   const {error}=await db.from("products").insert({
    category_id:category.id,model_id:model?model.id:null,brand_id:brandId,
-   manufacturer,name,price,image_path:imagePath,images:[],
+   manufacturer,name,price,image_path:imagePath,images:[],connection_type:category.slug==="earphones"?connectionType:null,
    description:$("productDescription").value.trim(),
    product_code:$("productCode").value.trim()||null,
    is_featured:$("productFeatured").checked,is_available:$("productAvailable").checked
   });
   if(error)throw error;
   ["productName","productPrice","productDescription","productCode","productImage"].forEach(id=>$(id).value="");
-  $("productBrandSelect").value="";$("productModelSelect").value="";
+  $("productBrandSelect").value="";$("productModelSelect").value="";$("productConnectionType").value="";
   $("productFeatured").checked=false;$("productAvailable").checked=true;
   await loadData();message("تم إضافة المنتج بنجاح.");
  }catch(e){
