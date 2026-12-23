@@ -827,7 +827,7 @@ a{text-decoration:none;color:inherit}
 .shop-category-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:126px;padding:15px 13px;border:1px solid var(--line);border-radius:17px;background:#fff;color:var(--text);text-align:right;box-shadow:0 8px 22px rgba(16,24,39,.045);transition:border-color .2s,transform .2s}
 .shop-category-card:active{transform:scale(.98)}
 .shop-category-card.active{border-color:var(--gold);background:#fffaf0;box-shadow:0 8px 24px rgba(216,181,109,.13)}
-.shop-category-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f4ead5;color:#765b2d;font-size:23px;font-weight:900}
+.shop-category-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f4ead5;color:#765b2d;font-size:23px;font-weight:900}.shop-category-icon svg{width:23px;height:23px;display:block}
 .shop-category-card strong{font-size:12px;line-height:1.5}
 .shop-category-card small{font-size:10px;color:var(--muted)}
 .shop-category-arrow{position:absolute;left:12px;top:14px;color:var(--gold);font-size:21px}
@@ -2213,8 +2213,16 @@ function renderLatestProducts(){
    أقسام المتجر
 ========================================== */
 function categoryIcon(slug){
-  const icons={covers:"▣",chargers:"ϟ","charging-cables":"⌁",speakers:"♫",earphones:"◖",mobiles:"▯"};
-  return icons[slug]||"▦";
+  const svg=(paths)=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths+'</svg>';
+  const icons={
+    covers:svg('<rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="6" r=".8" fill="currentColor"/><path d="M9 18h6"/>'),
+    chargers:svg('<path d="M13 2 5.5 13h5L10 22l8.5-12h-5L13 2Z"/>'),
+    "charging-cables":svg('<path d="M8 3v4m8-4v4M6 7h12v3a6 6 0 0 1-6 6v5"/><path d="M9 3v2m6-2v2"/>'),
+    speakers:svg('<rect x="5" y="2.5" width="14" height="19" rx="3"/><circle cx="12" cy="10" r="3.2"/><circle cx="12" cy="17" r="1"/>'),
+    earphones:svg('<path d="M4 13v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/><path d="M17 19a5 5 0 0 1-5 3"/>'),
+    mobiles:svg('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 5h4m-3 14h2"/>')
+  };
+  return icons[slug]||svg('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8m-4-4v8"/>');
 }
 function renderCategories(){
   const grid=document.getElementById("shopCategoriesGrid");
