@@ -2027,7 +2027,7 @@ function renderBanners(){
   if(!banners.length){dots.hidden=true;return;}
   area.innerHTML=banners.map((b,index)=>{
     const image=bannerImageUrl(b.image_path);
-    const target=/^(https?:\/\/|#|\/)/i.test(String(b.button_url||""))?String(b.button_url):"#brands";
+    const target=/^(https?:\/\/|#|\/)/i.test(String(b.button_url||""))?String(b.button_url):"#shopCategories";
     return '<article class="promo-card">'+(image?'<img class="promo-image" src="'+escapeHTML(image)+'" alt="'+escapeHTML(b.title||"عرض Islam Phone")+'" loading="lazy">':"")+
       '<div class="promo-copy"><small>عرض من ISLAM PHONE</small><h3>'+escapeHTML(b.title||"عروض Islam Phone")+'</h3><p>'+escapeHTML(b.subtitle||"اكتشف أحدث المنتجات المتاحة لدينا.")+'</p><a href="'+escapeHTML(target)+'">'+escapeHTML(b.button_text||"اكتشف الآن")+'</a></div></article>';
   }).join("");
