@@ -271,10 +271,10 @@ a{text-decoration:none;color:inherit}
   border-color:#e0d2b5;
 }
 .product-image{
-  height:220px;background:#f5f4f1;
+  height:220px;background:linear-gradient(145deg,#faf8f3,#eee9de);
   display:grid;place-items:center;overflow:hidden;position:relative;cursor:pointer;
 }
-.product-image img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.product-image img{width:100%;height:100%;object-fit:contain;padding:10px;transition:transform .4s}
 .product-card:hover .product-image img{transform:scale(1.045)}
 .image-placeholder{font-size:45px;color:#c9c2b5}
 .product-code{
@@ -282,9 +282,9 @@ a{text-decoration:none;color:inherit}
   background:rgba(16,24,39,.82);color:#fff;
   border-radius:7px;padding:5px 8px;font-size:9px;direction:ltr;
 }
-.product-info{padding:14px}
+.product-info{padding:14px;display:flex;flex-direction:column;gap:2px}
 .product-model{font-size:10px;color:#a08045;font-weight:800}
-.product-name{font-size:13px;font-weight:800;margin:4px 0 10px;min-height:24px}
+.product-name{font-size:13px;font-weight:800;margin:4px 0 10px;min-height:24px;line-height:1.65}
 .product-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .product-price{font-size:16px;font-weight:900;color:var(--navy)}
 .product-price small{font-size:9px;color:var(--muted);font-weight:500}
@@ -383,6 +383,9 @@ a{text-decoration:none;color:inherit}
 .modal-content h3{font-size:22px;margin:8px 0}
 .modal-content p{font-size:12px;color:var(--muted);line-height:2}
 .modal-price{font-size:25px;font-weight:900;color:#9d7839;margin:15px 0}
+.modal-description{font-size:12px;color:#596474;line-height:2;margin:4px 0 10px}
+.modal-availability{display:inline-flex;align-items:center;align-self:flex-start;border-radius:30px;padding:6px 11px;margin:0 0 8px;background:#eaf6ef;color:#177245;font-size:10px;font-weight:800}
+.modal-availability.unavailable{background:#fbeeee;color:#a33b3b}
 .close-modal{
   position:absolute;top:12px;left:12px;z-index:2;
   width:35px;height:35px;border:0;border-radius:50%;
@@ -602,7 +605,13 @@ a{text-decoration:none;color:inherit}
   .model-card{padding:12px 10px}
   .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .product-image{height:165px}
-  .product-info{padding:10px}
+  .product-image img{padding:8px}
+  .product-info{padding:11px 10px 12px;gap:1px}
+  .product-name{font-size:11px;line-height:1.7;min-height:38px}
+  .product-card{border-radius:16px}
+  .product-bottom{gap:9px}
+  .product-extra-actions button{min-height:34px}
+  .order-btn,.add-cart-btn{min-height:38px}
   .product-name{font-size:11px;margin-bottom:8px}
   .product-price{font-size:13px}
   .product-bottom{align-items:flex-start;flex-direction:column}
@@ -1165,7 +1174,9 @@ a{text-decoration:none;color:inherit}
       <div class="eyebrow" id="modalCode"></div>
       <h3 id="modalName"></h3>
       <p id="modalModel"></p>
+      <p class="modal-description" id="modalDescription"></p>
       <div class="modal-price" id="modalPrice"></div>
+      <span class="modal-availability" id="modalAvailability"></span>
       <div class="modal-buttons">
         <button class="add-cart-btn" id="modalAddCart">أضف للسلة</button>
         <button class="order-btn" id="modalOrder">اطلب عبر واتساب</button>
@@ -2333,6 +2344,12 @@ function openProduct(productId){
 
   document.getElementById("modalPrice").textContent =
     formatPrice(item.price);
+  const description=document.getElementById("modalDescription");
+  description.textContent=String(item.description||"").trim()||"للاستفسار عن تفاصيل المنتج ومواصفاته، تواصل معنا مباشرة.";
+  const availability=document.getElementById("modalAvailability");
+  const available=item.is_available!==false;
+  availability.textContent=available?"متاح للطلب":"غير متاح حاليًا — يمكنك الاستفسار";
+  availability.classList.toggle("unavailable",!available);
   const modalActions=document.querySelector("#productModal .modal-buttons");
   if(!document.getElementById("modalFavorite")){
     const favoriteButton=document.createElement("button");
