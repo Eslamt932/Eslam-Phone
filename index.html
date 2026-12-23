@@ -2117,7 +2117,7 @@ function renderBanners(){
 function spotlightProductMarkup(item,tagLabel){
   const model=getModelById(item.model_id),image=getImageUrl(item);
   const productId=escapeJSString(item.id);
-  return '<article class="featured-card"><div class="product-image" onclick="openProduct(\\''+productId+'\\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">'+tagLabel+'</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\\''+productId+'\\')">التفاصيل</button></div></div></article>';
+  return `<article class="featured-card"><div class="product-image" onclick="openProduct('${productId}')">${image?`<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name||"منتج")}" loading="lazy">`:'<div class="image-placeholder">◇</div>'}<span class="featured-tag">${tagLabel}</span></div><div class="product-info"><div class="product-model">${escapeHTML(model?.name||"")}</div><div class="product-name">${escapeHTML(item.name||"")}</div><div class="product-bottom"><div class="product-price">${formatPrice(item.price)}</div><button class="order-btn" onclick="openProduct('${productId}')">التفاصيل</button></div></div></article>`;
 }
 function renderFeaturedProducts(){
   const grid=document.getElementById("featuredGrid");
