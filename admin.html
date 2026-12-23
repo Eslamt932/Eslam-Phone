@@ -35,6 +35,7 @@ button.secondary{background:#68758a}
 .item small{display:block;color:#68758a;margin:6px 0}
 .item img{width:120px;height:120px;object-fit:cover;border-radius:9px;margin:8px 0}
 .category-admin-thumb{width:64px;height:64px;object-fit:contain;background:#17263d;border:1px solid #d8bd82;border-radius:12px;padding:5px;margin:8px 0}
+.brand-admin-logo{display:block;width:88px;height:72px;object-fit:contain;background:transparent;border:1px solid #d8bd82;border-radius:10px;padding:3px;margin:8px 0}
 .brand-heading{background:#eaf7f1;color:#126b4b;padding:11px;border-radius:8px;margin-top:15px;font-weight:bold}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -435,10 +436,17 @@ function renderAdminBrands(){
   const title=document.createElement("strong");title.textContent=brand.name;
   const count=products.filter(p=>String(p.brand_id)===String(brand.id)).length;
   const info=document.createElement("small");info.textContent=count+" منتج مرتبط";
+  if(brand.logo_path){
+   const preview=document.createElement("img");preview.className="brand-admin-logo";
+   preview.src=db.storage.from("covers").getPublicUrl(brand.logo_path).data.publicUrl;
+   preview.alt="شعار "+brand.name;item.appendChild(preview);
+  }
   const actions=document.createElement("div");actions.className="actions";
+  const logo=document.createElement("button");logo.textContent=brand.logo_path?"تغيير اللوجو":"إضافة لوجو";logo.onclick=()=>chooseBrandLogo(brand);
   const edit=document.createElement("button");edit.textContent="تعديل الاسم";edit.onclick=()=>editBrand(brand);
+  if(brand.logo_path){const remove=document.createElement("button");remove.className="danger";remove.textContent="إزالة اللوجو";remove.onclick=()=>removeBrandLogo(brand);actions.appendChild(remove);}
   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteBrand(brand);
-  actions.append(edit,del);item.append(title,info,actions);area.appendChild(item);
+  actions.prepend(logo);actions.append(edit,del);item.append(title,info,actions);area.appendChild(item);
  });
 }
 function renderModels(){
@@ -607,6 +615,40 @@ async function deleteCategory(category){
   await loadData();message("تم حذف القسم.");
  }catch(e){message("تعذر حذف القسم: "+e.message);}
 }
+async function uploadBrandLogo(file,brand){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("اختر صورة JPG أو PNG أو WebP.");
+ if(file.size>5*1024*1024)throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const slug=String(brand.name||"brand").toLowerCase().replace(/[^a-z0-9-]/g,"-");
+ const path="brand-logos/"+slug+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+ const {error}=await db.storage.from("covers").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+ if(error)throw error;
+ return path;
+}
+function chooseBrandLogo(brand){
+ const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+ picker.onchange=()=>{const file=picker.files&&picker.files[0];if(file)saveBrandLogo(brand,file);};picker.click();
+}
+async function saveBrandLogo(brand,file){
+ let newPath=null;
+ try{
+  newPath=await uploadBrandLogo(file,brand);
+  const {error}=await db.from("brands").update({logo_path:newPath}).eq("id",brand.id);
+  if(error)throw error;
+  if(brand.logo_path)await db.storage.from("covers").remove([brand.logo_path]);
+  await loadData();message("تم تحديث لوجو الشركة بنجاح.");
+ }catch(e){if(newPath)await db.storage.from("covers").remove([newPath]);message("تعذر تحديث لوجو الشركة: "+e.message);}
+}
+async function removeBrandLogo(brand){
+ if(!confirm("إزالة لوجو شركة "+brand.name+" والعودة للشعار الافتراضي؟"))return;
+ try{
+  const {error}=await db.from("brands").update({logo_path:null}).eq("id",brand.id);
+  if(error)throw error;
+  if(brand.logo_path)await db.storage.from("covers").remove([brand.logo_path]);
+  await loadData();message("تمت إزالة لوجو الشركة.");
+ }catch(e){message("تعذر إزالة اللوجو: "+e.message);}
+}
 async function addBrand(){
  const name=$("newBrandName").value.trim();if(!name){message("اكتب اسم الشركة.");return;}
  try{
@@ -634,7 +676,7 @@ async function deleteBrand(brand){
  if(modelCheck.error||legacyModelCheck.error||productCheck.error){message("تعذر التحقق من ارتباطات الشركة.");return;}
  if((modelCheck.count||0)+(legacyModelCheck.count||0)+(productCheck.count||0)>0){message("لا يمكن حذف شركة مرتبطة بموديلات أو منتجات.");return;}
  if(!confirm("حذف شركة "+brand.name+"؟"))return;
- try{const {error}=await db.from("brands").delete().eq("id",brand.id);if(error)throw error;await loadData();message("تم حذف الشركة.");}
+ try{const {error}=await db.from("brands").delete().eq("id",brand.id);if(error)throw error;if(brand.logo_path)await db.storage.from("covers").remove([brand.logo_path]);await loadData();message("تم حذف الشركة.");}
  catch(e){message("تعذر حذف الشركة: "+e.message);}
 }
 
