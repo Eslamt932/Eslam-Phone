@@ -979,6 +979,90 @@ a{text-decoration:none;color:inherit}
 #productModal .modal-buttons{position:sticky;bottom:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,253,248,0),#fffdf8 22%)}
 @media(max-width:900px){#productModal.show .modal-content{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}#productModal .story-panel{padding:13px}#productModal .story-specs{gap:7px}}
 
+
+/* Elegant transparent circular category layout — mobile and tablet only */
+@media(max-width:900px){
+  .shop-categories-grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    column-gap:8px;
+    row-gap:17px;
+  }
+  .shop-category-card{
+    min-width:0;
+    min-height:0;
+    padding:3px 1px 5px;
+    gap:6px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    text-align:center;
+    color:var(--navy);
+    background:transparent!important;
+    border:0!important;
+    border-radius:0;
+    box-shadow:none!important;
+    outline:0;
+  }
+  .shop-category-card:active{transform:scale(.96)}
+  .shop-category-card.active{
+    background:transparent!important;
+    border:0!important;
+    box-shadow:none!important;
+  }
+  .shop-category-icon{
+    flex:0 0 68px;
+    width:68px;
+    height:68px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    overflow:hidden;
+    background:transparent!important;
+    border:1.5px solid rgba(190,151,82,.9);
+    box-shadow:0 0 0 3px rgba(216,181,109,.07);
+    color:#a17e42;
+  }
+  .shop-category-card.active .shop-category-icon{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(216,181,109,.16),0 0 15px rgba(216,181,109,.16);
+  }
+  .shop-category-icon svg{
+    width:57px;
+    height:57px;
+    max-width:100%;
+    display:block;
+  }
+  .shop-category-icon img{
+    width:52px;
+    height:52px;
+    max-width:100%;
+    object-fit:contain;
+    display:block;
+    border-radius:0;
+  }
+  .shop-category-card strong{
+    max-width:100%;
+    font-size:10px;
+    line-height:1.45;
+    font-weight:800;
+    white-space:normal;
+  }
+  .shop-category-card small{
+    font-size:9px;
+    line-height:1.2;
+    color:var(--muted);
+  }
+  .shop-category-arrow{display:none}
+}
+@media(max-width:360px){
+  .shop-categories-grid{column-gap:4px;row-gap:14px}
+  .shop-category-icon{flex-basis:62px;width:62px;height:62px}
+  .shop-category-icon svg{width:53px;height:53px}
+  .shop-category-icon img{width:48px;height:48px}
+  .shop-category-card strong{font-size:9px}
+}
+
 </style>
 </head>
 
