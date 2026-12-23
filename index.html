@@ -2237,6 +2237,11 @@ function selectBrand(brandId){
     document.getElementById("productsTitle").textContent="موبايلات "+getSelectedBrandName();
     document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});return;
   }
+  if(selectedCategorySlug==="covers"){
+    document.getElementById("productsTitle").textContent="كفرات "+getSelectedBrandName();
+    document.getElementById("productsSubtitle").textContent="الكفرات المتاحة لهذه الشركة — استخدم الفلاتر لتحديد الموديل";
+    document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
   document.getElementById("modelsTitle").textContent="موديلات "+getSelectedBrandName();
   document.getElementById("modelsSubtitle").textContent="اختار موديل هاتفك لمشاهدة الكفرات";
   document.getElementById("models").scrollIntoView({behavior:"smooth",block:"start"});
