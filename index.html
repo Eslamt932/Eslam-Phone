@@ -2079,7 +2079,8 @@ function selectCategory(categoryId){
   document.getElementById("productsTitle").textContent=category.slug==="covers"?"الكفرات المتاحة":category.name+" المتاحة";
   document.getElementById("productsSubtitle").textContent=category.slug==="covers"?"اختار الشركة والموديل لمشاهدة الكفرات المتوافقة":category.slug==="mobiles"?"اختار شركة الموبايل لمشاهدة الهواتف المتاحة":category.slug==="earphones"?"اختار بين السماعات السلكية واللاسلكية أو اعرض الكل":"تصفح المنتجات المتاحة في هذا القسم";
   renderCategories();renderBrands();renderModels();renderCatalogFilterOptions();renderProducts();
-  document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});
+  const firstStep=["covers","mobiles"].includes(category.slug)?document.getElementById("brands"):document.getElementById("products");
+  firstStep.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function selectedCategory(){return categories.find(c=>String(c.id)===String(selectedCategoryId))||null;}
 
