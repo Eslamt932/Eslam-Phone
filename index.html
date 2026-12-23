@@ -981,11 +981,11 @@ a{text-decoration:none;color:inherit}
 
 
 
-/* Horizontal category rail — mobile and tablet only */
+/* Reversed horizontal category rail — mobile and tablet only */
 @media(max-width:900px){
   .shop-categories-grid{
     display:flex!important;
-    flex-flow:row nowrap!important;
+    flex-flow:row-reverse nowrap!important;
     direction:ltr;
     justify-content:flex-start;
     align-items:flex-start;
@@ -1005,7 +1005,7 @@ a{text-decoration:none;color:inherit}
   .shop-categories-grid .shop-category-card{
     flex:0 0 76px!important;
     width:76px;
-    scroll-snap-align:start;
+    scroll-snap-align:end;
   }
 }
 @media(max-width:360px){
