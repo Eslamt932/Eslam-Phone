@@ -173,7 +173,8 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div class="box">
 <h2>إضافة منتج جديد</h2>
 <label>القسم</label><select id="productCategorySelect"><option value="">اختر القسم</option></select>
-<div id="productBrandWrap"><label>الشركة / الماركة</label><select id="productBrandSelect"><option value="">اختر الشركة إن وجدت</option></select></div>
+<div id="productBrandWrap"><label>شركة الموبايل</label><select id="productBrandSelect"><option value="">اختر الشركة</option></select></div>
+<div id="productManufacturerWrap"><label>ماركة المنتج (اختياري)</label><input id="productManufacturer" maxlength="100" placeholder="مثال: Anker أو Baseus"></div>
 <div id="productModelWrap"><label>موديل الهاتف (للكڤرات)</label><select id="productModelSelect"><option value="">اختر الموديل</option></select></div>
 <div id="productConnectionWrap" hidden><label>نوع السماعة</label><select id="productConnectionType"><option value="">اختر النوع</option><option value="wired">سلكية</option><option value="wireless">لاسلكية</option></select></div>
 <div><label>اسم المنتج</label><input id="productName" maxlength="140" placeholder="اسم المنتج"></div>
@@ -495,8 +496,10 @@ function renderProductsAdmin(){
 function updateProductFormContext(){
  const category=categories.find(c=>String(c.id)===String($("productCategorySelect").value));
  const isCover=category?.slug==="covers";
+ const isMobile=category?.slug==="mobiles";
  $("productModelWrap").hidden=!isCover;
- $("productBrandWrap").hidden=category?.slug==="covers";
+ $("productBrandWrap").hidden=!isMobile;
+ $("productManufacturerWrap").hidden=isCover||isMobile;
  $("productConnectionWrap").hidden=category?.slug!=="earphones";
  if(!isCover)$("productModelSelect").value="";
 }
@@ -630,8 +633,8 @@ async function addProduct(){
  const model=models.find(m=>String(m.id)===String(modelId));
  const connectionType=$("productConnectionType").value||null;
  if(category.slug==="earphones"&&!connectionType){message("حدد إذا كانت السماعة سلكية أم لاسلكية.");return;}
- const brandId=selectedBrand?.id||model?.brand_id||null;
- const manufacturer=selectedBrand?.name||model?.brand||null;
+ const brandId=category.slug==="mobiles"?selectedBrand?.id||null:model?.brand_id||null;
+ const manufacturer=category.slug==="mobiles"?selectedBrand?.name||null:model?.brand||$("productManufacturer").value.trim()||null;
  let imagePath=null;
  try{
   $("addProductBtn").disabled=true;
@@ -645,7 +648,7 @@ async function addProduct(){
   });
   if(error)throw error;
   imagePath=null;
-  ["productName","productPrice","productDescription","productCode","productImage"].forEach(id=>$(id).value="");
+  ["productName","productPrice","productDescription","productCode","productImage","productManufacturer"].forEach(id=>$(id).value="");
   $("productBrandSelect").value="";$("productModelSelect").value="";$("productConnectionType").value="";
   $("productFeatured").checked=false;$("productAvailable").checked=true;
   await loadData();message("تم إضافة المنتج بنجاح.");
