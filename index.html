@@ -916,6 +916,43 @@ a{text-decoration:none;color:inherit}
   .benefit span{font-size:7px;line-height:1.35}
 }
 
+/* Hero: place the IP phone mark beside the headline on mobile and tablet */
+@media(max-width:900px){
+  .hero-inner{
+    direction:rtl;
+    grid-template-columns:minmax(0,1fr) minmax(108px,.58fr);
+    align-items:center;
+    gap:10px;
+    min-height:0;
+    padding:28px 0 24px;
+  }
+  .hero-inner>div:first-child{grid-column:1;min-width:0}
+  .hero-visual{
+    grid-column:2;
+    grid-row:1;
+    min-height:0;
+    width:100%;
+  }
+  .hero h1{font-size:clamp(19px,3.4vw,29px);line-height:1.45;margin:10px 0}
+  .hero p{font-size:clamp(9px,1.45vw,12px);line-height:1.7;margin:0 0 12px}
+  .hero-buttons{gap:7px}
+  .hero-buttons .btn-gold,.hero-buttons .btn-outline{padding:8px 10px;font-size:9px;border-radius:9px}
+  .hero-circle{width:clamp(108px,19vw,165px);height:clamp(108px,19vw,165px);box-shadow:0 0 0 10px rgba(216,181,109,.025),0 0 0 19px rgba(216,181,109,.018),0 0 42px rgba(216,181,109,.1)}
+  .hero-phone{transform:rotate(-12deg) scale(.56)}
+  .hero-orbit{font-size:8px;padding:5px 8px}
+  .hero-orbit-top{top:12px;right:-20px}
+  .hero-orbit-bottom{bottom:12px;left:-23px}
+}
+@media(max-width:480px){
+  .hero-inner{grid-template-columns:minmax(0,1fr) 108px;gap:7px;padding:22px 0 19px}
+  .hero h1{font-size:19px;line-height:1.55}
+  .hero p{font-size:9px;line-height:1.65}
+  .hero-buttons .btn-gold,.hero-buttons .btn-outline{padding:7px 8px;font-size:8px}
+  .hero-circle{width:108px;height:108px}
+  .hero-phone{transform:rotate(-12deg) scale(.48)}
+  .hero-orbit{font-size:7px;padding:4px 6px}
+}
+
 /* Product identity profile — mobile editorial layout */
 #productModal .product-story{display:grid;gap:13px;margin:16px 0 20px;text-align:right}
 #productModal .story-panel{border:1px solid #e9e5dc;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbfaf7 100%);padding:15px;box-shadow:0 7px 20px rgba(20,28,40,.045)}
