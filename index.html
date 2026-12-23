@@ -937,7 +937,7 @@ a{text-decoration:none;color:inherit}
 .shop-categories-section .shop-category-card.active{background:transparent!important;border:0!important;box-shadow:none!important}
 .shop-category-photo{position:relative;width:104px;height:104px;flex:0 0 104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(18,27,43,.13),inset 0 -8px 15px rgba(0,0,0,.08);isolation:isolate}
 .shop-category-photo:after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);pointer-events:none}
-.shop-category-photo img{width:100%;height:100%;object-fit:contain;padding:8px;mix-blend-mode:multiply;filter:contrast(1.04) saturate(1.05)}
+.shop-category-photo img{width:100%;height:100%;object-fit:contain;padding:8px;mix-blend-mode:normal;filter:drop-shadow(0 5px 7px rgba(20,25,35,.16))}
 .shop-category-card.active .shop-category-photo{border-color:#d8b56d;box-shadow:0 0 0 3px rgba(216,181,109,.22),0 10px 23px rgba(18,27,43,.17)}
 .shop-categories-section .shop-category-card strong{font-size:13px!important;line-height:1.45!important;font-weight:900!important;max-width:112px!important;color:var(--text)!important}
 .shop-categories-section .shop-category-card small{font-size:10px!important;color:var(--muted)!important;margin-top:-6px!important}
@@ -2207,16 +2207,16 @@ function renderLatestProducts(){
 ========================================== */
 function categoryImage(slug){
   const images={
-    covers:"https://pzm.ae/api/media/generated/services/accessories/accessories-service.webp",
-    chargers:"https://pzm.ae/api/media/generated/services/accessories/accessories-service.webp",
-    "charging-cables":"https://zadiraqstore.com/storage/media/PcJlpCBbPpbQy56dyqGgwX970FoJJjs8SwWVmZ7G.png",
-    speakers:"https://www.5663333.ca/img-prod-cat/gadgets-electroniques.jpg",
-    earphones:"https://api.ultima.com.np/modules/files/13243015022026SyJzUk.png",
-    mobiles:"https://i02.appmifile.com/270_enterprise_cl/23/01/2026/bd4f53c859b9210cc56409e2fe891b0c.jpg",
-    "power-banks":"https://api.ultima.com.np/modules/files/13243015022026SyJzUk.png",
-    "smart-watches":"https://www.5663333.ca/img-prod-cat/gadgets-electroniques.jpg"
+    covers:"https://image.pngaaa.com/537/6937537-middle.png",
+    chargers:"https://www.mywish.co.nz/cdn/shop/files/TR7031-kgn_TOZ39J9WGTL1.png?v=1774586014",
+    "charging-cables":"https://pngimg.com/uploads/usb_cable/usb_cable_PNG55.png",
+    speakers:"https://toppng.com/public/uploads/preview/beats-pill-beat-by-dre-speaker-11563221348jknww3muv9.png",
+    earphones:"https://image.pngaaa.com/660/2434660-middle.png",
+    mobiles:"https://www.citypng.com/public/uploads/preview/hd-apple-iphone-13-pro-back-view-png-704081694621895zd8tf6duim.png?v=2026030401",
+    "power-banks":"https://png.klev.club/uploads/posts/2024-04/png-klev-club-5vns-p-poverbank-png-4.png",
+    "smart-watches":"https://images.rawpixel.com/image_png_social_square/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIzLTA5L3Jhd3BpeGVsX29mZmljZV8xOV8zZF9pbGx1c3RyYXRpb25fb2Zfc2ltcGxlX3NtYXJ0d2F0Y2hfcmFpbnlfY185NjkwODQ0Ny1kYjY5LTQxYTctODFjYS1hNzNkNzZkNGI1MzlfMS5wbmc.png"
   };
-  return images[slug]||"https://getmeit.com/cdn/shop/collections/Gemini_Generated_Image_r7up1yr7up1yr7up.png?v=1754783831";
+  return images[slug]||images.mobiles;
 }
 function categoryArtClass(slug){
   const classes={covers:"covers",chargers:"chargers","charging-cables":"charging-cables",speakers:"speakers",earphones:"earphones",mobiles:"mobiles","power-banks":"power-banks","smart-watches":"smart-watches"};
