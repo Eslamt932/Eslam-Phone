@@ -602,7 +602,9 @@ async function deleteCategory(category){
  if(!confirm("حذف قسم "+category.name+"؟"))return;
  try{
   const {error}=await db.from("product_categories").delete().eq("id",category.id);
-  if(error)throw error;await loadData();message("تم حذف القسم.");
+  if(error)throw error;
+  if(category.image_path)await db.storage.from("covers").remove([category.image_path]);
+  await loadData();message("تم حذف القسم.");
  }catch(e){message("تعذر حذف القسم: "+e.message);}
 }
 async function addBrand(){
