@@ -2381,7 +2381,8 @@ function renderBrands(){
       ?scopedProducts.filter(p=>String(p.brand_id)===String(brand.id)||String(p.manufacturer||"").toLowerCase()===String(brand.name).toLowerCase()).length
       :modelIds.length;
     const active=String(selectedBrandId)===String(brand.id);
-    const logoUrl=getBrandLogoUrl(brand.name);
+    const customLogo=brand.logo_path?db.storage.from("covers").getPublicUrl(brand.logo_path).data.publicUrl:"";
+    const logoUrl=customLogo||getBrandLogoUrl(brand.name);
     const symbol=logoUrl?'<img src="'+logoUrl+'" alt="شعار '+escapeHTML(brand.name)+'" loading="lazy" onerror="this.classList.add(\'is-fallback\')"><span class="brand-letter">'+escapeHTML(brand.name.charAt(0))+'</span>':'<span class="brand-letter" style="display:block">'+escapeHTML(brand.name.charAt(0))+'</span>';
     return '<div class="brand-card '+(active?"active":"")+'" onclick="selectBrand(\''+escapeJSString(brand.id)+'\')"><div class="brand-symbol">'+symbol+'</div><strong>'+escapeHTML(brand.name)+'</strong><small>'+count+(isMobile?" موبايل":" موديل")+'</small></div>';
   }).join("");
