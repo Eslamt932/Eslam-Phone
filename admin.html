@@ -34,6 +34,7 @@ button.secondary{background:#68758a}
 .item{padding:14px;border:1px solid #e0e4eb;border-radius:11px;margin:10px 0;background:white}
 .item small{display:block;color:#68758a;margin:6px 0}
 .item img{width:120px;height:120px;object-fit:cover;border-radius:9px;margin:8px 0}
+.category-admin-thumb{width:64px;height:64px;object-fit:contain;background:#17263d;border:1px solid #d8bd82;border-radius:12px;padding:5px;margin:8px 0}
 .brand-heading{background:#eaf7f1;color:#126b4b;padding:11px;border-radius:8px;margin-top:15px;font-weight:bold}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -147,7 +148,8 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div><label>اسم القسم</label><input id="categoryName" maxlength="80" placeholder="مثال: الشواحن"></div>
 <div><label>الرابط المختصر (Slug)</label><input id="categorySlug" maxlength="60" placeholder="chargers"></div>
 <div class="wide"><label>وصف القسم</label><textarea id="categoryDescription" maxlength="240" placeholder="وصف مختصر للقسم"></textarea></div>
-<div><label>رمز القسم</label><input id="categoryIcon" maxlength="30" placeholder="plug"></div>
+<div><label>رمز القسم الافتراضي</label><input id="categoryIcon" maxlength="30" placeholder="plug"></div>
+<div><label>صورة أو لوجو القسم</label><input id="categoryImage" type="file" accept="image/jpeg,image/png,image/webp"><small>اختياري — JPG أو PNG أو WebP، بحد أقصى 5 ميجابايت.</small><img id="categoryImagePreview" class="category-admin-thumb hidden" alt="معاينة لوجو القسم"></div>
 <div><label>ترتيب العرض</label><input id="categorySortOrder" type="number" step="1" value="0"></div>
 <div><label><input id="categoryIsActive" type="checkbox" checked style="width:auto"> القسم ظاهر للزوار</label></div>
 </div>
@@ -410,13 +412,17 @@ function renderAdminCategories(){
   const filter=document.createElement("option");filter.value=category.id;filter.textContent=category.name;
   $("adminProductCategoryFilter").appendChild(filter);
   const item=document.createElement("div");item.className="item";
+  if(category.image_path){const thumb=document.createElement("img");thumb.className="category-admin-thumb";thumb.src=db.storage.from("covers").getPublicUrl(category.image_path).data.publicUrl;thumb.alt="لوجو "+category.name;item.appendChild(thumb);}
   const title=document.createElement("strong");title.textContent=category.name;
   const info=document.createElement("small");info.textContent="الرابط: "+category.slug+" • الترتيب: "+category.sort_order+" • "+products.filter(p=>String(p.category_id)===String(category.id)).length+" منتج • "+(category.is_active?"ظاهر":"متوقف");
   const actions=document.createElement("div");actions.className="actions";
   const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editCategory(category);
   const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=category.is_active?"إيقاف":"تفعيل";toggle.onclick=()=>toggleCategory(category);
   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteCategory(category);
-  actions.append(edit,toggle,del);item.append(title,info,actions);list.appendChild(item);
+  const imageBtn=document.createElement("button");imageBtn.className="secondary";imageBtn.textContent=category.image_path?"تغيير اللوجو":"إضافة لوجو";imageBtn.onclick=()=>chooseCategoryImage(category);
+  actions.append(edit,toggle,imageBtn);
+  if(category.image_path){const removeImage=document.createElement("button");removeImage.className="danger";removeImage.textContent="إزالة اللوجو";removeImage.onclick=()=>removeCategoryImage(category);actions.appendChild(removeImage);}
+  actions.append(del);item.append(title,info,actions);list.appendChild(item);
  });
  $("productCategorySelect").value=categories.some(c=>String(c.id)===activeId)?activeId:"";
  $("adminProductCategoryFilter").value=categories.some(c=>String(c.id)===filterId)?filterId:"";
@@ -513,6 +519,40 @@ async function ensureBrand(name){
  brands.push(data);brands.sort((a,b)=>a.name.localeCompare(b.name));
  return data.id;
 }
+async function uploadCategoryImage(file,slug){
+ if(!file)return null;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("اختر صورة JPG أو PNG أو WebP.");
+ if(file.size>5*1024*1024)throw new Error("حجم الصورة يجب ألا يتجاوز 5 ميجابايت.");
+ const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+ const safeSlug=String(slug||"category").toLowerCase().replace(/[^a-z0-9-]/g,"-");
+ const path="category-icons/"+safeSlug+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+ const {error}=await db.storage.from("covers").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+ if(error)throw error;
+ return path;
+}
+async function saveCategoryImage(category,file){
+ let newPath=null;
+ try{
+  newPath=await uploadCategoryImage(file,category.slug);
+  const {error}=await db.from("product_categories").update({image_path:newPath,updated_at:new Date().toISOString()}).eq("id",category.id);
+  if(error)throw error;
+  if(category.image_path)await db.storage.from("covers").remove([category.image_path]);
+  await loadData();message("تم تحديث لوجو القسم بنجاح.");
+ }catch(e){if(newPath)await db.storage.from("covers").remove([newPath]);message("تعذر تحديث اللوجو: "+e.message);}
+}
+function chooseCategoryImage(category){
+ const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";
+ picker.onchange=()=>{const file=picker.files&&picker.files[0];if(file)saveCategoryImage(category,file);};picker.click();
+}
+async function removeCategoryImage(category){
+ if(!confirm("إزالة الصورة من قسم "+category.name+" والعودة إلى الرسم الافتراضي؟"))return;
+ try{
+  const {error}=await db.from("product_categories").update({image_path:null,updated_at:new Date().toISOString()}).eq("id",category.id);
+  if(error)throw error;
+  if(category.image_path)await db.storage.from("covers").remove([category.image_path]);
+  await loadData();message("تمت إزالة صورة القسم والعودة للرسم الافتراضي.");
+ }catch(e){message("تعذر إزالة الصورة: "+e.message);}
+}
 async function addCategory(){
  const name=$("categoryName").value.trim();
  let slug=$("categorySlug").value.trim().toLowerCase();
@@ -523,14 +563,18 @@ async function addCategory(){
  if(!slug)slug="section-"+Date.now();
  if(!/^[a-z0-9-]+$/.test(slug)){message("الرابط المختصر يجب أن يحتوي على حروف إنجليزية وأرقام وشرطة فقط.");return;}
  if(!Number.isInteger(sort_order)){message("ترتيب القسم يجب أن يكون رقمًا صحيحًا.");return;}
+ let uploadedPath=null;
  try{
   $("addCategoryBtn").disabled=true;
-  const {error}=await db.from("product_categories").insert({name,slug,description,icon,sort_order,is_active:$("categoryIsActive").checked});
+  const imageFile=$("categoryImage").files&&$("categoryImage").files[0];
+  if(imageFile)uploadedPath=await uploadCategoryImage(imageFile,slug);
+  const {error}=await db.from("product_categories").insert({name,slug,description,icon,image_path:uploadedPath,sort_order,is_active:$("categoryIsActive").checked});
   if(error)throw error;
-  ["categoryName","categorySlug","categoryDescription","categoryIcon"].forEach(id=>$(id).value="");
+  ["categoryName","categorySlug","categoryDescription","categoryIcon","categoryImage"].forEach(id=>$(id).value="");
+  $("categoryImagePreview").src="";$("categoryImagePreview").classList.add("hidden");
   $("categorySortOrder").value="0";$("categoryIsActive").checked=true;
   await loadData();message("تم إضافة القسم بنجاح.");
- }catch(e){message("تعذر إضافة القسم: "+e.message);}
+ }catch(e){if(uploadedPath)await db.storage.from("covers").remove([uploadedPath]);message("تعذر إضافة القسم: "+e.message);}
  finally{$("addCategoryBtn").disabled=false;}
 }
 async function editCategory(category){
@@ -959,6 +1003,7 @@ $("verifyBtn").onclick=verifyMfa;
 $("addModelBtn").onclick=addModel;
 $("addProductBtn").onclick=addProduct;
 $("addCategoryBtn").onclick=addCategory;
+$("categoryImage").onchange=()=>{const file=$("categoryImage").files&&$("categoryImage").files[0];const preview=$("categoryImagePreview");if(!file){preview.src="";preview.classList.add("hidden");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message("اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميجابايت.");$("categoryImage").value="";preview.src="";preview.classList.add("hidden");return;}preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");};
 $("addBrandBtn").onclick=addBrand;
 $("productCategorySelect").onchange=updateProductFormContext;
 $("logoutBtn").onclick=logout;
