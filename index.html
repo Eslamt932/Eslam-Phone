@@ -2075,7 +2075,7 @@ function selectCategory(categoryId){
   document.getElementById("filterModelWrap").hidden=category.slug!=="covers";
   document.getElementById("filterConnectionWrap").hidden=category.slug!=="earphones";
   document.getElementById("productsTitle").textContent=category.slug==="covers"?"الكفرات المتاحة":category.name+" المتاحة";
-  document.getElementById("productsSubtitle").textContent=category.slug==="covers"?"اختار الشركة والموديل لمشاهدة الكفرات المتوافقة":category.slug==="mobiles"?"اختار شركة الموبايل لمشاهدة الهواتف المتاحة":"تصفح المنتجات المتاحة في هذا القسم";
+  document.getElementById("productsSubtitle").textContent=category.slug==="covers"?"اختار الشركة والموديل لمشاهدة الكفرات المتوافقة":category.slug==="mobiles"?"اختار شركة الموبايل لمشاهدة الهواتف المتاحة":category.slug==="earphones"?"اختار بين السماعات السلكية واللاسلكية أو اعرض الكل":"تصفح المنتجات المتاحة في هذا القسم";
   renderCategories();renderBrands();renderModels();renderCatalogFilterOptions();renderProducts();
   document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -2278,7 +2278,7 @@ function renderProducts(){
   else list.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
   document.getElementById("productCount").textContent=list.length+" منتج";
   if(!list.length){
-    const empty=query?"مفيش منتجات مطابقة لبحثك.":(category.slug==="covers"||category.slug==="mobiles")?"اختار الشركة ثم الموديل إذا كنت بتتصفح الكڤرات.":"لا توجد منتجات مضافة في هذا القسم حاليًا.";
+    const empty=query?"مفيش منتجات مطابقة لبحثك.":category.slug==="covers"?"اختار الشركة ثم الموديل لمشاهدة الكڤرات.":category.slug==="mobiles"?"اختار شركة الموبايل لعرض الهواتف المتاحة.":"لا توجد منتجات مضافة في هذا القسم حاليًا.";
     productsGrid.innerHTML='<div class="empty-state"><strong>'+empty+'</strong>يمكنك التواصل معنا للاستفسار عن التوفر.</div>';return;
   }
   productsGrid.innerHTML=list.map(item=>{
