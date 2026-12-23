@@ -890,6 +890,359 @@ a{text-decoration:none;color:inherit}
 }
 @media(prefers-reduced-motion:reduce){.hero-circle,.hero-orbit,.benefit,.shop-category-card{transition:none!important}}
 
+
+/* ==========================================================
+   ISLAM PHONE — SIGNATURE STORE EXPERIENCE
+   Mobile-first visual system: Obsidian / Champagne / Signal
+   Presentation layer only. Existing catalog logic is retained.
+========================================================== */
+:root{
+  --navy:#090f19;
+  --navy2:#111c2b;
+  --gold:#d9b56f;
+  --gold2:#f4d99f;
+  --cream:#0b121d;
+  --white:#121e2d;
+  --text:#f1f3f6;
+  --muted:#9aa8b8;
+  --line:#29384a;
+  --green:#20b981;
+  --shadow:0 18px 48px rgba(0,0,0,.28);
+  color-scheme:dark;
+}
+html{background:#090f19;scroll-padding-top:82px}
+body{background:#090f19;color:#edf1f5}
+::selection{background:#d9b56f;color:#101722}
+.container{width:min(1180px,100% - 36px)}
+.header{
+  background:rgba(8,14,23,.88);
+  border-bottom:1px solid rgba(217,181,111,.15);
+  box-shadow:0 12px 35px rgba(0,0,0,.2);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)
+}
+.header-inner{min-height:72px}
+.logo-mark{
+  border-radius:15px;border-color:rgba(244,217,159,.65);
+  background:linear-gradient(145deg,#28394d,#101a28);
+  box-shadow:0 0 25px rgba(217,181,111,.12),inset 0 1px rgba(255,255,255,.12)
+}
+.logo-text strong{color:#fff;letter-spacing:.2px}
+.logo-text span{color:#e2c17f}
+.header-links{color:#bdc7d3}
+.header-action,.cart-header-btn{
+  border-color:#455268;color:#f1dba9;background:rgba(255,255,255,.035)
+}
+.header-action:hover,.cart-header-btn:hover{background:#d9b56f;color:#0b121d}
+.hero{
+  min-height:0;
+  background:
+    radial-gradient(ellipse at 82% 34%,rgba(217,181,111,.16),transparent 28%),
+    radial-gradient(ellipse at 10% 100%,rgba(56,111,150,.2),transparent 38%),
+    linear-gradient(135deg,#080e17 0%,#111d2c 55%,#17283a 100%);
+  border-bottom:1px solid rgba(217,181,111,.18);
+}
+.hero:before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:42px 42px;
+  mask-image:linear-gradient(90deg,transparent,#000 45%,#000 90%,transparent)
+}
+.hero:after{
+  width:420px;height:420px;left:-185px;top:auto;bottom:-285px;
+  border-color:rgba(217,181,111,.18);
+  box-shadow:0 0 0 28px rgba(217,181,111,.035),0 0 0 64px rgba(217,181,111,.025),0 0 0 105px rgba(217,181,111,.015)
+}
+.hero-inner{
+  min-height:440px;padding:72px 0 62px;
+  grid-template-columns:1.15fr .85fr;gap:28px
+}
+.hero-kicker{
+  border-color:rgba(244,217,159,.25);background:rgba(244,217,159,.07);
+  color:#f3dba9;font-size:10px;letter-spacing:1.4px;
+  padding:9px 14px;border-radius:5px
+}
+.hero-kicker-dot{width:6px;height:6px;border-radius:50%;background:#e9c77f;box-shadow:0 0 12px #e9c77f}
+.hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.32;letter-spacing:-1.1px;margin:22px 0 14px}
+.hero h1 span{
+  color:#f1d69d;
+  background:linear-gradient(90deg,#fff0c9,#d9b56f 58%,#fff0c9);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent
+}
+.hero p{color:#b8c4d1;font-size:14px;line-height:2.15;max-width:490px}
+.hero-buttons{gap:10px}
+.btn-gold{
+  color:#111a26;background:linear-gradient(120deg,#f2dca9,#c99d52);
+  border-radius:6px;padding:14px 23px;box-shadow:0 10px 28px rgba(217,181,111,.2);
+  font-size:12px
+}
+.btn-outline{border-radius:6px;border-color:#647286;color:#e9edf2;padding:13px 21px;font-size:12px}
+.hero-assurances{color:#c4ced8;font-size:10px;gap:12px}
+.hero-assurances i{background:#d9b56f}
+.hero-visual{min-height:300px;position:relative}
+.hero-circle{
+  width:270px;height:270px;
+  border:1px solid rgba(244,217,159,.48);
+  background:radial-gradient(circle at 50% 45%,rgba(217,181,111,.2),rgba(255,255,255,.025) 62%,transparent 72%);
+  box-shadow:0 0 0 13px rgba(217,181,111,.035),0 0 0 30px rgba(217,181,111,.02),0 0 85px rgba(217,181,111,.15),inset 0 0 50px rgba(217,181,111,.06)
+}
+.hero-circle:before{inset:-17px;border-color:rgba(244,217,159,.2)}
+.hero-circle:after{inset:-34px;border-color:rgba(244,217,159,.09)}
+.hero-phone{
+  width:116px;height:205px;border:4px solid #c7b17e;border-radius:27px;
+  background:linear-gradient(145deg,#3c5065,#101a29 72%);
+  box-shadow:18px 24px 50px rgba(0,0,0,.5),inset 0 0 22px rgba(255,255,255,.08)
+}
+.hero-phone:after{color:#f4d99f;text-shadow:0 0 24px rgba(244,217,159,.5)}
+.hero-orbit{background:rgba(8,15,25,.92);border-color:rgba(244,217,159,.5);color:#f4d99f}
+.benefits{background:#0d1724;border-bottom:1px solid #26364a;padding:18px 0}
+.benefits-grid{gap:10px}
+.benefit{
+  background:linear-gradient(145deg,#142235,#101a28);
+  border:1px solid #2a3b50;border-radius:8px;padding:12px;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)
+}
+.benefit-icon{background:rgba(217,181,111,.12);border:1px solid rgba(217,181,111,.24);color:#e4c27f}
+.benefit strong{color:#f0f2f5}
+.benefit span{color:#9ba9b8}
+.promo-section{background:#0b121d;padding:34px 0 12px}
+.promo-card{
+  min-height:175px;border:1px solid rgba(217,181,111,.23);border-radius:10px;
+  background:radial-gradient(circle at 8% 18%,rgba(217,181,111,.17),transparent 36%),linear-gradient(125deg,#17283b,#0e1826 75%);
+  box-shadow:0 16px 38px rgba(0,0,0,.22)
+}
+.promo-card:after{border-color:rgba(217,181,111,.35);box-shadow:0 0 0 20px rgba(217,181,111,.07),0 0 0 45px rgba(217,181,111,.035)}
+.promo-copy small{color:#e8ca8d;letter-spacing:1.2px}
+.promo-copy h3{color:#fff}
+.promo-copy p{color:#bac5d1}
+.promo-copy a{background:#e4c17b;color:#101925;border-radius:5px}
+.section{background:#0b121d;color:#edf1f5}
+.section-head{margin-bottom:22px}
+.eyebrow{color:#d9b56f;letter-spacing:1.5px;font-size:9px}
+.section-title{color:#f4f5f7;font-size:25px;letter-spacing:-.5px}
+.section-subtitle{color:#9aa8b8;font-size:11px}
+.shop-categories-section{padding-top:48px;padding-bottom:34px}
+.shop-categories-grid{gap:11px}
+.shop-category-card{
+  min-height:135px;padding:17px;border-radius:9px;
+  color:#f4f5f7;text-align:right;
+  background:linear-gradient(145deg,#172638,#101a28 78%);
+  border:1px solid #2d4055;
+  box-shadow:0 12px 25px rgba(0,0,0,.16),inset 0 1px rgba(255,255,255,.04)
+}
+.shop-category-card:before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(135deg,rgba(217,181,111,.1),transparent 55%);opacity:.65
+}
+.shop-category-card.active{background:linear-gradient(145deg,#26364a,#172638);border-color:#d9b56f;box-shadow:0 0 0 1px rgba(217,181,111,.12),0 14px 30px rgba(0,0,0,.24)}
+.shop-category-icon{
+  background:rgba(217,181,111,.12);border:1px solid rgba(217,181,111,.28);
+  color:#edcf91;border-radius:8px
+}
+.shop-category-card strong{font-size:12px;color:#fff}
+.shop-category-card small{color:#a8b5c3}
+.shop-category-arrow{color:#e3c17e}
+.featured-section{background:#101a28;padding:48px 0}
+.featured-section:nth-of-type(even){background:#0b121d}
+.featured-card,.product-card{
+  background:linear-gradient(155deg,#182638,#101a27);
+  border:1px solid #2b3d51;border-radius:10px;
+  box-shadow:0 13px 28px rgba(0,0,0,.2);
+  backdrop-filter:none;-webkit-backdrop-filter:none
+}
+.featured-card:hover,.product-card:hover{border-color:rgba(217,181,111,.62);box-shadow:0 18px 38px rgba(0,0,0,.3),0 0 0 1px rgba(217,181,111,.08)}
+.featured-card .product-image,.product-image{
+  background:linear-gradient(145deg,#f4f1e9,#ded9ce);
+  border-bottom:1px solid rgba(217,181,111,.18)
+}
+.product-image img{padding:14px}
+.product-code{background:#111b29;color:#f0d69e;border:1px solid rgba(217,181,111,.3);border-radius:4px}
+.product-info{background:linear-gradient(180deg,#182638,#121e2c);padding:14px}
+.product-model{color:#d9b56f;font-size:9px;letter-spacing:.3px}
+.product-name{color:#f4f5f7;font-size:12px}
+.product-price{color:#f4d99f}
+.product-price small{color:#9aa8b8}
+.order-btn{background:#e0bd79;color:#101925;border-radius:5px}
+.order-btn:hover{background:#f2dba9}
+.add-cart-btn{background:#26394e;color:#f4d99f;border:1px solid #3b5067;border-radius:5px}
+.add-cart-btn:hover{background:#344a61}
+.product-extra-actions button{background:#142235;border-color:#2d4055;color:#c8d1db;border-radius:5px}
+.product-extra-actions button.active{background:rgba(217,181,111,.14);border-color:#c7a15c;color:#f4d99f}
+.featured-tag{background:#e7c785;color:#111b28;border-radius:4px}
+.products-section{background:#0b121d}
+#brands{background:#101a28}
+.brands-grid{gap:11px}
+.brand-card{
+  background:linear-gradient(145deg,#1a2a3d,#111c2a);
+  border:1px solid #2d4055;border-radius:9px;color:#fff;
+  box-shadow:0 10px 22px rgba(0,0,0,.17)
+}
+.brand-card:hover,.brand-card.active{background:#22364b;border-color:#d9b56f;box-shadow:0 12px 28px rgba(0,0,0,.24)}
+.brand-symbol{background:#f6f4ef;border-radius:8px}
+.brand-card strong{color:#f4f5f7}
+.brand-card small{color:#a7b4c2}
+.search-box,.product-search-wrap input{
+  background:#142235;border:1px solid #34465a;border-radius:8px;color:#fff;box-shadow:none
+}
+.search-box input,.product-search-wrap input{color:#f2f4f7}
+.search-box input::placeholder,.product-search-wrap input::placeholder{color:#8595a7}
+.search-box span{color:#e0c17f}
+.models-grid .model-card{background:#172638;border-color:#304257;color:#fff}
+.model-card strong{color:#f2f4f7}
+.model-card small{color:#a5b3c2}
+.model-card.active,.model-card:hover{background:#23374c;border-color:#d9b56f}
+.catalog-filters{
+  background:#121f2e;border-color:#304257;border-radius:9px;
+  box-shadow:inset 0 1px rgba(255,255,255,.035)
+}
+.catalog-filters label{color:#e1c17f}
+.catalog-filters select,.catalog-filters input{
+  background:#0b1522;border-color:#3a4b5f;color:#f1f3f6;border-radius:6px
+}
+.filter-reset{background:#dfbd7a;color:#111b28;border-radius:6px}
+.empty-state{background:#142235;border-color:#405066;color:#aab6c3;border-radius:9px}
+.empty-state strong{color:#f4d99f}
+.quick-tools{
+  background:radial-gradient(ellipse at 8% 50%,rgba(217,181,111,.12),transparent 38%),linear-gradient(120deg,#17283b,#0d1724);
+  border-block:1px solid #334257;padding:28px 0
+}
+.quick-tools-inner strong{color:#f4f5f7;font-size:17px}
+.quick-tools-inner span{color:#aab7c5}
+.tool-btn{background:#172638;color:#f0d69e;border-color:#45576b;border-radius:6px}
+.tool-btn.primary{background:#e0bd79;color:#111b28;border-color:#e0bd79}
+.about-strip{background:linear-gradient(120deg,#101b2a,#080e17);border-top:1px solid #26384c}
+.about-inner h2{color:#f4d99f}
+.about-inner p{color:#aab7c5}
+.contact-pill{border-color:#7b6847;color:#f1d79e;border-radius:6px}
+.footer{background:#060b12;border-top:1px solid #27364a}
+.footer strong{color:#f3d99f}
+.footer p,.footer-links{color:#8d9bab}
+.mobile-nav{
+  background:rgba(7,13,22,.94);border-top:1px solid rgba(217,181,111,.3);
+  box-shadow:0 -12px 30px rgba(0,0,0,.22);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)
+}
+.mobile-nav a{color:#aab7c5}
+.mobile-nav a:hover{color:#f4d99f}
+.social-float{border-radius:7px;box-shadow:0 10px 28px rgba(0,0,0,.28)}
+.modal{background:rgba(2,7,13,.88)}
+.modal-box,.utility-box{background:#111d2b;color:#f1f3f6;border:1px solid #34465a}
+.modal-content{background:linear-gradient(180deg,#142235,#101a28)}
+.modal-content h3,.utility-box h2{color:#f4d99f}
+.modal-content p,.utility-box p{color:#aab7c5}
+.modal-price{color:#f4d99f}
+.modal-description{color:#bdc8d3}
+.modal-availability{background:#123b30;color:#7ce0b2}
+.modal-availability.unavailable{background:#47252a;color:#ffb0b0}
+.close-modal{background:#172638;color:#f4d99f;border:1px solid #45576b}
+.utility-box label{color:#e3c17f}
+.utility-box input,.utility-box select,.utility-box textarea{background:#0b1522;border-color:#3a4b5f;color:#f1f3f6}
+.assistant-chat{background:#0c1725;border-color:#34465a}
+.assistant-chat p{color:#aab7c5}
+.assistant-avatar{background:#dfbd79;color:#101925}
+.assistant-chat-head strong{color:#f3f5f7}
+.assistant-query-row input{background:#101d2b;border-color:#40536a;color:#fff}
+.assistant-query-row button{background:#dfbd79;color:#101925}
+.assistant-chip{background:#172638;border-color:#40536a;color:#e9d29f}
+.assistant-product{background:#172638;border-color:#34465a}
+.assistant-product strong{color:#f5f6f8}
+.assistant-product-actions button{background:#293d52;color:#f0d69e}
+.assistant-product-actions button.primary{background:#dfbd79;color:#111b28}
+.compare-card{background:#172638;border-color:#34465a}
+.compare-card strong{color:#f5f6f8}
+.compare-empty{background:#142235;color:#aab7c5}
+.cart-overlay{background:rgba(0,0,0,.72)}
+.cart-drawer{background:#101b29;border-right:1px solid #33465a}
+.cart-head{background:#080f19;border-bottom:1px solid #34465a}
+.cart-head h2{color:#f4d99f}
+.cart-head p{color:#aab7c5}
+.cart-close{border-color:#53647a;color:#f4d99f}
+.cart-items{background:#101b29}
+.cart-item{border-bottom-color:#2d4054}
+.cart-item-title{color:#f2f4f7}
+.cart-item-model,.cart-summary span,.cart-note{color:#aab7c5}
+.cart-item-price,.cart-summary strong{color:#f4d99f}
+.quantity-control{border-color:#3a4d63}
+.quantity-control button{background:#25394f;color:#f4d99f}
+.remove-item{color:#ff9999}
+.cart-footer{background:#0c1521;border-top-color:#34465a}
+.cart-checkout{background:#20a879;color:#061b14}
+.cart-clear{background:#26394e;color:#f4d99f}
+#toast{background:#e1bd79;color:#101925;border:1px solid #f4d99f;box-shadow:0 12px 32px rgba(0,0,0,.3)}
+@media(max-width:650px){
+  .container{width:100%;padding-left:17px;padding-right:17px}
+  .header-inner{min-height:62px}
+  .logo-mark{width:37px;height:37px;border-radius:12px}
+  .hero-inner{min-height:0;padding:39px 0 31px;grid-template-columns:1fr;gap:0}
+  .hero h1{font-size:32px;line-height:1.45;margin:15px 0 9px}
+  .hero p{font-size:12px;line-height:2.05;margin-bottom:17px}
+  .hero-visual{min-height:172px;margin-top:13px}
+  .hero-circle{width:154px;height:154px;box-shadow:0 0 0 9px rgba(217,181,111,.035),0 0 0 19px rgba(217,181,111,.02),0 0 54px rgba(217,181,111,.14)}
+  .hero-circle:before{inset:-12px}.hero-circle:after{inset:-23px}
+  .hero-phone{transform:rotate(-12deg) scale(.68)}
+  .hero-orbit{font-size:9px;padding:6px 10px}
+  .hero-orbit-top{top:10px;right:-32px}.hero-orbit-bottom{bottom:10px;left:-34px}
+  .benefits{padding:12px 0}
+  .benefits-grid{grid-template-columns:1fr;gap:7px}
+  .benefit{padding:9px 11px;border-radius:7px}
+  .benefit-icon{width:34px;height:34px;flex-basis:34px}
+  .benefit strong{font-size:10px}.benefit span{font-size:9px}
+  .promo-section{padding-top:19px}
+  .promo-grid{grid-template-columns:1fr;gap:10px}
+  .promo-card{min-height:148px;padding:17px;border-radius:8px}
+  .promo-copy{max-width:74%}.promo-copy h3{font-size:17px}
+  .shop-categories-section{padding-top:35px;padding-bottom:27px}
+  .shop-categories-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .shop-category-card{min-height:119px;padding:13px;border-radius:8px}
+  .shop-category-icon{width:34px;height:34px}
+  .section{padding:34px 0}
+  .section-title{font-size:22px}
+  .section-head{align-items:center;margin-bottom:17px}
+  .featured-section{padding:32px 0}
+  .featured-grid,.products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .featured-card,.product-card{border-radius:8px}
+  .featured-card .product-image,.product-image{height:158px}
+  .product-image img{padding:9px}
+  .product-info{padding:10px 9px 11px}
+  .product-name{font-size:11px;line-height:1.65;min-height:36px}
+  .product-price{font-size:13px}
+  .product-bottom{gap:7px}
+  .product-buttons button{min-height:38px;font-size:9px}
+  .product-extra-actions{gap:5px}
+  .product-extra-actions button{font-size:9px;min-height:33px}
+  .brands-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .brand-card{border-radius:8px;padding:12px 5px;min-height:95px}
+  .brand-symbol{width:34px;height:34px}
+  .catalog-filters{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+  .catalog-filters select,.catalog-filters input{font-size:10px;padding:10px 8px}
+  .quick-tools{padding:22px 0}
+  .quick-tools-inner{display:block}
+  .quick-tools-actions{display:grid;grid-template-columns:1fr 1fr;margin-top:12px;gap:7px}
+  .quick-tools-actions button{min-height:44px;padding:9px 7px;font-size:9px}
+  .about-inner{display:block}
+  .about-contact{margin-top:15px}
+  .footer-inner{display:block;text-align:center}
+  .footer-links{justify-content:center;margin-top:12px}
+  .mobile-nav{padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+  .social-float{min-height:43px;padding:0 11px;border-radius:6px;font-size:10px}
+  .social-float svg{width:23px;height:23px}
+  .whatsapp-float{bottom:76px}.facebook-float{bottom:129px}
+  #productModal.show>.modal-box{background:#101b29!important}
+  #productModal.show .modal-content{background:linear-gradient(180deg,#172638,#101b29)!important}
+  #productModal.show .modal-content h3{color:#f4d99f!important}
+  #productModal.show .modal-content p{color:#b4c0cd!important}
+  #productModal.show .modal-description{color:#c5ced8!important}
+  #productModal.show .modal-image{background:radial-gradient(ellipse at 50% 42%,#34485e 0%,#172638 58%,#0b121d 100%)!important}
+  #productModal.show .close-modal{background:rgba(8,15,25,.92)!important;color:#f4d99f!important}
+}
+@media(max-width:360px){
+  .container{padding-left:13px;padding-right:13px}
+  .hero h1{font-size:29px}
+  .product-image,.featured-card .product-image{height:143px}
+  .product-buttons button{font-size:8px;padding:7px 4px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-circle,.hero-orbit,.shop-category-card,.product-card,.featured-card,.brand-card,.btn-gold,.btn-outline,.tool-btn{transition:none!important;animation:none!important}
+}
+
 </style>
 </head>
 
@@ -950,11 +1303,10 @@ a{text-decoration:none;color:inherit}
   <section class="hero" id="home">
     <div class="container hero-inner">
       <div>
-        <div class="hero-kicker">عالم الموبايلات والإكسسوارات</div>
-        <h1>كل اللي يحتاجه موبايلك<br><span>في مكان واحد</span></h1>
+        <div class="hero-kicker"><span class="hero-kicker-dot"></span> ISLAM PHONE · MOBILE CULTURE</div>
+        <h1>كل اللي يكمّل عالم موبايلك<br><span>تلاقيه هنا.</span></h1>
         <p>
-          تصفح الموبايلات والإكسسوارات، قارن المنتجات والأسعار،
-          واطلب بسهولة من Islam Phone عبر واتساب.
+          من الموبايلات لأدق الإكسسوارات — اكتشف اختياراتك، قارن براحتك، وخلي طلبك أسهل مع Islam Phone.
         </p>
         <div class="hero-buttons">
           <button class="btn-gold" onclick="document.getElementById('shopCategories').scrollIntoView({behavior:'smooth'})">
@@ -1004,19 +1356,19 @@ a{text-decoration:none;color:inherit}
   </section>
   <section class="section shop-categories-section" id="shopCategories">
     <div class="container">
-      <div class="section-head"><div><div class="eyebrow">تسوق حسب القسم</div><h2 class="section-title">اكتشف أقسام Islam Phone</h2><div class="section-subtitle">كل احتياجات موبايلك في مكان واحد</div></div></div>
+      <div class="section-head"><div><div class="eyebrow">01 / EXPLORE THE STORE</div><h2 class="section-title">ابدأ من عالمك</h2><div class="section-subtitle">اختار القسم اللي بتدور عليه واكتشف المنتجات المتاحة</div></div></div>
       <div class="shop-categories-grid" id="shopCategoriesGrid"><div class="loading"><div class="spinner"></div>جاري تحميل الأقسام...</div></div>
     </div>
   </section>
   <section class="section featured-section" id="featured">
     <div class="container">
-      <div class="section-head"><div><div class="eyebrow">اختيارات من Islam Phone</div><h2 class="section-title">منتجات مميزة</h2><div class="section-subtitle">منتجات تم اختيارها بعناية من لوحة الإدارة</div></div><a class="tool-btn" href="#shopCategories">تصفح الأقسام ←</a></div>
+      <div class="section-head"><div><div class="eyebrow">02 / THE EDIT</div><h2 class="section-title">اختيارات تستحق تشوفها</h2><div class="section-subtitle">منتجات تم اختيارها بعناية من لوحة الإدارة</div></div><a class="tool-btn" href="#shopCategories">تصفح الأقسام ←</a></div>
       <div class="featured-grid" id="featuredGrid"><div class="loading"><div class="spinner"></div>جاري تجهيز المنتجات...</div></div>
     </div>
   </section>
   <section class="section featured-section latest-section" id="latestProducts">
     <div class="container">
-      <div class="section-head"><div><div class="eyebrow">أحدث الإضافات</div><h2 class="section-title">وصل حديثًا</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى كتالوج Islam Phone</div></div><a class="tool-btn" href="#shopCategories">اكتشف المزيد ←</a></div>
+      <div class="section-head"><div><div class="eyebrow">03 / JUST ARRIVED</div><h2 class="section-title">أحدث الإضافات</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى كتالوج Islam Phone</div></div><a class="tool-btn" href="#shopCategories">اكتشف المزيد ←</a></div>
       <div class="featured-grid" id="latestProductsGrid"><div class="loading"><div class="spinner"></div>جاري تجهيز المنتجات...</div></div>
     </div>
   </section>
@@ -1100,7 +1452,7 @@ a{text-decoration:none;color:inherit}
 
   <section class="quick-tools">
     <div class="container quick-tools-inner">
-      <div><strong>مش عارف تختار؟</strong><span>خلّي المساعد يوصلك لموديلك، أو اطلب منتج مش موجود في الكتالوج.</span></div>
+      <div><strong>محتاج مساعدة في الاختيار؟</strong><span>خلّي مساعد Islam Phone يوصلك للمنتج المناسب من الكتالوج.</span></div>
       <div class="quick-tools-actions">
         <button class="tool-btn primary" onclick="openPhoneAssistant()">📱 ساعدني أختار هاتفي</button>
         <button class="tool-btn" onclick="openMissingRequest()">＋ اطلب منتج غير متوفر</button>
