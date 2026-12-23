@@ -2108,7 +2108,13 @@ function renderBanners(){
   area.innerHTML=banners.map((b,index)=>{
     const image=bannerImageUrl(b.image_path);
     const target=/^(https?:\/\/|#|\/)/i.test(String(b.button_url||""))?String(b.button_url):"#shopCategories";
-    return '<article class="promo-card">'+(image?'<img class="pfunction spotlightProductMarkup(item,tagLabel){
+    return '<article class="promo-card">'+(image?'<img class="promo-image" src="'+escapeHTML(image)+'" alt="'+escapeHTML(b.title||"عرض Islam Phone")+'" loading="lazy">':"")+
+      '<div class="promo-copy"><small>عرض من ISLAM PHONE</small><h3>'+escapeHTML(b.title||"عروض Islam Phone")+'</h3><p>'+escapeHTML(b.subtitle||"اكتشف أحدث المنتجات المتاحة لدينا.")+'</p><a href="'+escapeHTML(target)+'">'+escapeHTML(b.button_text||"اكتشف الآن")+'</a></div></article>';
+  }).join("");
+  dots.hidden=banners.length<2;
+  dots.innerHTML=banners.map((_,i)=>'<span class="promo-dot '+(i===0?"active":"")+'"></span>').join("");
+}
+function spotlightProductMarkup(item,tagLabel){
   const model=getModelById(item.model_id),image=getImageUrl(item);
   const productId=escapeJSString(item.id);
   return '<article class="featured-card"><div class="product-image" onclick="openProduct(\\''+productId+'\\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">'+tagLabel+'</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\\''+productId+'\\')">التفاصيل</button></div></div></article>';
@@ -2130,8 +2136,6 @@ function renderLatestProducts(){
   }).slice(0,4);
   if(!items.length){grid.innerHTML='<div class="empty-state">ستظهر المنتجات هنا بمجرد إضافة منتجات جديدة للكتالوج.</div>';return;}
   grid.innerHTML=items.map(item=>spotlightProductMarkup(item,"وصل حديثًا")).join("");
-}+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">اختيار مميز</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\''+escapeJSString(item.id)+'\')">التفاصيل</button></div></div></article>';
-  }).join("");
 }
 
 /* ==========================================
