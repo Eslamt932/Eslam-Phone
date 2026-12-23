@@ -928,6 +928,31 @@ a{text-decoration:none;color:inherit}
 #productModal .modal-buttons{position:sticky;bottom:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,253,248,0),#fffdf8 22%)}
 @media(max-width:650px){#productModal.show .modal-content{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}#productModal .story-panel{padding:13px}#productModal .story-specs{gap:7px}}
 
+
+/* Real product photography inside gradient category circles */
+.shop-categories-section .shop-categories-grid{display:flex!important;grid-template-columns:none!important;gap:18px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:10px 4px 18px!important;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.shop-categories-section .shop-categories-grid::-webkit-scrollbar{display:none}
+.shop-categories-section .shop-category-card{flex:0 0 112px!important;width:112px!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;scroll-snap-align:center;transition:transform .22s ease!important}
+.shop-categories-section .shop-category-card:active{transform:scale(.97)!important}
+.shop-categories-section .shop-category-card.active{background:transparent!important;border:0!important;box-shadow:none!important}
+.shop-category-photo{position:relative;width:104px;height:104px;flex:0 0 104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 20px rgba(18,27,43,.13),inset 0 -8px 15px rgba(0,0,0,.08);isolation:isolate}
+.shop-category-photo:after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.28);pointer-events:none}
+.shop-category-photo img{width:100%;height:100%;object-fit:contain;padding:8px;mix-blend-mode:multiply;filter:contrast(1.04) saturate(1.05)}
+.shop-category-card.active .shop-category-photo{border-color:#d8b56d;box-shadow:0 0 0 3px rgba(216,181,109,.22),0 10px 23px rgba(18,27,43,.17)}
+.shop-categories-section .shop-category-card strong{font-size:13px!important;line-height:1.45!important;font-weight:900!important;max-width:112px!important;color:var(--text)!important}
+.shop-categories-section .shop-category-card small{font-size:10px!important;color:var(--muted)!important;margin-top:-6px!important}
+.shop-category-arrow{display:none!important}
+.shop-art-covers{background:linear-gradient(145deg,#e7b84e,#fff0bd)}
+.shop-art-chargers{background:linear-gradient(145deg,#f08b50,#ffe0bf)}
+.shop-art-charging-cables{background:linear-gradient(145deg,#477de8,#d5e2ff)}
+.shop-art-speakers{background:linear-gradient(145deg,#27bd70,#d7f5df)}
+.shop-art-earphones{background:linear-gradient(145deg,#e66c83,#ffe0e5)}
+.shop-art-mobiles{background:linear-gradient(145deg,#754bb5,#eadfff)}
+.shop-art-power-banks{background:linear-gradient(145deg,#1516a5,#d9d8ff)}
+.shop-art-smart-watches{background:linear-gradient(145deg,#e92e31,#ffd9d2)}
+.shop-art-default{background:linear-gradient(145deg,#d8b56d,#f7edda)}
+@media(max-width:600px){.shop-categories-section .shop-categories-grid{gap:15px!important;padding:8px 3px 15px!important}.shop-categories-section .shop-category-card{flex-basis:100px!important;width:100px!important}.shop-category-photo{width:92px;height:92px;flex-basis:92px}.shop-categories-section .shop-category-card strong{font-size:12px!important}}
+
 </style>
 </head>
 
@@ -2180,9 +2205,18 @@ function renderLatestProducts(){
 /* ==========================================
    أقسام المتجر
 ========================================== */
-function categoryIcon(slug){
-  const icons={covers:"📱",chargers:"🔌","charging-cables":"🔋",speakers:"🔊",earphones:"🎧",mobiles:"📱","power-banks":"🔋","smart-watches":"⌚"};
-  return icons[slug]||"✨";
+function categoryImage(slug){
+  const images={
+    covers:"https://pzm.ae/api/media/generated/services/accessories/accessories-service.webp",
+    chargers:"https://pzm.ae/api/media/generated/services/accessories/accessories-service.webp",
+    "charging-cables":"https://zadiraqstore.com/storage/media/PcJlpCBbPpbQy56dyqGgwX970FoJJjs8SwWVmZ7G.png",
+    speakers:"https://www.5663333.ca/img-prod-cat/gadgets-electroniques.jpg",
+    earphones:"https://api.ultima.com.np/modules/files/13243015022026SyJzUk.png",
+    mobiles:"https://i02.appmifile.com/270_enterprise_cl/23/01/2026/bd4f53c859b9210cc56409e2fe891b0c.jpg",
+    "power-banks":"https://api.ultima.com.np/modules/files/13243015022026SyJzUk.png",
+    "smart-watches":"https://www.5663333.ca/img-prod-cat/gadgets-electroniques.jpg"
+  };
+  return images[slug]||"https://getmeit.com/cdn/shop/collections/Gemini_Generated_Image_r7up1yr7up1yr7up.png?v=1754783831";
 }
 function categoryArtClass(slug){
   const classes={covers:"covers",chargers:"chargers","charging-cables":"charging-cables",speakers:"speakers",earphones:"earphones",mobiles:"mobiles","power-banks":"power-banks","smart-watches":"smart-watches"};
@@ -2195,7 +2229,8 @@ function renderCategories(){
   grid.innerHTML=categories.map(category=>{
     const count=covers.filter(p=>String(p.category_id)===String(category.id)).length;
     const active=String(selectedCategoryId)===String(category.id);
-    return `<button type="button" class="shop-category-card ${active?'active':''}" onclick="selectCategory('${escapeJSString(category.id)}')" aria-label="تصفح قسم ${escapeHTML(category.name)}"><span class="shop-category-art ${categoryArtClass(category.slug)}" aria-hidden="true">${categoryIcon(category.slug)}</span><strong>${escapeHTML(category.name)}</strong><small>${count} منتج</small></button>`;
+    const alt=escapeHTML(category.name);
+    return `<button type="button" class="shop-category-card ${active?'active':''}" onclick="selectCategory('${escapeJSString(category.id)}')" aria-label="تصفح قسم ${alt}"><span class="shop-category-photo ${categoryArtClass(category.slug)}"><img src="${categoryImage(category.slug)}" alt="${alt}" loading="lazy" decoding="async" onerror="this.style.display='none'"></span><strong>${alt}</strong><small>${count} منتج</small></button>`;
   }).join("");
 }
 function selectCategory(categoryId){
