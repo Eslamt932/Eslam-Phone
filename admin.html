@@ -140,50 +140,57 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 </div>
 
 <div id="products" class="panel">
+<div class="box">
+<h2>إدارة أقسام المتجر</h2>
+<p>أضف الأقسام وعدّل ترتيبها أو أوقف ظهورها للزوار. لا يمكن حذف قسم يحتوي على منتجات.</p>
+<div class="admin-form-grid">
+<div><label>اسم القسم</label><input id="categoryName" maxlength="80" placeholder="مثال: الشواحن"></div>
+<div><label>الرابط المختصر (Slug)</label><input id="categorySlug" maxlength="60" placeholder="chargers"></div>
+<div class="wide"><label>وصف القسم</label><textarea id="categoryDescription" maxlength="240" placeholder="وصف مختصر للقسم"></textarea></div>
+<div><label>رمز القسم</label><input id="categoryIcon" maxlength="30" placeholder="plug"></div>
+<div><label>ترتيب العرض</label><input id="categorySortOrder" type="number" step="1" value="0"></div>
+<div><label><input id="categoryIsActive" type="checkbox" checked style="width:auto"> القسم ظاهر للزوار</label></div>
+</div>
+<button id="addCategoryBtn" class="gold">إضافة قسم جديد</button>
+<div id="categoriesList"></div>
+</div>
+
+<div class="box">
+<h2>إدارة شركات الموبايلات</h2>
+<div class="row"><input id="newBrandName" placeholder="اسم الشركة الجديدة"><button id="addBrandBtn">إضافة شركة</button></div>
+<div id="brandsList"></div>
+</div>
 
 <div class="box">
 <h2>إضافة موديل هاتف</h2>
-<label>الشركة</label>
-<select id="brandSelect">
-<option value="">اختر الشركة</option>
-<option>Samsung</option>
-<option>OPPO</option>
-<option>Realme</option>
-<option>Xiaomi</option>
-<option>Infinix</option>
-<option>TECNO</option>
-<option>Apple</option>
-<option>أخرى</option>
-</select>
+<label>الشركة</label><select id="brandSelect"><option value="">اختر الشركة</option></select>
 <input id="customBrand" placeholder="أو اكتب اسم شركة جديدة">
-<input id="modelName" placeholder="اسم الموديل مثال: A15">
+<input id="modelName" maxlength="100" placeholder="اسم الموديل مثال: A15">
 <button id="addModelBtn">إضافة الموديل</button>
-</div>
-
-<div class="box">
-<h2>إضافة كفر جديد</h2>
-<select id="modelSelect"><option value="">اختر موديل الهاتف</option></select>
-<input id="coverName" placeholder="اسم الكفر">
-<input id="coverPrice" type="number" min="0" step="0.01" placeholder="السعر بالجنيه">
-<textarea id="coverDescription" placeholder="وصف المنتج"></textarea>
-<input id="coverCode" placeholder="كود المنتج">
-<label>صورة الكفر</label>
-<input id="coverImage" type="file" accept="image/jpeg,image/png,image/webp">
-<label><input id="coverFeatured" type="checkbox" style="width:auto"> منتج مميز</label>
-<label><input id="coverAvailable" type="checkbox" checked style="width:auto"> متوفر للبيع</label>
-<small>الحد الأقصى للصورة 5 ميجابايت.</small>
-<button id="addCoverBtn">إضافة الكفر</button>
-</div>
-
-<div class="box">
-<h2>الموديلات الموجودة</h2>
 <div id="modelsList"></div>
 </div>
 
 <div class="box">
-<h2>الكفرات الموجودة</h2>
-<input id="adminCoverSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الموديل أو الكود" oninput="renderCovers()">
-<div id="coversList"></div>
+<h2>إضافة منتج جديد</h2>
+<label>القسم</label><select id="productCategorySelect"><option value="">اختر القسم</option></select>
+<div id="productBrandWrap"><label>الشركة / الماركة</label><select id="productBrandSelect"><option value="">اختر الشركة إن وجدت</option></select></div>
+<div id="productModelWrap"><label>موديل الهاتف (للكڤرات)</label><select id="productModelSelect"><option value="">اختر الموديل</option></select></div>
+<div><label>اسم المنتج</label><input id="productName" maxlength="140" placeholder="اسم المنتج"></div>
+<div><label>السعر بالجنيه</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="السعر"></div>
+<div><label>وصف المنتج</label><textarea id="productDescription" maxlength="1000" placeholder="تفاصيل ومواصفات المنتج"></textarea></div>
+<div><label>كود المنتج</label><input id="productCode" maxlength="80" placeholder="كود المنتج (اختياري)"></div>
+<div><label>صورة المنتج</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<label><input id="productFeatured" type="checkbox" style="width:auto"> منتج مميز</label>
+<label><input id="productAvailable" type="checkbox" checked style="width:auto"> متوفر للبيع</label>
+<small>الصورة بحد أقصى 5 ميجابايت، والصيغ المدعومة JPG وPNG وWebP.</small>
+<button id="addProductBtn" class="gold">إضافة المنتج</button>
+</div>
+
+<div class="box">
+<h2>كل منتجات المتجر</h2>
+<input id="adminProductSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الشركة أو الكود" oninput="renderProductsAdmin()">
+<select id="adminProductCategoryFilter" onchange="renderProductsAdmin()"><option value="">كل الأقسام</option></select>
+<div id="productsList"></div>
 </div>
 </div>
 
@@ -266,7 +273,9 @@ const $=id=>document.getElementById(id);
 
 let currentFactorId=null;
 let models=[];
-let covers=[];
+let brands=[];
+let categories=[];
+let products=[];
 
 function message(t){$("message").textContent=t;}
 
@@ -365,104 +374,228 @@ async function login(){
 }
 
 async function loadData(){
- const {data:modelData,error:modelError}=await db.from("models")
-  .select("*").order("brand").order("name");
- if(modelError)throw modelError;
-
- const {data:coverData,error:coverError}=await db.from("covers")
-  .select("*").order("created_at",{ascending:false});
- if(coverError)throw coverError;
-
- models=modelData||[];
- covers=coverData||[];
+ const [modelResult,brandResult,categoryResult,productResult]=await Promise.all([
+  db.from("models").select("*").order("brand").order("name"),
+  db.from("brands").select("*").order("name"),
+  db.from("product_categories").select("*").order("sort_order").order("name"),
+  db.from("products").select("*").order("created_at",{ascending:false})
+ ]);
+ if(modelResult.error)throw modelResult.error;
+ if(brandResult.error)throw brandResult.error;
+ if(categoryResult.error)throw categoryResult.error;
+ if(productResult.error)throw productResult.error;
+ models=modelResult.data||[];
+ brands=brandResult.data||[];
+ categories=categoryResult.data||[];
+ products=productResult.data||[];
+ renderAdminCategories();
+ renderAdminBrands();
  renderModels();
- renderCovers();
+ renderProductsAdmin();
  $("dashModels").textContent=models.length;
- $("dashCovers").textContent=covers.length;
+ $("dashCovers").textContent=products.length;
 }
 
+function renderAdminCategories(){
+ const list=$("categoriesList");list.innerHTML="";
+ const activeId=$("productCategorySelect").value;
+ const filterId=$("adminProductCategoryFilter").value;
+ $("productCategorySelect").innerHTML='<option value="">اختر القسم</option>';
+ $("adminProductCategoryFilter").innerHTML='<option value="">كل الأقسام</option>';
+ categories.forEach(category=>{
+  const option=document.createElement("option");option.value=category.id;option.textContent=category.name+(!category.is_active?" (متوقف)":"");
+  $("productCategorySelect").appendChild(option);
+  const filter=document.createElement("option");filter.value=category.id;filter.textContent=category.name;
+  $("adminProductCategoryFilter").appendChild(filter);
+  const item=document.createElement("div");item.className="item";
+  const title=document.createElement("strong");title.textContent=category.name;
+  const info=document.createElement("small");info.textContent="الرابط: "+category.slug+" • الترتيب: "+category.sort_order+" • "+products.filter(p=>String(p.category_id)===String(category.id)).length+" منتج • "+(category.is_active?"ظاهر":"متوقف");
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editCategory(category);
+  const toggle=document.createElement("button");toggle.className="secondary";toggle.textContent=category.is_active?"إيقاف":"تفعيل";toggle.onclick=()=>toggleCategory(category);
+  const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteCategory(category);
+  actions.append(edit,toggle,del);item.append(title,info,actions);list.appendChild(item);
+ });
+ $("productCategorySelect").value=categories.some(c=>String(c.id)===activeId)?activeId:"";
+ $("adminProductCategoryFilter").value=categories.some(c=>String(c.id)===filterId)?filterId:"";
+ updateProductFormContext();
+}
+function renderAdminBrands(){
+ const area=$("brandsList");area.innerHTML="";
+ brands.forEach(brand=>{
+  const item=document.createElement("div");item.className="item";
+  const title=document.createElement("strong");title.textContent=brand.name;
+  const count=products.filter(p=>String(p.brand_id)===String(brand.id)).length;
+  const info=document.createElement("small");info.textContent=count+" منتج مرتبط";
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.textContent="تعديل الاسم";edit.onclick=()=>editBrand(brand);
+  const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteBrand(brand);
+  actions.append(edit,del);item.append(title,info,actions);area.appendChild(item);
+ });
+}
 function renderModels(){
  $("modelsList").innerHTML="";
- $("modelSelect").innerHTML='<option value="">اختر موديل الهاتف</option>';
-
- const brands=[...new Set(models.map(m=>m.brand||"أخرى"))];
- brands.forEach(brand=>{
-  const heading=document.createElement("div");
-  heading.className="brand-heading";
-  heading.textContent=brand;
-  $("modelsList").appendChild(heading);
-
-  models.filter(m=>(m.brand||"أخرى")===brand).forEach(model=>{
-   const option=document.createElement("option");
-   option.value=model.id;
-   option.textContent=brand+" - "+model.name;
-   $("modelSelect").appendChild(option);
-
-   const item=document.createElement("div");
-   item.className="item";
-   const title=document.createElement("strong");
-   title.textContent=model.name;
-   const info=document.createElement("small");
-   info.textContent="الشركة: "+brand;
-
-   const edit=document.createElement("button");
-   edit.textContent="تعديل الموديل";
-   edit.onclick=()=>editModel(model);
-
-   const del=document.createElement("button");
-   del.className="danger";
-   del.textContent="حذف الموديل";
-   del.onclick=()=>deleteModel(model.id,model.name);
-
-   item.append(title,info,edit,del);
-   $("modelsList").appendChild(item);
+ const currentBrand=$("brandSelect").value;
+ $("brandSelect").innerHTML='<option value="">اختر الشركة</option>'+brands.map(b=>'<option value="'+safe(b.id)+'">'+safe(b.name)+'</option>').join("");
+ $("brandSelect").value=currentBrand;
+ const productBrand=$("productBrandSelect").value;
+ $("productBrandSelect").innerHTML='<option value="">اختر الشركة إن وجدت</option>'+brands.map(b=>'<option value="'+safe(b.id)+'">'+safe(b.name)+'</option>').join("");
+ $("productBrandSelect").value=productBrand;
+ $("productModelSelect").innerHTML='<option value="">اختر الموديل</option>'+models.map(m=>{
+  const brand=brands.find(b=>String(b.id)===String(m.brand_id));
+  return '<option value="'+safe(m.id)+'">'+safe(brand?.name||m.brand||"أخرى")+" - "+safe(m.name)+'</option>';
+ }).join("");
+ const brandNames=[...new Set(models.map(m=>brands.find(b=>String(b.id)===String(m.brand_id))?.name||m.brand||"أخرى"))];
+ brandNames.forEach(brand=>{
+  const heading=document.createElement("div");heading.className="brand-heading";heading.textContent=brand;$("modelsList").appendChild(heading);
+  models.filter(m=>(brands.find(b=>String(b.id)===String(m.brand_id))?.name||m.brand||"أخرى")===brand).forEach(model=>{
+   const item=document.createElement("div");item.className="item";
+   const title=document.createElement("strong");title.textContent=model.name;
+   const info=document.createElement("small");info.textContent="الشركة: "+brand;
+   const edit=document.createElement("button");edit.textContent="تعديل الموديل";edit.onclick=()=>editModel(model);
+   const del=document.createElement("button");del.className="danger";del.textContent="حذف الموديل";del.onclick=()=>deleteModel(model.id,model.name);
+   item.append(title,info,edit,del);$("modelsList").appendChild(item);
   });
  });
 }
-
-function renderCovers(){
- const area=$("coversList");area.innerHTML="";
- const term=($("adminCoverSearch")?.value||"").trim().toLowerCase();
- const visible=covers.filter(cover=>{
-  const model=models.find(m=>String(m.id)===String(cover.model_id));
-  const hay=[cover.name,cover.product_code,model?.name,model?.brand].join(" ").toLowerCase();
-  return !term||hay.includes(term);
+function renderProductsAdmin(){
+ const area=$("productsList");area.innerHTML="";
+ const term=($("adminProductSearch").value||"").trim().toLowerCase();
+ const categoryId=$("adminProductCategoryFilter").value;
+ const visible=products.filter(product=>{
+  if(categoryId&&String(product.category_id)!==String(categoryId))return false;
+  const category=categories.find(c=>String(c.id)===String(product.category_id));
+  const brand=brands.find(b=>String(b.id)===String(product.brand_id));
+  const model=models.find(m=>String(m.id)===String(product.model_id));
+  return [product.name,product.product_code,category?.name,brand?.name,product.manufacturer,model?.name].join(" ").toLowerCase().includes(term);
  });
- if(!visible.length){area.textContent=term?"لا توجد منتجات مطابقة للبحث.":"لا توجد منتجات مضافة حتى الآن.";return;}
- visible.forEach(cover=>{
-  const model=models.find(m=>String(m.id)===String(cover.model_id));
+ if(!visible.length){area.textContent=term||categoryId?"لا توجد منتجات مطابقة.":"لا توجد منتجات مضافة حتى الآن.";return;}
+ visible.forEach(product=>{
+  const category=categories.find(c=>String(c.id)===String(product.category_id));
+  const brand=brands.find(b=>String(b.id)===String(product.brand_id));
+  const model=models.find(m=>String(m.id)===String(product.model_id));
   const item=document.createElement("div");item.className="item";
-  const title=document.createElement("strong");title.textContent=cover.name;
-  const info=document.createElement("p");info.textContent=(model?(model.brand||"أخرى")+" - "+model.name:"موديل غير معروف")+" • "+cover.price+" جنيه";
+  const title=document.createElement("strong");title.textContent=product.name;
+  const info=document.createElement("p");info.textContent=(category?.name||"قسم غير معروف")+" • "+(brand?.name||product.manufacturer||model?.brand||"بدون شركة")+(model?" - "+model.name:"")+" • "+Number(product.price||0).toLocaleString("ar-EG")+" جنيه";
   item.append(title,info);
-  if(cover.image_path){
-   const {data}=db.storage.from("covers").getPublicUrl(cover.image_path);
-   const img=document.createElement("img");img.src=data.publicUrl;img.alt=cover.name;item.appendChild(img);
+  if(product.image_path){
+   const img=document.createElement("img");img.alt=product.name;img.loading="lazy";
+   img.src=/^https?:\/\//i.test(String(product.image_path))?product.image_path:db.storage.from("covers").getPublicUrl(product.image_path).data.publicUrl;
+   item.appendChild(img);
   }
-  const details=document.createElement("small");
-  details.textContent=(cover.is_available===false?"غير متوفر":"متوفر")+(cover.is_featured?" • منتج مميز":"")+(cover.product_code?" • الكود: "+cover.product_code:"");
-  item.appendChild(details);
+  const details=document.createElement("small");details.textContent=(product.is_available===false?"غير متوفر":"متوفر")+(product.is_featured?" • منتج مميز":"")+(product.product_code?" • الكود: "+product.product_code:"");
   const actions=document.createElement("div");actions.className="actions";
-  const edit=document.createElement("button");edit.textContent="تعديل المنتج";edit.onclick=()=>editCover(cover);
-  const del=document.createElement("button");del.className="danger";del.textContent="حذف الكفر";del.onclick=()=>deleteCover(cover);
-  actions.append(edit,del);item.appendChild(actions);area.appendChild(item);
+  const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editProduct(product);
+  const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteProduct(product);
+  actions.append(edit,del);item.append(details,actions);area.appendChild(item);
  });
 }
+function updateProductFormContext(){
+ const category=categories.find(c=>String(c.id)===String($("productCategorySelect").value));
+ const isCover=category?.slug==="covers";
+ $("productModelWrap").hidden=!isCover;
+ $("productBrandWrap").hidden=category?.slug==="covers";
+ if(!isCover)$("productModelSelect").value="";
+}
+async function ensureBrand(name){
+ const clean=String(name||"").trim();
+ if(!clean)throw new Error("اكتب اسم الشركة.");
+ const existing=brands.find(b=>b.name.toLowerCase()===clean.toLowerCase());
+ if(existing)return existing.id;
+ const {data,error}=await db.from("brands").insert({name:clean}).select("*").single();
+ if(error)throw error;
+ brands.push(data);brands.sort((a,b)=>a.name.localeCompare(b.name));
+ return data.id;
+}
+async function addCategory(){
+ const name=$("categoryName").value.trim();
+ let slug=$("categorySlug").value.trim().toLowerCase();
+ const description=$("categoryDescription").value.trim();
+ const icon=$("categoryIcon").value.trim()||"grid-2x2";
+ const sort_order=Number($("categorySortOrder").value||0);
+ if(!name){message("اكتب اسم القسم.");return;}
+ if(!slug)slug="section-"+Date.now();
+ if(!/^[a-z0-9-]+$/.test(slug)){message("الرابط المختصر يجب أن يحتوي على حروف إنجليزية وأرقام وشرطة فقط.");return;}
+ if(!Number.isInteger(sort_order)){message("ترتيب القسم يجب أن يكون رقمًا صحيحًا.");return;}
+ try{
+  $("addCategoryBtn").disabled=true;
+  const {error}=await db.from("product_categories").insert({name,slug,description,icon,sort_order,is_active:$("categoryIsActive").checked});
+  if(error)throw error;
+  ["categoryName","categorySlug","categoryDescription","categoryIcon"].forEach(id=>$(id).value="");
+  $("categorySortOrder").value="0";$("categoryIsActive").checked=true;
+  await loadData();message("تم إضافة القسم بنجاح.");
+ }catch(e){message("تعذر إضافة القسم: "+e.message);}
+ finally{$("addCategoryBtn").disabled=false;}
+}
+async function editCategory(category){
+ const name=prompt("اسم القسم:",category.name);if(name===null)return;
+ const description=prompt("وصف القسم:",category.description||"");if(description===null)return;
+ const slug=prompt("الرابط المختصر (إنجليزي):",category.slug);if(slug===null)return;
+ const sortText=prompt("ترتيب العرض:",String(category.sort_order??0));if(sortText===null)return;
+ const sort_order=Number(sortText);
+ if(!name.trim()||!/^[a-z0-9-]+$/i.test(slug.trim())||!Number.isInteger(sort_order)){message("بيانات القسم غير صحيحة.");return;}
+ try{
+  const {error}=await db.from("product_categories").update({name:name.trim(),description,slug:slug.trim().toLowerCase(),sort_order,updated_at:new Date().toISOString()}).eq("id",category.id);
+  if(error)throw error;await loadData();message("تم تعديل القسم.");
+ }catch(e){message("تعذر تعديل القسم: "+e.message);}
+}
+async function toggleCategory(category){
+ try{
+  const {error}=await db.from("product_categories").update({is_active:!category.is_active,updated_at:new Date().toISOString()}).eq("id",category.id);
+  if(error)throw error;await loadData();message(category.is_active?"تم إيقاف القسم عن الزوار.":"تم تفعيل القسم.");
+ }catch(e){message("تعذر تغيير حالة القسم: "+e.message);}
+}
+async function deleteCategory(category){
+ const {count,error:countError}=await db.from("products").select("id",{count:"exact",head:true}).eq("category_id",category.id);
+ if(countError){message("تعذر التحقق من منتجات القسم: "+countError.message);return;}
+ if(count>0){message("لا يمكن حذف قسم يحتوي على منتجات. يمكنك إيقاف ظهوره بدلًا من ذلك.");return;}
+ if(!confirm("حذف قسم "+category.name+"؟"))return;
+ try{
+  const {error}=await db.from("product_categories").delete().eq("id",category.id);
+  if(error)throw error;await loadData();message("تم حذف القسم.");
+ }catch(e){message("تعذر حذف القسم: "+e.message);}
+}
+async function addBrand(){
+ const name=$("newBrandName").value.trim();if(!name){message("اكتب اسم الشركة.");return;}
+ try{
+  await ensureBrand(name);$("newBrandName").value="";await loadData();message("تمت إضافة الشركة.");
+ }catch(e){message("تعذر إضافة الشركة: "+e.message);}
+}
+async function editBrand(brand){
+ const name=prompt("اسم الشركة:",brand.name);if(name===null)return;
+ if(!name.trim()){message("اسم الشركة غير صحيح.");return;}
+ try{
+  const {error}=await db.from("brands").update({name:name.trim()}).eq("id",brand.id);
+  if(error)throw error;
+  await db.from("models").update({brand:name.trim()}).eq("brand_id",brand.id);
+  await db.from("products").update({manufacturer:name.trim()}).eq("brand_id",brand.id);
+  await loadData();message("تم تعديل اسم الشركة.");
+ }catch(e){message("تعذر تعديل الشركة: "+e.message);}
+}
+async function deleteBrand(brand){
+ const [modelCheck,productCheck]=await Promise.all([
+  db.from("models").select("id",{count:"exact",head:true}).eq("brand_id",brand.id),
+  db.from("products").select("id",{count:"exact",head:true}).eq("brand_id",brand.id)
+ ]);
+ if(modelCheck.error||productCheck.error){message("تعذر التحقق من ارتباطات الشركة.");return;}
+ if((modelCheck.count||0)+(productCheck.count||0)>0){message("لا يمكن حذف شركة مرتبطة بموديلات أو منتجات.");return;}
+ if(!confirm("حذف شركة "+brand.name+"؟"))return;
+ try{const {error}=await db.from("brands").delete().eq("id",brand.id);if(error)throw error;await loadData();message("تم حذف الشركة.");}
+ catch(e){message("تعذر حذف الشركة: "+e.message);}
+}
+
 
 async function addModel(){
- const brand=$("customBrand").value.trim()||$("brandSelect").value;
+ const brandName=$("customBrand").value.trim()||brands.find(b=>String(b.id)===$("brandSelect").value)?.name||"";
  const name=$("modelName").value.trim();
- if(!brand||!name){message("اختر الشركة واكتب اسم الموديل.");return;}
-
+ if(!brandName||!name){message("اختر الشركة واكتب اسم الموديل.");return;}
  try{
   $("addModelBtn").disabled=true;
-  const {error}=await db.from("models").insert({name,brand});
+  const brand_id=await ensureBrand(brandName);
+  const {error}=await db.from("models").insert({name,brand:brandName,brand_id});
   if(error)throw error;
-  $("modelName").value="";
-  $("customBrand").value="";
-  $("brandSelect").value="";
-  await loadData();
-  message("تم إضافة الموديل بنجاح.");
+  $("modelName").value="";$("customBrand").value="";$("brandSelect").value="";
+  await loadData();message("تم إضافة الموديل بنجاح.");
  }catch(e){message("تعذر إضافة الموديل: "+e.message);}
  finally{$("addModelBtn").disabled=false;}
 }
@@ -481,104 +614,87 @@ async function uploadImage(file){
  return path;
 }
 
-async function addCover(){
- const modelId=$("modelSelect").value;
- const name=$("coverName").value.trim();
- const priceText=$("coverPrice").value;
- const price=Number(priceText);
- const file=$("coverImage").files[0];
-
- if(!modelId||!name||priceText===""||!Number.isFinite(price)||price<0){
-  message("اختر الموديل واكتب الاسم والسعر الصحيح.");return;
- }
-
+async function addProduct(){
+ const category=categories.find(c=>String(c.id)===$("productCategorySelect").value);
+ const name=$("productName").value.trim(),priceText=$("productPrice").value,price=Number(priceText);
+ const modelId=$("productModelSelect").value;
+ const selectedBrand=brands.find(b=>String(b.id)===$("productBrandSelect").value);
+ if(!category||!name||priceText===""||!Number.isFinite(price)||price<0){message("اختر القسم واكتب اسم المنتج والسعر الصحيح.");return;}
+ if(category.slug==="covers"&&!modelId){message("اختر موديل الهاتف للكفر.");return;}
+ if(category.slug==="mobiles"&&!selectedBrand){message("اختر شركة الموبايل.");return;}
+ const model=models.find(m=>String(m.id)===String(modelId));
+ const brandId=selectedBrand?.id||model?.brand_id||null;
+ const manufacturer=selectedBrand?.name||model?.brand||null;
+ let imagePath=null;
  try{
-  $("addCoverBtn").disabled=true;
-  const imagePath=await uploadImage(file);
-  const {error}=await db.from("covers").insert({
-   model_id:Number(modelId),
-   name,price,image_path:imagePath,
-   description:$("coverDescription").value.trim(),
-   product_code:$("coverCode").value.trim()||null,
-   is_featured:$("coverFeatured").checked,
-   is_available:$("coverAvailable").checked
+  $("addProductBtn").disabled=true;
+  imagePath=await uploadImage($("productImage").files[0]);
+  const {error}=await db.from("products").insert({
+   category_id:category.id,model_id:model?model.id:null,brand_id:brandId,
+   manufacturer,name,price,image_path:imagePath,images:[],
+   description:$("productDescription").value.trim(),
+   product_code:$("productCode").value.trim()||null,
+   is_featured:$("productFeatured").checked,is_available:$("productAvailable").checked
   });
   if(error)throw error;
-
-  ["coverName","coverPrice","coverDescription","coverCode","coverImage"]
-   .forEach(id=>$(id).value="");
-  $("coverFeatured").checked=false;
-  $("coverAvailable").checked=true;
-  await loadData();
-  message("تم إضافة الكفر بنجاح.");
- }catch(e){message("تعذر إضافة الكفر: "+e.message);}
- finally{$("addCoverBtn").disabled=false;}
+  ["productName","productPrice","productDescription","productCode","productImage"].forEach(id=>$(id).value="");
+  $("productBrandSelect").value="";$("productModelSelect").value="";
+  $("productFeatured").checked=false;$("productAvailable").checked=true;
+  await loadData();message("تم إضافة المنتج بنجاح.");
+ }catch(e){
+  if(imagePath)await db.storage.from("covers").remove([imagePath]).catch(()=>{});
+  message("تعذر إضافة المنتج: "+e.message);
+ }finally{$("addProductBtn").disabled=false;}
 }
 
 async function editModel(model){
- const name=prompt("اسم الموديل:",model.name);
- if(name===null)return;
- const brand=prompt("الشركة:",model.brand||"أخرى");
- if(brand===null)return;
- if(!name.trim()||!brand.trim()){message("البيانات غير صحيحة.");return;}
-
+ const name=prompt("اسم الموديل:",model.name);if(name===null)return;
+ const oldBrand=brands.find(b=>String(b.id)===String(model.brand_id))?.name||model.brand||"";
+ const brandName=prompt("الشركة:",oldBrand);if(brandName===null)return;
+ if(!name.trim()||!brandName.trim()){message("البيانات غير صحيحة.");return;}
  try{
-  const {error}=await db.from("models")
-   .update({name:name.trim(),brand:brand.trim()}).eq("id",model.id);
-  if(error)throw error;
-  await loadData();
-  message("تم تعديل الموديل.");
+  const brand_id=await ensureBrand(brandName);
+  const {error}=await db.from("models").update({name:name.trim(),brand:brandName.trim(),brand_id}).eq("id",model.id);
+  if(error)throw error;await loadData();message("تم تعديل الموديل.");
  }catch(e){message("تعذر التعديل: "+e.message);}
 }
-
-async function editCover(cover){
- const name=prompt("اسم الكفر:",cover.name);
- if(name===null)return;
- const priceText=prompt("السعر:",cover.price);
- if(priceText===null)return;
+async function editProduct(product){
+ const name=prompt("اسم المنتج:",product.name);if(name===null)return;
+ const priceText=prompt("السعر بالجنيه:",String(product.price));if(priceText===null)return;
  const price=Number(priceText);
- if(!name.trim()||priceText.trim()===""||!Number.isFinite(price)||price<0){
-  message("الاسم أو السعر غير صحيح.");return;
- }
- const description=prompt("وصف المنتج:",cover.description||"");
- if(description===null)return;
- const code=prompt("كود المنتج:",cover.product_code||"");
- if(code===null)return;
-
+ if(!name.trim()||priceText.trim()===""||!Number.isFinite(price)||price<0){message("الاسم أو السعر غير صحيح.");return;}
+ const description=prompt("وصف المنتج:",product.description||"");if(description===null)return;
+ const code=prompt("كود المنتج:",product.product_code||"");if(code===null)return;
  try{
-  const {error}=await db.from("covers").update({
-   name:name.trim(),price,
-   description,
-   product_code:code.trim()||null,
+  const {error}=await db.from("products").update({
+   name:name.trim(),price,description,product_code:code.trim()||null,
    is_featured:confirm("هل تريد جعل المنتج مميزًا؟"),
-   is_available:confirm("هل المنتج متوفر للبيع؟")
-  }).eq("id",cover.id);
-  if(error)throw error;
-  await loadData();
-  message("تم تعديل المنتج.");
- }catch(e){message("تعذر التعديل: "+e.message);}
+   is_available:confirm("هل المنتج متوفر للبيع؟"),
+   updated_at:new Date().toISOString()
+  }).eq("id",product.id);
+  if(error)throw error;await loadData();message("تم تعديل المنتج.");
+ }catch(e){message("تعذر تعديل المنتج: "+e.message);}
 }
-
-async function deleteCover(cover){
- if(!confirm("هل تريد حذف هذا الكفر؟"))return;
+async function deleteProduct(product){
+ if(!confirm("هل تريد حذف المنتج "+product.name+"؟"))return;
  try{
-  const {error}=await db.from("covers").delete().eq("id",cover.id);
-  if(error)throw error;
-  await loadData();
-  message("تم حذف الكفر.");
- }catch(e){message("تعذر الحذف: "+e.message);}
+  const {error}=await db.from("products").delete().eq("id",product.id);
+  if(error)throw error;await loadData();message("تم حذف المنتج.");
+ }catch(e){message("تعذر حذف المنتج: "+e.message);}
 }
-
 async function deleteModel(id,name){
- if(!confirm("سيتم حذف موديل "+name+" والكفرات المرتبطة به. هل تريد المتابعة؟"))return;
+ const [productCheck,legacyCheck]=await Promise.all([
+  db.from("products").select("id",{count:"exact",head:true}).eq("model_id",id),
+  db.from("covers").select("id",{count:"exact",head:true}).eq("model_id",id)
+ ]);
+ if(productCheck.error||legacyCheck.error){message("تعذر التحقق من المنتجات المرتبطة بالموديل.");return;}
+ if((productCheck.count||0)+(legacyCheck.count||0)>0){message("لا يمكن حذف الموديل لأنه مرتبط بمنتجات. احذف أو انقل المنتجات أولًا.");return;}
+ if(!confirm("هل تريد حذف موديل "+name+"؟"))return;
  try{
   const {error}=await db.from("models").delete().eq("id",id);
-  if(error)throw error;
-  await loadData();
-  message("تم حذف الموديل.");
- }catch(e){message("تعذر الحذف: "+e.message);}
+  if(error)throw error;await loadData();message("تم حذف الموديل.");
+ }catch(e){message("تعذر حذف الموديل: "+e.message);}
 }
-
 /* إعدادات الموقع: جدول site_settings يعتمد مفتاح key وقيمة JSONB */
 async function loadSettings(){
  try{
@@ -830,7 +946,10 @@ async function logout(){
 $("loginBtn").onclick=login;
 $("verifyBtn").onclick=verifyMfa;
 $("addModelBtn").onclick=addModel;
-$("addCoverBtn").onclick=addCover;
+$("addProductBtn").onclick=addProduct;
+$("addCategoryBtn").onclick=addCategory;
+$("addBrandBtn").onclick=addBrand;
+$("productCategorySelect").onchange=updateProductFormContext;
 $("logoutBtn").onclick=logout;
 $("saveSettingsBtn").onclick=saveSettings;
 $("refreshBannersBtn").onclick=loadBanners;
