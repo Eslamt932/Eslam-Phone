@@ -939,8 +939,8 @@ a{text-decoration:none;color:inherit}
   .hero p{font-size:clamp(9px,1.45vw,12px);line-height:1.7;margin:0 0 12px}
   .hero-buttons{gap:7px}
   .hero-buttons .btn-gold,.hero-buttons .btn-outline{padding:8px 10px;font-size:9px;border-radius:9px}
-  .hero-circle{width:clamp(108px,19vw,165px);height:clamp(108px,19vw,165px);box-shadow:0 0 0 10px rgba(216,181,109,.025),0 0 0 19px rgba(216,181,109,.018),0 0 42px rgba(216,181,109,.1)}
-  .hero-phone{transform:rotate(-12deg) scale(.56)}
+  .hero-circle{position:relative;width:clamp(108px,19vw,165px);height:clamp(108px,19vw,165px);box-shadow:0 0 0 10px rgba(216,181,109,.025),0 0 0 19px rgba(216,181,109,.018),0 0 42px rgba(216,181,109,.1)}
+  .hero-phone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg) scale(.56)}
   .hero-orbit{font-size:8px;padding:5px 8px}
   .hero-orbit-top{top:12px;right:-20px}
   .hero-orbit-bottom{bottom:12px;left:-23px}
@@ -951,7 +951,7 @@ a{text-decoration:none;color:inherit}
   .hero p{font-size:9px;line-height:1.65}
   .hero-buttons .btn-gold,.hero-buttons .btn-outline{padding:7px 8px;font-size:8px}
   .hero-circle{width:108px;height:108px}
-  .hero-phone{transform:rotate(-12deg) scale(.48)}
+  .hero-phone{transform:translate(-50%,-50%) rotate(-12deg) scale(.48)}
   .hero-orbit{font-size:7px;padding:4px 6px}
 }
 
