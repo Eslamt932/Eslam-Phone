@@ -572,7 +572,9 @@ a{text-decoration:none;color:inherit}
   transition:opacity .2s ease;
 }
 .social-float:hover{opacity:.82}
-.social-float svg{width:18px;height:18px;display:block;flex:none}
+.social-float svg{width:30px;height:30px;display:block;flex:none;padding:7px;box-sizing:border-box;border-radius:50%;color:#fff!important}
+.whatsapp-float svg{background:#25D366}
+.facebook-float svg{background:#1877F2}
 .social-float span{display:inline!important;direction:rtl;color:#111;font-size:11px!important;line-height:1.2}
 .whatsapp-float{bottom:24px}
 .facebook-float{bottom:90px}
@@ -1110,11 +1112,15 @@ a{text-decoration:none;color:inherit}
 /* Floating social icons: enlarge icon only on small phones */
 @media(max-width:480px){
   #islam-phone-social-floats .social-float svg{
-    width:15px!important;
-    height:15px!important;
-    min-width:15px!important;
-    max-width:15px!important;
-    flex:0 0 15px!important;
+    width:30px!important;
+    height:30px!important;
+    min-width:30px!important;
+    max-width:30px!important;
+    flex:0 0 30px!important;
+    padding:7px!important;
+    box-sizing:border-box!important;
+    border-radius:50%!important;
+    color:#fff!important;
   }
 }
 </style>
