@@ -862,9 +862,9 @@ a{text-decoration:none;color:inherit}
 
     <nav class="header-links">
       <a href="#home">الرئيسية</a>
-      <a href="#brands">الشركات</a>
-      <a href="#products">الكفرات المتاحة</a>
-      <a href="#products">الكفرات</a>
+      <a href="#shopCategories">الشركات</a>
+      <a href="#shopCategories">الكفرات المتاحة</a>
+      <a href="#shopCategories">الكفرات</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
 
@@ -1057,7 +1057,7 @@ a{text-decoration:none;color:inherit}
     </div>
     <div class="footer-links">
       <a href="#home">الرئيسية</a>
-      <a href="#brands">الشركات</a>
+      <a href="#shopCategories">الشركات</a>
       <a href="#contact">تواصل معنا</a>
     </div>
   </div>
@@ -2067,6 +2067,8 @@ function selectCategory(categoryId){
   if(!category)return;
   selectedCategoryId=category.id;selectedCategorySlug=category.slug;
   selectedBrandId=null;selectedModelId=null;searchInput.value="";
+  ["filterMinPrice","filterMaxPrice","filterConnectionType"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  document.getElementById("filterSort").value="newest";
   const globalSearch=document.getElementById("productSearchInput");if(globalSearch)globalSearch.value="";
   document.getElementById("brands").hidden=!["covers","mobiles"].includes(category.slug);
   document.getElementById("products").hidden=false;
