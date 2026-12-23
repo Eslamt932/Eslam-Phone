@@ -890,6 +890,30 @@ a{text-decoration:none;color:inherit}
 }
 @media(prefers-reduced-motion:reduce){.hero-circle,.hero-orbit,.benefit,.shop-category-card{transition:none!important}}
 
+/* Product identity profile — mobile editorial layout */
+#productModal .product-story{display:grid;gap:13px;margin:16px 0 20px;text-align:right}
+#productModal .story-panel{border:1px solid #e9e5dc;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbfaf7 100%);padding:15px;box-shadow:0 7px 20px rgba(20,28,40,.045)}
+#productModal .story-kicker{font-size:10px;font-weight:900;letter-spacing:.08em;color:#a17b3c;margin-bottom:6px}
+#productModal .story-title{font-size:15px;font-weight:900;color:#172438;margin:0 0 9px}
+#productModal .story-copy{font-size:12px;line-height:1.9;color:#5e6570;white-space:pre-line;margin:0}
+#productModal .story-specs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#productModal .story-spec{padding:10px;border-radius:11px;background:#f5f2eb;min-width:0}
+#productModal .story-spec small{display:block;color:#85817a;font-size:10px;margin-bottom:4px}
+#productModal .story-spec strong{display:block;color:#202b3a;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+#productModal .story-pills{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#productModal .story-pill{font-size:10px;font-weight:800;padding:7px 10px;border-radius:30px;background:#f4ead5;color:#72582d}
+#productModal .story-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#productModal .story-related button{border:1px solid #e9e5dc;border-radius:12px;background:#fff;padding:9px;text-align:right;color:#202b3a;min-width:0}
+#productModal .story-related strong{display:block;font-size:11px;line-height:1.5}
+#productModal .story-related small{display:block;color:#a17b3c;font-weight:900;margin-top:5px}
+#productModal .story-accordion{border-top:1px solid #ece8df;padding-top:10px;margin-top:10px}
+#productModal .story-accordion summary{font-size:12px;font-weight:900;color:#253247;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+#productModal .story-accordion summary:after{content:"＋";color:#a17b3c}
+#productModal .story-accordion[open] summary:after{content:"−"}
+#productModal .story-accordion .story-copy{padding-top:9px}
+#productModal .modal-buttons{position:sticky;bottom:0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(255,253,248,0),#fffdf8 22%)}
+@media(max-width:650px){#productModal.show .modal-content{padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}#productModal .story-panel{padding:13px}#productModal .story-specs{gap:7px}}
+
 </style>
 </head>
 
@@ -1245,6 +1269,7 @@ a{text-decoration:none;color:inherit}
       <p class="modal-description" id="modalDescription"></p>
       <div class="modal-price" id="modalPrice"></div>
       <span class="modal-availability" id="modalAvailability"></span>
+      <div id="modalStory" class="product-story"></div>
       <div class="modal-buttons">
         <button class="add-cart-btn" id="modalAddCart">أضف للسلة</button>
         <button class="order-btn" id="modalOrder">اطلب عبر واتساب</button>
@@ -2458,6 +2483,16 @@ function openProduct(productId){
   document.getElementById("modalAddCart").onclick = () =>
     addToCart(item.id);
 
+  const story=document.getElementById("modalStory");
+  if(story){
+    const category=categories.find(c=>String(c.id)===String(item.category_id));
+    const brand=brands.find(b=>String(b.id)===String(item.brand_id));
+    const specs=[["القسم",category?.name||"غير محدد"],["الشركة",brand?.name||item.manufacturer||"غير محدد"],["الموديل",model?.name||"غير محدد"],["كود المنتج",getProductCode(item)],["التوفر",available?"متاح للطلب":"غير متاح حاليًا"]];
+    story.innerHTML = `
+      <section class="story-panel"><div class="story-kicker">ISLAM PHONE · PRODUCT PROFILE</div><h4 class="story-title">نبذة عن المنتج</h4><p class="story-copy">${escapeHTML(String(item.description||"لم تُسجل نبذة تفصيلية لهذا المنتج بعد."))}</p></section>
+      <section class="story-panel"><div class="story-kicker">PRODUCT SPECIFICATIONS</div><h4 class="story-title">بطاقة المواصفات</h4><div class="story-specs">${specs.map(([label,value])=>`<div class="story-spec"><small>${escapeHTML(label)}</small><strong>${escapeHTML(String(value))}</strong></div>`).join("")}</div></section>
+      <section class="story-panel"><div class="story-kicker">MORE INFORMATION</div><h4 class="story-title">تفاصيل إضافية</h4><details class="story-accordion" open><summary>الوصف والتفاصيل</summary><p class="story-copy">${escapeHTML(String(item.description||"لا توجد تفاصيل إضافية مسجلة."))}</p></details><details class="story-accordion"><summary>التوفر والطلب</summary><p class="story-copy">${available?"هذا المنتج متاح للطلب من خلال واتساب أو السلة.":"هذا المنتج غير متاح حاليًا ويمكنك الاستفسار عنه."}</p></details></section>`;
+  }
   document.getElementById("productModal").classList.add("show");
   document.body.style.overflow = "hidden";
   trackSiteEvent("product_view",item.id);
