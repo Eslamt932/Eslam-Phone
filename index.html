@@ -953,6 +953,29 @@ a{text-decoration:none;color:inherit}
 .shop-art-default{background:linear-gradient(145deg,#d8b56d,#f7edda)}
 @media(max-width:600px){.shop-categories-section .shop-categories-grid{gap:15px!important;padding:8px 3px 15px!important}.shop-categories-section .shop-category-card{flex-basis:100px!important;width:100px!important}.shop-category-photo{width:92px;height:92px;flex-basis:92px}.shop-categories-section .shop-category-card strong{font-size:12px!important}}
 
+
+/* Reference-matched circles: English heading inside, product image centered, Arabic title below */
+.shop-category-photo{width:132px!important;height:132px!important;flex:0 0 132px!important;position:relative;display:flex!important;align-items:flex-end!important;justify-content:center!important;border:0!important;overflow:hidden;border-radius:50%;box-shadow:0 5px 16px rgba(15,23,42,.10)!important}
+.shop-category-photo:before{position:absolute;z-index:2;top:15px;left:3px;right:3px;text-align:center;color:#fff;font-size:11px;font-weight:800;line-height:1.2;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.shop-art-covers:before{content:"Phone Cases"}
+.shop-art-chargers:before{content:"Chargers"}
+.shop-art-charging-cables:before{content:"Charging Cables"}
+.shop-art-speakers:before{content:"Speakers"}
+.shop-art-earphones:before{content:"Earphones"}
+.shop-art-mobiles:before{content:"Mobiles"}
+.shop-art-power-banks:before{content:"Power Banks"}
+.shop-art-smart-watches:before{content:"Smart Watches"}
+.shop-category-photo img{position:relative;z-index:1;width:82%!important;height:76%!important;object-fit:contain!important;object-position:center bottom!important;padding:0 4px 8px!important;mix-blend-mode:normal!important;filter:drop-shadow(0 5px 6px rgba(0,0,0,.16))}
+.shop-art-covers{background:linear-gradient(180deg,#1712a6 0%,#3630c9 55%,#d7d5ff 100%)!important}
+.shop-art-chargers{background:linear-gradient(180deg,#f05b27 0%,#ffad77 58%,#ffe0ca 100%)!important}
+.shop-art-charging-cables{background:linear-gradient(180deg,#2274d8 0%,#5b9be9 58%,#dbeaff 100%)!important}
+.shop-art-speakers{background:linear-gradient(180deg,#09b92c 0%,#55d76d 58%,#d9f6df 100%)!important}
+.shop-art-earphones{background:linear-gradient(180deg,#ed3135 0%,#ff817e 58%,#ffe0dd 100%)!important}
+.shop-art-mobiles{background:linear-gradient(180deg,#6b2819 0%,#a85b46 58%,#e9c7bb 100%)!important}
+.shop-art-power-banks{background:linear-gradient(180deg,#1516a5 0%,#5550d2 58%,#dedcff 100%)!important}
+.shop-art-smart-watches{background:linear-gradient(180deg,#ed292d 0%,#ff8581 58%,#ffe0db 100%)!important}
+@media(max-width:600px){.shop-category-photo{width:126px!important;height:126px!important;flex-basis:126px!important}.shop-category-photo:before{font-size:10px;top:14px}.shop-category-photo img{width:84%!important;height:75%!important}}
+
 </style>
 </head>
 
@@ -2208,8 +2231,8 @@ function renderLatestProducts(){
 function categoryImage(slug){
   const images={
     covers:"https://image.pngaaa.com/537/6937537-middle.png",
-    chargers:"https://www.mywish.co.nz/cdn/shop/files/TR7031-kgn_TOZ39J9WGTL1.png?v=1774586014",
-    "charging-cables":"https://pngimg.com/uploads/usb_cable/usb_cable_PNG55.png",
+    chargers:"https://revendo.ch/cdn/shop/files/20w-usb-c-ladegeraet-fuer-iphone-ipad-guenstig-kaufen.png?v=1773074729",
+    "charging-cables":"https://cdsassets.apple.com/live/7WUAS350/images/macbook/macbook-usbc-charging-cable.png",
     speakers:"https://toppng.com/public/uploads/preview/beats-pill-beat-by-dre-speaker-11563221348jknww3muv9.png",
     earphones:"https://image.pngaaa.com/660/2434660-middle.png",
     mobiles:"https://www.citypng.com/public/uploads/preview/hd-apple-iphone-13-pro-back-view-png-704081694621895zd8tf6duim.png?v=2026030401",
