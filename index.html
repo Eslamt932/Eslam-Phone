@@ -2195,7 +2195,7 @@ function renderCategories(){
   grid.innerHTML=categories.map(category=>{
     const count=covers.filter(p=>String(p.category_id)===String(category.id)).length;
     const active=String(selectedCategoryId)===String(category.id);
-    return '<button type="button" class="shop-category-card '+(active?'active':'')+'" onclick="selectCategory(\\''+escapeJSString(category.id)+'\')" aria-label="تصفح قسم '+escapeHTML(category.name)+'"><span class="shop-category-art '+categoryArtClass(category.slug)+'" aria-hidden="true">'+categoryIcon(category.slug)+'</span><strong>'+escapeHTML(category.name)+'</strong><small>'+count+' منتج</small></button>';
+    return `<button type="button" class="shop-category-card ${active?'active':''}" onclick="selectCategory('${escapeJSString(category.id)}')" aria-label="تصفح قسم ${escapeHTML(category.name)}"><span class="shop-category-art ${categoryArtClass(category.slug)}" aria-hidden="true">${categoryIcon(category.slug)}</span><strong>${escapeHTML(category.name)}</strong><small>${count} منتج</small></button>`;
   }).join("");
 }
 function selectCategory(categoryId){
