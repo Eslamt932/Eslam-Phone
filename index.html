@@ -1010,8 +1010,14 @@ a{text-decoration:none;color:inherit}
   </section>
   <section class="section featured-section" id="featured">
     <div class="container">
-      <div class="section-head"><div><div class="eyebrow">اختيارات من الكتالوج</div><h2 class="section-title">منتجات مميزة</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى Islam Phone</div></div><a class="tool-btn" href="#shopCategories">تصفح الأقسام ←</a></div>
+      <div class="section-head"><div><div class="eyebrow">اختيارات من Islam Phone</div><h2 class="section-title">منتجات مميزة</h2><div class="section-subtitle">منتجات تم اختيارها بعناية من لوحة الإدارة</div></div><a class="tool-btn" href="#shopCategories">تصفح الأقسام ←</a></div>
       <div class="featured-grid" id="featuredGrid"><div class="loading"><div class="spinner"></div>جاري تجهيز المنتجات...</div></div>
+    </div>
+  </section>
+  <section class="section featured-section latest-section" id="latestProducts">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">أحدث الإضافات</div><h2 class="section-title">وصل حديثًا</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى كتالوج Islam Phone</div></div><a class="tool-btn" href="#shopCategories">اكتشف المزيد ←</a></div>
+      <div class="featured-grid" id="latestProductsGrid"><div class="loading"><div class="spinner"></div>جاري تجهيز المنتجات...</div></div>
     </div>
   </section>
 
@@ -2027,6 +2033,7 @@ async function loadData(){
     renderCatalogFilterOptions();
     renderBanners();
     renderFeaturedProducts();
+    renderLatestProducts();
     renderProducts();
     renderCart();
     favorites=favorites.filter(id=>covers.some(p=>String(p.id)===String(id)));
@@ -2101,20 +2108,29 @@ function renderBanners(){
   area.innerHTML=banners.map((b,index)=>{
     const image=bannerImageUrl(b.image_path);
     const target=/^(https?:\/\/|#|\/)/i.test(String(b.button_url||""))?String(b.button_url):"#shopCategories";
-    return '<article class="promo-card">'+(image?'<img class="promo-image" src="'+escapeHTML(image)+'" alt="'+escapeHTML(b.title||"عرض Islam Phone")+'" loading="lazy">':"")+
-      '<div class="promo-copy"><small>عرض من ISLAM PHONE</small><h3>'+escapeHTML(b.title||"عروض Islam Phone")+'</h3><p>'+escapeHTML(b.subtitle||"اكتشف أحدث المنتجات المتاحة لدينا.")+'</p><a href="'+escapeHTML(target)+'">'+escapeHTML(b.button_text||"اكتشف الآن")+'</a></div></article>';
-  }).join("");
-  dots.hidden=banners.length<2;
-  dots.innerHTML=banners.map((_,i)=>'<span class="promo-dot '+(i===0?"active":"")+'"></span>').join("");
+    return '<article class="promo-card">'+(image?'<img class="pfunction spotlightProductMarkup(item,tagLabel){
+  const model=getModelById(item.model_id),image=getImageUrl(item);
+  const productId=escapeJSString(item.id);
+  return '<article class="featured-card"><div class="product-image" onclick="openProduct(\\''+productId+'\\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">'+tagLabel+'</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\\''+productId+'\\')">التفاصيل</button></div></div></article>';
 }
 function renderFeaturedProducts(){
   const grid=document.getElementById("featuredGrid");
   if(!grid)return;
-  const items=covers.slice(0,4);
-  if(!items.length){grid.innerHTML='<div class="empty-state">ستظهر المنتجات المميزة هنا بعد إضافة منتجات للكتالوج.</div>';return;}
-  grid.innerHTML=items.map(item=>{
-    const model=getModelById(item.model_id),image=getImageUrl(item);
-    return '<article class="featured-card"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')">'+(image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">اختيار مميز</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\''+escapeJSString(item.id)+'\')">التفاصيل</button></div></div></article>';
+  const items=covers.filter(item=>item.is_featured===true&&item.is_available!==false).slice(0,4);
+  if(!items.length){grid.innerHTML='<div class="empty-state"><strong>قريبًا ستجد اختياراتنا المميزة هنا</strong>يمكنك تحديد المنتجات المميزة من لوحة الإدارة في أي وقت.</div>';return;}
+  grid.innerHTML=items.map(item=>spotlightProductMarkup(item,"اختيار مميز")).join("");
+}
+function renderLatestProducts(){
+  const grid=document.getElementById("latestProductsGrid");
+  if(!grid)return;
+  const items=covers.filter(item=>item.is_available!==false).slice().sort((a,b)=>{
+    const dateA=new Date(a.created_at||a.updated_at||0).getTime()||0;
+    const dateB=new Date(b.created_at||b.updated_at||0).getTime()||0;
+    return dateB-dateA;
+  }).slice(0,4);
+  if(!items.length){grid.innerHTML='<div class="empty-state">ستظهر المنتجات هنا بمجرد إضافة منتجات جديدة للكتالوج.</div>';return;}
+  grid.innerHTML=items.map(item=>spotlightProductMarkup(item,"وصل حديثًا")).join("");
+}+escapeHTML(image)+'" alt="'+escapeHTML(item.name||"منتج")+'" loading="lazy">':'<div class="image-placeholder">◇</div>')+'<span class="featured-tag">اختيار مميز</span></div><div class="product-info"><div class="product-model">'+escapeHTML(model?.name||"")+'</div><div class="product-name">'+escapeHTML(item.name||"")+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><button class="order-btn" onclick="openProduct(\''+escapeJSString(item.id)+'\')">التفاصيل</button></div></div></article>';
   }).join("");
 }
 
