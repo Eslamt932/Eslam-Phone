@@ -811,6 +811,22 @@ a{text-decoration:none;color:inherit}
 }
 @media(prefers-reduced-motion:reduce){#productModal.show>.modal-box{animation:none!important}}
 
+
+/* Unified store categories — mobile first */
+.shop-categories-section{padding-top:34px}
+.shop-categories-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.shop-category-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:126px;padding:15px 13px;border:1px solid var(--line);border-radius:17px;background:#fff;color:var(--text);text-align:right;box-shadow:0 8px 22px rgba(16,24,39,.045);transition:border-color .2s,transform .2s}
+.shop-category-card:active{transform:scale(.98)}
+.shop-category-card.active{border-color:var(--gold);background:#fffaf0;box-shadow:0 8px 24px rgba(216,181,109,.13)}
+.shop-category-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#f4ead5;color:#765b2d;font-size:23px;font-weight:900}
+.shop-category-card strong{font-size:12px;line-height:1.5}
+.shop-category-card small{font-size:10px;color:var(--muted)}
+.shop-category-arrow{position:absolute;left:12px;top:14px;color:var(--gold);font-size:21px}
+.product-search-wrap{margin:0 0 14px}
+.product-search-wrap input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:13px;padding:11px 14px;background:#fff;color:var(--text);outline:none}
+.product-search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(216,181,109,.13)}
+[hidden]{display:none!important}
+@media(max-width:600px){.shop-categories-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop-category-card{min-height:116px;padding:13px 11px}.shop-category-card strong{font-size:11px}.shop-category-icon{width:35px;height:35px}}
 </style>
 </head>
 
@@ -878,7 +894,7 @@ a{text-decoration:none;color:inherit}
           وشوف الصور والأسعار واطلب بسهولة من Islam Phone.
         </p>
         <div class="hero-buttons">
-          <button class="btn-gold" onclick="document.getElementById('brands').scrollIntoView({behavior:'smooth'})">
+          <button class="btn-gold" onclick="document.getElementById('shopCategories').scrollIntoView({behavior:'smooth'})">
             اكتشف المنتجات
           </button>
           <a class="btn-outline" href="https://wa.me/201062452243" target="_blank" rel="noopener noreferrer">تواصل معنا</a>
@@ -894,15 +910,21 @@ a{text-decoration:none;color:inherit}
   <section class="promo-section" id="promoBanners">
     <div class="container">
       <div class="promo-grid" id="bannerSlides">
-        <article class="promo-card"><div class="promo-copy"><small>ISLAM PHONE</small><h3>اختار إكسسوارات موبايلك بسهولة</h3><p>تصفح الكتالوج واكتشف المتاح لموديل هاتفك.</p><a href="#brands">ابدأ التسوق</a></div></article>
+        <article class="promo-card"><div class="promo-copy"><small>ISLAM PHONE</small><h3>اختار إكسسوارات موبايلك بسهولة</h3><p>تصفح الكتالوج واكتشف المتاح لموديل هاتفك.</p><a href="#shopCategories">ابدأ التسوق</a></div></article>
         <article class="promo-card"><div class="promo-copy"><small>خدمة أسرع وأسهل</small><h3>مش لاقي المنتج؟</h3><p>ابعتلنا طلبك مباشرة وهنساعدك.</p><a href="#contact">تواصل معنا</a></div></article>
       </div>
       <div class="promo-dots" id="bannerDots" hidden></div>
     </div>
   </section>
+  <section class="section shop-categories-section" id="shopCategories">
+    <div class="container">
+      <div class="section-head"><div><div class="eyebrow">تسوق حسب القسم</div><h2 class="section-title">اكتشف أقسام Islam Phone</h2><div class="section-subtitle">كل احتياجات موبايلك في مكان واحد</div></div></div>
+      <div class="shop-categories-grid" id="shopCategoriesGrid"><div class="loading"><div class="spinner"></div>جاري تحميل الأقسام...</div></div>
+    </div>
+  </section>
   <section class="section featured-section" id="featured">
     <div class="container">
-      <div class="section-head"><div><div class="eyebrow">اختيارات من الكتالوج</div><h2 class="section-title">منتجات مميزة</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى Islam Phone</div></div><a class="tool-btn" href="#brands">تصفح الكتالوج ←</a></div>
+      <div class="section-head"><div><div class="eyebrow">اختيارات من الكتالوج</div><h2 class="section-title">منتجات مميزة</h2><div class="section-subtitle">أحدث المنتجات المضافة إلى Islam Phone</div></div><a class="tool-btn" href="#shopCategories">تصفح الأقسام ←</a></div>
       <div class="featured-grid" id="featuredGrid"><div class="loading"><div class="spinner"></div>جاري تجهيز المنتجات...</div></div>
     </div>
   </section>
@@ -933,7 +955,7 @@ a{text-decoration:none;color:inherit}
     </div>
   </section>
 
-  <section class="section" id="brands">
+  <section class="section" id="brands" hidden>
     <div class="container">
       <div class="section-head">
         <div>
@@ -971,7 +993,7 @@ a{text-decoration:none;color:inherit}
     </div>
   </section>
 
-  <section class="section products-section" id="products">
+  <section class="section products-section" id="products" hidden>
     <div class="container">
       <div class="section-head">
         <div>
@@ -983,9 +1005,10 @@ a{text-decoration:none;color:inherit}
       </div>
 
 
+      <div class="product-search-wrap"><input id="productSearchInput" type="search" placeholder="ابحث داخل هذا القسم عن منتج أو كود..." oninput="syncProductSearch(this.value)" autocomplete="off"></div>
       <div class="catalog-filters" aria-label="فلاتر الكتالوج">
-        <div><label for="filterBrand">الشركة</label><select id="filterBrand" onchange="onCatalogBrandFilter(this.value)"><option value="">كل الشركات</option></select></div>
-        <div><label for="filterModel">الموديل</label><select id="filterModel" onchange="onCatalogModelFilter(this.value)"><option value="">كل الموديلات</option></select></div>
+        <div id="filterBrandWrap"><label for="filterBrand">الشركة</label><select id="filterBrand" onchange="onCatalogBrandFilter(this.value)"><option value="">كل الشركات</option></select></div>
+        <div id="filterModelWrap"><label for="filterModel">الموديل</label><select id="filterModel" onchange="onCatalogModelFilter(this.value)"><option value="">كل الموديلات</option></select></div>
         <div><label>السعر (جنيه)</label><div class="filter-price"><input id="filterMinPrice" type="number" min="0" placeholder="من" oninput="renderProducts()"><input id="filterMaxPrice" type="number" min="0" placeholder="إلى" oninput="renderProducts()"></div></div>
         <div><label for="filterSort">ترتيب المنتجات</label><select id="filterSort" onchange="renderProducts()"><option value="newest">الأحدث أولاً</option><option value="priceAsc">السعر: الأقل</option><option value="priceDesc">السعر: الأعلى</option><option value="name">الاسم</option></select></div>
         <button class="filter-reset" type="button" onclick="resetCatalogFilters()">إعادة ضبط الفلاتر</button>
@@ -1041,7 +1064,7 @@ a{text-decoration:none;color:inherit}
 
 <nav class="mobile-nav">
   <a href="#home"><span>⌂</span>الرئيسية</a>
-  <a href="#brands"><span>▦</span>الشركات</a>
+  <a href="#shopCategories"><span>▦</span>الأقسام</a>
   <a href="#" onclick="openCart();return false"><span>🛒</span>السلة</a>
 </nav>
 
@@ -1221,6 +1244,9 @@ const db = window.supabase.createClient(
 let brands = [];
 let models = [];
 let covers = [];
+let categories = [];
+let selectedCategoryId = null;
+let selectedCategorySlug = null;
 let banners = [];
 
 let selectedBrandId = null;
@@ -1293,7 +1319,7 @@ function getBrandName(model){
 }
 
 function getProductCode(item){
-  return "IP-" + String(item.id).padStart(4,"0");
+  return item.product_code||("IP-" + String(item.id).padStart(4,"0"));
 }
 
 function getImageUrl(item){
@@ -1894,47 +1920,34 @@ async function trackSiteEvent(event_type,product_id=null){
 ========================================== */
 
 async function loadData(){
-  brandsGrid.innerHTML =
-    '<div class="loading"><div class="spinner"></div>جاري تحميل الشركات...</div>';
-
+  const categoryGrid=document.getElementById("shopCategoriesGrid");
+  if(categoryGrid)categoryGrid.innerHTML='<div class="loading"><div class="spinner"></div>جاري تحميل الأقسام...</div>';
   try{
-    const [brandsResult,modelsResult,coversResult,bannersResult] = await Promise.all([
+    const [brandsResult,modelsResult,productsResult,categoriesResult,bannersResult]=await Promise.all([
       db.from("brands").select("*").order("name"),
       db.from("models").select("*").order("name"),
-      db.from("covers").select("*").order("id",{ascending:false}),
+      db.from("products").select("*").order("id",{ascending:false}),
+      db.from("product_categories").select("*").eq("is_active",true).order("sort_order",{ascending:true}),
       db.from("banners").select("*").eq("is_active",true).order("sort_order",{ascending:true})
     ]);
-
-    if(modelsResult.error) throw modelsResult.error;
-    if(coversResult.error) throw coversResult.error;
-
-    models = modelsResult.data || [];
-    covers = coversResult.data || [];
-    banners = !bannersResult.error && Array.isArray(bannersResult.data) ? bannersResult.data : [];
-
-    if(!brandsResult.error && brandsResult.data){
-      brands = brandsResult.data;
-    }
-
+    if(modelsResult.error)throw modelsResult.error;
+    if(productsResult.error)throw productsResult.error;
+    if(categoriesResult.error)throw categoriesResult.error;
+    models=modelsResult.data||[];
+    covers=productsResult.data||[];
+    categories=categoriesResult.data||[];
+    banners=!bannersResult.error&&Array.isArray(bannersResult.data)?bannersResult.data:[];
+    if(!brandsResult.error&&brandsResult.data)brands=brandsResult.data;
     if(!brands.length){
-      const names = [...new Set(
-        models.map(model => model.brand).filter(Boolean)
-      )];
-
-      brands = names.map((name,index) => ({
-        id:"fallback-" + index,
-        name:name
-      }));
+      const names=[...new Set(models.map(model=>model.brand).filter(Boolean))];
+      brands=names.map((name,index)=>({id:"fallback-"+index,name}));
     }
-
-    // حذف المنتجات التي لم تعد موجودة من السلة
-    cart = cart.filter(cartItem =>
-      covers.some(product =>
-        String(product.id) === String(cartItem.id)
-      )
-    );
-
+    if(selectedCategoryId!==null&&!categories.some(c=>String(c.id)===String(selectedCategoryId))){
+      selectedCategoryId=null;selectedCategorySlug=null;selectedBrandId=null;selectedModelId=null;
+    }
+    cart=cart.filter(cartItem=>covers.some(product=>String(product.id)===String(cartItem.id)));
     saveCart();
+    renderCategories();
     renderBrands();
     renderModels();
     renderCatalogFilterOptions();
@@ -2032,6 +2045,41 @@ function renderFeaturedProducts(){
 }
 
 /* ==========================================
+   أقسام المتجر
+========================================== */
+function categoryIcon(slug){
+  const icons={covers:"▣",chargers:"ϟ","charging-cables":"⌁",speakers:"♫",earphones:"◖",mobiles:"▯"};
+  return icons[slug]||"▦";
+}
+function renderCategories(){
+  const grid=document.getElementById("shopCategoriesGrid");
+  if(!grid)return;
+  if(!categories.length){grid.innerHTML='<div class="empty-state">الأقسام غير متاحة حاليًا. حاول تحديث الصفحة.</div>';return;}
+  grid.innerHTML=categories.map(category=>{
+    const count=covers.filter(p=>String(p.category_id)===String(category.id)).length;
+    const active=String(selectedCategoryId)===String(category.id);
+    return '<button type="button" class="shop-category-card '+(active?'active':'')+'" onclick="selectCategory(\''+escapeJSString(category.id)+'\')"><span class="shop-category-icon">'+categoryIcon(category.slug)+'</span><strong>'+escapeHTML(category.name)+'</strong><small>'+count+' منتج</small><span class="shop-category-arrow">‹</span></button>';
+  }).join("");
+}
+function selectCategory(categoryId){
+  const category=categories.find(c=>String(c.id)===String(categoryId));
+  if(!category)return;
+  selectedCategoryId=category.id;selectedCategorySlug=category.slug;
+  selectedBrandId=null;selectedModelId=null;searchInput.value="";
+  const globalSearch=document.getElementById("productSearchInput");if(globalSearch)globalSearch.value="";
+  document.getElementById("brands").hidden=!["covers","mobiles"].includes(category.slug);
+  document.getElementById("products").hidden=false;
+  document.getElementById("models").hidden=category.slug!=="covers";
+  document.getElementById("filterBrandWrap").hidden=!["covers","mobiles"].includes(category.slug);
+  document.getElementById("filterModelWrap").hidden=category.slug!=="covers";
+  document.getElementById("productsTitle").textContent=category.slug==="covers"?"الكفرات المتاحة":category.name+" المتاحة";
+  document.getElementById("productsSubtitle").textContent=category.slug==="covers"?"اختار الشركة والموديل لمشاهدة الكفرات المتوافقة":category.slug==="mobiles"?"اختار شركة الموبايل لمشاهدة الهواتف المتاحة":"تصفح المنتجات المتاحة في هذا القسم";
+  renderCategories();renderBrands();renderModels();renderCatalogFilterOptions();renderProducts();
+  document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function selectedCategory(){return categories.find(c=>String(c.id)===String(selectedCategoryId))||null;}
+
+/* ==========================================
    عرض الشركات
 ========================================== */
 
@@ -2060,55 +2108,31 @@ function getBrandLogoUrl(brandName){
 }
 
 function renderBrands(){
-  if(!brands.length){
-    brandsGrid.innerHTML =
-      '<div class="empty-state">لا توجد شركات مضافة حتى الآن.</div>';
-    return;
-  }
-
-  brandsGrid.innerHTML = brands.map(brand => {
-    const count = models.filter(model =>
-      String(model.brand_id) === String(brand.id) ||
-      (!model.brand_id && model.brand === brand.name)
-    ).length;
-
-    const active = String(selectedBrandId) === String(brand.id);
+  if(!brands.length){brandsGrid.innerHTML='<div class="empty-state">لا توجد شركات مضافة حتى الآن.</div>';return;}
+  const isMobile=selectedCategorySlug==="mobiles";
+  const scopedProducts=covers.filter(p=>String(p.category_id)===String(selectedCategoryId));
+  brandsGrid.innerHTML=brands.map(brand=>{
+    const modelIds=models.filter(model=>String(model.brand_id)===String(brand.id)||(!model.brand_id&&model.brand===brand.name)).map(model=>String(model.id));
+    const count=isMobile
+      ?scopedProducts.filter(p=>String(p.brand_id)===String(brand.id)||String(p.manufacturer||"").toLowerCase()===String(brand.name).toLowerCase()).length
+      :modelIds.length;
+    const active=String(selectedBrandId)===String(brand.id);
     const logoUrl=getBrandLogoUrl(brand.name);
-    const symbol=logoUrl
-      ? '<img src="'+logoUrl+'" alt="شعار '+escapeHTML(brand.name)+'" loading="lazy" onerror="this.classList.add(\'is-fallback\')"><span class="brand-letter">'+escapeHTML(brand.name.charAt(0))+'</span>'
-      : '<span class="brand-letter" style="display:block">'+escapeHTML(brand.name.charAt(0))+'</span>';
-
-    return `
-      <div class="brand-card ${active ? "active" : ""}"
-           onclick="selectBrand('${escapeJSString(brand.id)}')">
-        <div class="brand-symbol">${symbol}</div>
-        <strong>${escapeHTML(brand.name)}</strong>
-        <small>${count} موديل</small>
-      </div>
-    `;
+    const symbol=logoUrl?'<img src="'+logoUrl+'" alt="شعار '+escapeHTML(brand.name)+'" loading="lazy" onerror="this.classList.add(\'is-fallback\')"><span class="brand-letter">'+escapeHTML(brand.name.charAt(0))+'</span>':'<span class="brand-letter" style="display:block">'+escapeHTML(brand.name.charAt(0))+'</span>';
+    return '<div class="brand-card '+(active?"active":"")+'" onclick="selectBrand(\''+escapeJSString(brand.id)+'\')"><div class="brand-symbol">'+symbol+'</div><strong>'+escapeHTML(brand.name)+'</strong><small>'+count+(isMobile?" موبايل":" موديل")+'</small></div>';
   }).join("");
 }
-
 function selectBrand(brandId){
-  selectedBrandId = brandId;
-  selectedModelId = null;
-  searchInput.value = "";
-
-  renderBrands();
-  renderModels();
-  renderCatalogFilterOptions();
-  renderProducts();
-
-  document.getElementById("modelsTitle").textContent =
-    "موديلات " + getSelectedBrandName();
-
-  document.getElementById("modelsSubtitle").textContent =
-    "اختار موديل هاتفك لمشاهدة الكفرات";
-
-  document.getElementById("models").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
+  selectedBrandId=brandId;selectedModelId=null;searchInput.value="";
+  const globalSearch=document.getElementById("productSearchInput");if(globalSearch)globalSearch.value="";
+  renderBrands();renderModels();renderCatalogFilterOptions();renderProducts();
+  if(selectedCategorySlug==="mobiles"){
+    document.getElementById("productsTitle").textContent="موبايلات "+getSelectedBrandName();
+    document.getElementById("products").scrollIntoView({behavior:"smooth",block:"start"});return;
+  }
+  document.getElementById("modelsTitle").textContent="موديلات "+getSelectedBrandName();
+  document.getElementById("modelsSubtitle").textContent="اختار موديل هاتفك لمشاهدة الكفرات";
+  document.getElementById("models").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function getSelectedBrandName(){
@@ -2214,146 +2238,66 @@ function selectModel(modelId,productId = null){
 ========================================== */
 
 function renderProducts(){
-  let list = covers;
-  const query = searchInput.value.trim().toLowerCase();
-
+  const query=searchInput.value.trim().toLowerCase();
+  const category=selectedCategory();
+  if(!category){productsGrid.innerHTML='<div class="empty-state">اختار قسمًا من الأقسام بالأعلى لعرض منتجاته.</div>';document.getElementById("productCount").textContent="0 منتج";return;}
+  let list=covers.filter(item=>String(item.category_id)===String(category.id));
   if(query){
-    list = covers.filter(item => {
-      const model = getModelById(item.model_id);
-      const brandName = model ? getBrandName(model) : "";
-
-      return (
-        String(item.name || "").toLowerCase().includes(query) ||
-        String(model?.name || "").toLowerCase().includes(query) ||
-        String(brandName).toLowerCase().includes(query) ||
-        getProductCode(item).toLowerCase().includes(query)
-      );
+    list=list.filter(item=>{
+      const model=getModelById(item.model_id),brand=brands.find(b=>String(b.id)===String(item.brand_id));
+      const brandName=brand?.name||item.manufacturer||(model?getBrandName(model):"");
+      return [item.name,item.description,item.product_code,model?.name,brandName].some(value=>String(value||"").toLowerCase().includes(query));
     });
-
-  }else if(selectedModelId !== null){
-    list = list.filter(item =>
-      String(item.model_id) === String(selectedModelId)
-    );
-
-  }else if(selectedBrandId !== null){
-    const brand = brands.find(item =>
-      String(item.id) === String(selectedBrandId)
-    );
-
-    const brandModelIds = models
-      .filter(model =>
-        String(model.brand_id) === String(selectedBrandId) ||
-        (!model.brand_id && model.brand === brand?.name)
-      )
-      .map(model => String(model.id));
-
-    list = list.filter(item =>
-      brandModelIds.includes(String(item.model_id))
-    );
-
-  }else{
-    list = [];
+  }else if(category.slug==="covers"){
+    if(selectedModelId!==null)list=list.filter(item=>String(item.model_id)===String(selectedModelId));
+    else if(selectedBrandId!==null){
+      const brand=brands.find(item=>String(item.id)===String(selectedBrandId));
+      const ids=models.filter(model=>String(model.brand_id)===String(selectedBrandId)||(!model.brand_id&&model.brand===brand?.name)).map(model=>String(model.id));
+      list=list.filter(item=>ids.includes(String(item.model_id)));
+    }else list=[];
+  }else if(category.slug==="mobiles"){
+    if(selectedBrandId!==null){
+      const brand=brands.find(item=>String(item.id)===String(selectedBrandId));
+      list=list.filter(item=>String(item.brand_id)===String(selectedBrandId)||String(item.manufacturer||"").toLowerCase()===String(brand?.name||"").toLowerCase());
+    }else list=[];
   }
-
-  document.getElementById("productCount").textContent =
-    list.length + " منتج";
-
   const minPrice=Number(document.getElementById("filterMinPrice")?.value||0);
   const maxRaw=document.getElementById("filterMaxPrice")?.value;
   const maxPrice=maxRaw===""||maxRaw===undefined?Infinity:Number(maxRaw);
-  list=list.filter(item=>{
-    const price=Number(item.price||0);
-    return price>=minPrice&&price<=maxPrice;
-  });
+  list=list.filter(item=>{const price=Number(item.price||0);return price>=minPrice&&price<=maxPrice;});
   const sortMode=document.getElementById("filterSort")?.value||"newest";
   if(sortMode==="priceAsc")list.sort((a,b)=>Number(a.price||0)-Number(b.price||0));
   else if(sortMode==="priceDesc")list.sort((a,b)=>Number(b.price||0)-Number(a.price||0));
   else if(sortMode==="name")list.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ar"));
   else list.sort((a,b)=>Number(b.id||0)-Number(a.id||0));
-
+  document.getElementById("productCount").textContent=list.length+" منتج";
   if(!list.length){
-    productsGrid.innerHTML =
-      '<div class="empty-state"><strong>مفيش منتجات مطابقة للفلاتر</strong>جرّب تغيير الشركة أو الموديل أو نطاق السعر.</div>';
-    return;
+    const empty=query?"مفيش منتجات مطابقة لبحثك.":(category.slug==="covers"||category.slug==="mobiles")?"اختار الشركة ثم الموديل إذا كنت بتتصفح الكڤرات.":"لا توجد منتجات مضافة في هذا القسم حاليًا.";
+    productsGrid.innerHTML='<div class="empty-state"><strong>'+empty+'</strong>يمكنك التواصل معنا للاستفسار عن التوفر.</div>';return;
   }
-
-  productsGrid.innerHTML = list.map(item => {
-    const model = getModelById(item.model_id);
-    const image = getImageUrl(item);
-    const code = getProductCode(item);
-
-    return `
-      <article class="product-card" id="product-${item.id}">
-        <div class="product-image" onclick="openProduct('${escapeJSString(item.id)}')">
-          ${image
-            ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`
-            : ""
-          }
-          <div class="image-placeholder" style="${image ? "display:none" : ""}">◇</div>
-          <span class="product-code">${code}</span>
-        </div>
-
-        <div class="product-info">
-          <div class="product-model">${escapeHTML(model?.name || "")}</div>
-          <div class="product-name">${escapeHTML(item.name)}</div>
-
-          <div class="product-bottom">
-            <div class="product-price">${formatPrice(item.price)}</div>
-
-            <div class="product-buttons">
-              <button class="add-cart-btn" onclick="addToCart('${escapeJSString(item.id)}')">
-                + السلة
-              </button>
-              <button class="order-btn" onclick="orderProduct('${escapeJSString(item.id)}')">
-                اطلب الآن
-              </button>
-            </div>
-            <div class="product-extra-actions">
-              <button class="${isFavorite(item.id) ? "active" : ""}" onclick="toggleFavorite('${escapeJSString(item.id)}')">${isFavorite(item.id) ? "♥ محفوظ" : "♡ المفضلة"}</button>
-              <button class="${isCompared(item.id) ? "active" : ""}" onclick="toggleCompare('${escapeJSString(item.id)}')">${isCompared(item.id) ? "✓ بالمقارنة" : "⇄ قارن"}</button>
-            </div>
-          </div>
-        </div>
-      </article>
-    `;
+  productsGrid.innerHTML=list.map(item=>{
+    const model=getModelById(item.model_id),brand=brands.find(b=>String(b.id)===String(item.brand_id));
+    const meta=model?.name||brand?.name||item.manufacturer||category.name;
+    const image=getImageUrl(item),code=getProductCode(item);
+    return '<article class="product-card" id="product-'+escapeHTML(item.id)+'"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')">'+
+      (image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">':"")+
+      '<div class="image-placeholder" style="'+(image?"display:none":"")+'">◇</div><span class="product-code">'+escapeHTML(code)+'</span></div>'+
+      '<div class="product-info"><div class="product-model">'+escapeHTML(meta)+'</div><div class="product-name">'+escapeHTML(item.name)+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><div class="product-buttons">'+
+      '<button class="add-cart-btn" onclick="addToCart(\''+escapeJSString(item.id)+'\')">+ السلة</button><button class="order-btn" onclick="orderProduct(\''+escapeJSString(item.id)+'\')">اطلب الآن</button></div>'+
+      '<div class="product-extra-actions"><button class="'+(isFavorite(item.id)?"active":"")+'" onclick="toggleFavorite(\''+escapeJSString(item.id)+'\')">'+(isFavorite(item.id)?"♥ محفوظ":"♡ المفضلة")+'</button><button class="'+(isCompared(item.id)?"active":"")+'" onclick="toggleCompare(\''+escapeJSString(item.id)+'\')">'+(isCompared(item.id)?"✓ بالمقارنة":"⇄ قارن")+'</button></div></div></div></article>';
   }).join("");
 }
-
 /* ==========================================
    البحث
 ========================================== */
 
+function syncProductSearch(value){
+  searchInput.value=value;renderBrands();renderModels();renderProducts();
+}
 searchInput.addEventListener("input",function(){
-  const query = this.value.trim().toLowerCase();
-
-  if(!query){
-    renderBrands();
-    renderModels();
-    renderProducts();
-    return;
-  }
-
-  const matchingBrand = brands.find(brand =>
-    String(brand.name).toLowerCase().includes(query)
-  );
-
-  if(matchingBrand){
-    selectedBrandId = matchingBrand.id;
-    selectedModelId = null;
-  }
-
-  const matchingModel = models.find(model =>
-    String(model.name).toLowerCase().includes(query)
-  );
-
-  if(matchingModel){
-    selectedModelId = matchingModel.id;
-    selectedBrandId = matchingModel.brand_id || null;
-  }
-
-  renderBrands();
-  renderModels();
-  renderProducts();
+  const globalSearch=document.getElementById("productSearchInput");
+  if(globalSearch)globalSearch.value=this.value;
+  renderBrands();renderModels();renderProducts();
 });
 
 /* ==========================================
@@ -2370,8 +2314,9 @@ function openProduct(productId){
 
   document.getElementById("modalImage").src = image || "";
   document.getElementById("modalName").textContent = item.name || "";
-  document.getElementById("modalModel").textContent =
-    "الموديل: " + (model?.name || "غير محدد");
+  const productBrand=brands.find(b=>String(b.id)===String(item.brand_id));
+  const productCategory=categories.find(c=>String(c.id)===String(item.category_id));
+  document.getElementById("modalModel").textContent=model?.name?"الموديل: "+model.name:productBrand?.name?"الشركة: "+productBrand.name:item.manufacturer?"الشركة: "+item.manufacturer:productCategory?.name||"تفاصيل المنتج";
 
   document.getElementById("modalCode").textContent =
     "كود المنتج: " + getProductCode(item);
