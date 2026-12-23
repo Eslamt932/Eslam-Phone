@@ -2451,54 +2451,42 @@ searchInput.addEventListener("input",function(){
 ========================================== */
 
 function openProduct(productId){
-  const item=getProductById(productId);
-  if(!item)return;
-  const model=getModelById(item.model_id);
-  const image=getImageUrl(item);
+  const item = getProductById(productId);
+
+  if(!item) return;
+
+  const model = getModelById(item.model_id);
+  const image = getImageUrl(item);
+
+  document.getElementById("modalImage").src = image || "";
+  document.getElementById("modalName").textContent = item.name || "";
   const productBrand=brands.find(b=>String(b.id)===String(item.brand_id));
   const productCategory=categories.find(c=>String(c.id)===String(item.category_id));
-  const categoryName=productCategory?.name||"منتج من Islam Phone";
-  const connectionLabel=item.connection_type==="wired"?"سلكي":item.connection_type==="wireless"?"لاسلكي":"";
-  const brandName=productBrand?.name||item.manufacturer||"غير محدد";
-  const modelName=model?.name||"غير محدد";
-  const code=getProductCode(item);
-  const available=item.is_available!==false;
-  const description=String(item.description||"").trim();
-  document.getElementById("modalImage").src=image||"";
-  document.getElementById("modalName").textContent=item.name||"";
-  document.getElementById("modalModel").textContent=model?.name?"الموديل: "+model.name:productBrand?.name?"الشركة: "+productBrand.name:item.manufacturer?"الشركة: "+item.manufacturer:categoryName;
-  document.getElementById("modalCode").textContent="كود المنتج: "+code;
-  document.getElementById("modalPrice").textContent=formatPrice(item.price);
-  const descriptionNode=document.getElementById("modalDescription");
-  descriptionNode.textContent=description||"لم تُضف نبذة تفصيلية لهذا المنتج بعد. يمكنك التواصل معنا للاستفسار عن أي معلومة إضافية.";
+  document.getElementById("modalModel").textContent=model?.name?"الموديل: "+model.name:productBrand?.name?"الشركة: "+productBrand.name:item.manufacturer?"الشركة: "+item.manufacturer:productCategory?.name||"تفاصيل المنتج";
+
+  document.getElementById("modalCode").textContent =
+    "كود المنتج: " + getProductCode(item);
+
+  document.getElementById("modalPrice").textContent =
+    formatPrice(item.price);
+  const description=document.getElementById("modalDescription");
+  description.textContent=String(item.description||"").trim()||"للاستفسار عن تفاصيل المنتج ومواصفاته، تواصل معنا مباشرة.";
   const availability=document.getElementById("modalAvailability");
+  const available=item.is_available!==false;
   availability.textContent=available?"متاح للطلب":"غير متاح حاليًا — يمكنك الاستفسار";
   availability.classList.toggle("unavailable",!available);
-
-  const specs=[
-    ["القسم",categoryName],
-    ["الشركة",brandName],
-    ["الموديل",modelName],
-    ["نوع الاتصال",connectionLabel||"غير محدد"],
-    ["كود المنتج",code],
-    ["حالة المنتج",available?"متاح للطلب":"غير متاح حاليًا"]
-  ];
-  const related=covers.filter(p=>String(p.category_id)===String(item.category_id)&&String(p.id)!==String(item.id)&&p.is_available!==false).slice(0,4);
-  const story=document.getElementById("modalStory");
-  story.innerHTML=
-    '<section class="story-panel"><div class="story-kicker">ISLAM PHONE · PRODUCT PROFILE</div><h4 class="story-title">نبذة عن المنتج</h4><p class="story-copy">'+escapeHTML(description||"لم تُسجل نبذة تفصيلية لهذا المنتج بعد. نحرص على عرض المعلومات المؤكدة فقط، ويمكنك التواصل معنا لمعرفة المزيد.")+'</p><div class="story-pills"><span class="story-pill">'+escapeHTML(categoryName)+'</span>'+(connectionLabel?'<span class="story-pill">'+connectionLabel+'</span>':'')+'<span class="story-pill">'+(available?"متاح للطلب":"استفسر عن التوفر")+'</span></div></section>'+
-    '<section class="story-panel"><div class="story-kicker">PRODUCT SPECIFICATIONS</div><h4 class="story-title">بطاقة المواصفات</h4><div class="story-specs">'+specs.map(([label,value])=>'<div class="story-spec"><small>'+escapeHTML(label)+'</small><strong>'+escapeHTML(String(value))+'</strong></div>').join("")+'</div></section>'+
-    '<section class="story-panel"><div class="story-kicker">MORE INFORMATION</div><h4 class="story-title">تفاصيل إضافية</h4>'+
-    '<details class="story-accordion" open><summary>الوصف والتفاصيل</summary><p class="story-copy">'+escapeHTML(description||"لا يوجد وصف إضافي مسجل لهذا المنتج حاليًا.")+'</p></details>'+
-    '<details class="story-accordion"><summary>التوفر والطلب</summary><p class="story-copy">'+(available?"هذا المنتج مسجل كمتاح للطلب في الكتالوج. يمكنك إضافته إلى السلة أو إرسال طلب مباشر عبر واتساب.":"هذا المنتج غير مسجل كمتاح حاليًا. يمكنك التواصل معنا للاستفسار عن إمكانية توفيره.")+'</p></details>'+
-    '<details class="story-accordion"><summary>كيف تستفسر عن المنتج؟</summary><p class="story-copy">استخدم زر الطلب عبر واتساب لإرسال استفسارك مع بيانات المنتج وكوده، أو أضفه إلى المفضلة للرجوع إليه لاحقًا.</p></details></section>'+
-    (related.length?'<section><div class="story-kicker">YOU MAY ALSO LIKE</div><h4 class="story-title">منتجات أخرى قد تهمك</h4><div class="story-related">'+related.map(p=>'<button type="button" onclick="openProduct(\''+escapeJSString(p.id)+'\')"><strong>'+escapeHTML(p.name||"منتج")+'</strong><small>'+formatPrice(p.price)+'</small></button>').join("")+'</div></section>':'');
   const modalActions=document.querySelector("#productModal .modal-buttons");
   if(!document.getElementById("modalFavorite")){
-    const favoriteButton=document.createElement("button");favoriteButton.id="modalFavorite";favoriteButton.className="add-cart-btn";modalActions.insertBefore(favoriteButton,modalActions.firstChild);
+    const favoriteButton=document.createElement("button");
+    favoriteButton.id="modalFavorite";
+    favoriteButton.className="add-cart-btn";
+    modalActions.insertBefore(favoriteButton,modalActions.firstChild);
   }
   if(!document.getElementById("modalCompare")){
-    const compareButton=document.createElement("button");compareButton.id="modalCompare";compareButton.className="add-cart-btn";modalActions.insertBefore(compareButton,modalActions.children[1]||null);
+    const compareButton=document.createElement("button");
+    compareButton.id="modalCompare";
+    compareButton.className="add-cart-btn";
+    modalActions.insertBefore(compareButton,modalActions.children[1]||null);
   }
   const favoriteButton=document.getElementById("modalFavorite");
   favoriteButton.textContent=isFavorite(item.id)?"♥ إزالة من المفضلة":"♡ إضافة للمفضلة";
@@ -2506,14 +2494,28 @@ function openProduct(productId){
   const compareButton=document.getElementById("modalCompare");
   compareButton.textContent=isCompared(item.id)?"✓ إزالة من المقارنة":"⇄ أضف للمقارنة";
   compareButton.onclick=()=>{toggleCompare(item.id);compareButton.textContent=isCompared(item.id)?"✓ إزالة من المقارنة":"⇄ أضف للمقارنة";};
-  document.getElementById("modalOrder").onclick=()=>orderProduct(item.id);
-  document.getElementById("modalAddCart").onclick=()=>addToCart(item.id);
+
+  document.getElementById("modalOrder").onclick = () =>
+    orderProduct(item.id);
+
+  document.getElementById("modalAddCart").onclick = () =>
+    addToCart(item.id);
+
+  const story=document.getElementById("modalStory");
+  if(story){
+    const category=categories.find(c=>String(c.id)===String(item.category_id));
+    const brand=brands.find(b=>String(b.id)===String(item.brand_id));
+    const specs=[["القسم",category?.name||"غير محدد"],["الشركة",brand?.name||item.manufacturer||"غير محدد"],["الموديل",model?.name||"غير محدد"],["كود المنتج",getProductCode(item)],["التوفر",available?"متاح للطلب":"غير متاح حاليًا"]];
+    story.innerHTML = `
+      <section class="story-panel"><div class="story-kicker">ISLAM PHONE · PRODUCT PROFILE</div><h4 class="story-title">نبذة عن المنتج</h4><p class="story-copy">${escapeHTML(String(item.description||"لم تُسجل نبذة تفصيلية لهذا المنتج بعد."))}</p></section>
+      <section class="story-panel"><div class="story-kicker">PRODUCT SPECIFICATIONS</div><h4 class="story-title">بطاقة المواصفات</h4><div class="story-specs">${specs.map(([label,value])=>`<div class="story-spec"><small>${escapeHTML(label)}</small><strong>${escapeHTML(String(value))}</strong></div>`).join("")}</div></section>
+      <section class="story-panel"><div class="story-kicker">MORE INFORMATION</div><h4 class="story-title">تفاصيل إضافية</h4><details class="story-accordion" open><summary>الوصف والتفاصيل</summary><p class="story-copy">${escapeHTML(String(item.description||"لا توجد تفاصيل إضافية مسجلة."))}</p></details><details class="story-accordion"><summary>التوفر والطلب</summary><p class="story-copy">${available?"هذا المنتج متاح للطلب من خلال واتساب أو السلة.":"هذا المنتج غير متاح حاليًا ويمكنك الاستفسار عنه."}</p></details></section>`;
+  }
   document.getElementById("productModal").classList.add("show");
-  document.body.style.overflow="hidden";
-  const modalBox=document.querySelector("#productModal .modal-box");
-  if(modalBox)modalBox.scrollTop=0;
+  document.body.style.overflow = "hidden";
   trackSiteEvent("product_view",item.id);
 }
+
 function closeProductModal(){
   document.getElementById("productModal").classList.remove("show");
   document.body.style.overflow = "";
