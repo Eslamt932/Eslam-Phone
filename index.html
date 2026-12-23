@@ -2160,7 +2160,7 @@ async function loadData(){
   if(categoryGrid)categoryGrid.innerHTML='<div class="loading"><div class="spinner"></div>جاري تحميل الأقسام...</div>';
   try{
     const [brandsResult,modelsResult,productsResult,categoriesResult,bannersResult]=await Promise.all([
-      db.from("brands").select("*").order("name"),
+      db.from("brands").select("*").order("sort_order",{ascending:true}).order("name"),
       db.from("models").select("*").order("name"),
       db.from("products").select("*").order("id",{ascending:false}),
       db.from("product_categories").select("*").eq("is_active",true).order("sort_order",{ascending:true}),
