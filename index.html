@@ -549,6 +549,7 @@ a{text-decoration:none;color:inherit}
 .mobile-nav a span{font-size:16px;line-height:1}
 .mobile-nav a:nth-child(3){font-size:9px!important;line-height:1!important}
 .mobile-nav a:nth-child(3) span{font-size:10px;line-height:1;transform:translate(-2px,-1px)}
+.mobile-nav a:nth-child(3) .mobile-nav-label{font-size:9px;line-height:1;transform:translateY(2px)}
 .mobile-nav a{position:relative;padding-bottom:5px}
 .mobile-nav a::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:28px;height:2px;background:#fff;border-radius:2px;pointer-events:none}
 .mobile-nav a:hover{color:var(--gold2)}
@@ -1347,7 +1348,7 @@ a{text-decoration:none;color:inherit}
 <nav class="mobile-nav">
   <a href="#home"><span>⌂</span>الرئيسية</a>
   <a href="#shopCategories"><span>▦</span>الأقسام</a>
-  <a href="#" onclick="openPhoneAssistant();return false"><span>🔍</span>تحب أساعدك؟</a>
+  <a href="#" onclick="openPhoneAssistant();return false"><span>🔍</span><span class="mobile-nav-label">تحب أساعدك؟</span></a>
 </nav>
 
 <!-- Floating social links -->
