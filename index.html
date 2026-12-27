@@ -140,6 +140,7 @@ a{text-decoration:none;color:inherit}
 .hero h1 span{color:var(--gold2)}
 .hero p{color:#c3ccd6;line-height:2;font-size:15px;max-width:570px;margin:0 0 25px}
 .hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
+.hero-contact-group{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;white-space:nowrap}
 .hero-facebook-link{
   min-height:30px;width:auto;padding:0 8px;border-radius:8px;
   display:inline-flex;align-items:center;justify-content:center;gap:5px;
@@ -1205,11 +1206,13 @@ a{text-decoration:none;color:inherit}
           <button class="btn-gold" onclick="document.getElementById('shopCategories').scrollIntoView({behavior:'smooth'})">
             اكتشف المنتجات
           </button>
-          <a class="btn-outline" href="https://wa.me/201062452243" target="_blank" rel="noopener noreferrer">تواصل معنا</a>
-          <a class="hero-facebook-link" href="https://www.facebook.com/share/1Fgpv7ZSun/" target="_blank" rel="noopener noreferrer" aria-label="تابعنا على فيسبوك" title="تابعنا على">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>
-            <span>تابعنا على</span>
-          </a>
+          <div class="hero-contact-group">
+            <a class="btn-outline" href="https://wa.me/201062452243" target="_blank" rel="noopener noreferrer">تواصل معنا</a>
+            <a class="hero-facebook-link" href="https://www.facebook.com/share/1Fgpv7ZSun/" target="_blank" rel="noopener noreferrer" aria-label="تابعنا على فيسبوك" title="تابعنا على">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>
+              <span>تابعنا على</span>
+            </a>
+          </div>
         </div>
       </div>
       <div class="hero-visual">
