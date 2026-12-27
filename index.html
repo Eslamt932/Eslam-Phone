@@ -141,13 +141,14 @@ a{text-decoration:none;color:inherit}
 .hero p{color:#c3ccd6;line-height:2;font-size:15px;max-width:570px;margin:0 0 25px}
 .hero-buttons{display:flex;gap:12px;flex-wrap:wrap}
 .hero-facebook-link{
-  width:44px;height:44px;border-radius:12px;
-  display:inline-grid;place-items:center;
-  background:#1877F2;color:#fff;
+  min-height:38px;width:auto;padding:0 11px;border-radius:10px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  background:#1877F2;color:#fff;font-size:12px;font-weight:700;
   box-shadow:0 6px 18px rgba(24,119,242,.2);
   transition:transform .2s ease,box-shadow .2s ease;
 }
-.hero-facebook-link svg{width:21px;height:21px;display:block}
+.hero-facebook-link svg{width:16px;height:16px;display:block;flex:0 0 16px}
+.hero-facebook-link span{white-space:nowrap}
 .hero-facebook-link:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(24,119,242,.28)}
 .hero-facebook-link:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
 .btn-gold{
@@ -1204,8 +1205,9 @@ a{text-decoration:none;color:inherit}
             اكتشف المنتجات
           </button>
           <a class="btn-outline" href="https://wa.me/201062452243" target="_blank" rel="noopener noreferrer">تواصل معنا</a>
-          <a class="hero-facebook-link" href="https://www.facebook.com/share/1Fgpv7ZSun/" target="_blank" rel="noopener noreferrer" aria-label="تابعنا على فيسبوك" title="فيسبوك">
+          <a class="hero-facebook-link" href="https://www.facebook.com/share/1Fgpv7ZSun/" target="_blank" rel="noopener noreferrer" aria-label="تابعنا على فيسبوك" title="تابعنا على">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.3V13h2.8v8z"/></svg>
+            <span>تابعنا على</span>
           </a>
         </div>
       </div>
