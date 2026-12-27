@@ -972,7 +972,11 @@ a{text-decoration:none;color:inherit}
   .hero-inner{grid-template-columns:minmax(0,1fr) 108px;gap:7px;padding:22px 0 19px}
   .hero h1{font-size:19px;line-height:1.55}
   .hero p{font-size:9px;line-height:1.65}
-  .hero-buttons .btn-gold,.hero-buttons .btn-outline{padding:7px 8px;font-size:8px}
+  .hero-buttons{flex-wrap:nowrap;gap:5px;align-items:center}
+  .hero-contact-group{display:contents}
+  .hero-buttons .btn-gold,.hero-buttons .btn-outline{min-width:0;padding:7px 6px;font-size:8px;white-space:nowrap}
+  .hero-facebook-link{min-width:0;min-height:30px;padding:0 5px;gap:3px;font-size:8px}
+  .hero-facebook-link svg{width:11px;height:11px;flex-basis:11px}
   .hero-circle{width:108px;height:108px}
   .hero-phone{transform:translate(-50%,-50%) rotate(-12deg) scale(.48)}
   .hero-orbit{font-size:7px;padding:4px 6px}
