@@ -184,7 +184,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div><label>السعر بالجنيه</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="السعر"></div>
 <div><label>وصف المنتج</label><textarea id="productDescription" maxlength="1000" placeholder="تفاصيل ومواصفات المنتج"></textarea></div>
 <div><label>كود المنتج</label><input id="productCode" maxlength="80" placeholder="كود المنتج (اختياري)"></div>
-<div><label>صور المنتج (يمكن اختيار أكثر من صورة مرة واحدة)</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp" multiple><small id="productImageHint">اختر عدة صور معًا — كل صورة بحد أقصى 5 ميجابايت، والصيغ JPG وPNG وWebP.</small><div id="productImagePreview" class="actions"></div></div>
+<div><label>صور المنتج</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp" multiple><small id="productImageHint">تقدر تضيف الصور على دفعات: اختار صورة أو أكثر، وبعدها افتح اختيار الصور مرة ثانية لإضافة المزيد. كل صورة بحد أقصى 5 ميجابايت.</small><div id="productImagePreview" class="actions"></div></div>
 <label><input id="productFeatured" type="checkbox" style="width:auto"> منتج مميز</label>
 <label><input id="productAvailable" type="checkbox" checked style="width:auto"> متوفر للبيع</label>
 
@@ -724,7 +724,7 @@ async function uploadImage(file){
  return path;
 }
 
-async function addProduct(){
+let selectedProductImageFiles=[];\nfunction renderSelectedProductImages(){\n const area=$("productImagePreview");area.innerHTML="";\n selectedProductImageFiles.forEach((file,index)=>{\n  const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d8b56d;border-radius:8px;margin:3px";\n  const name=document.createElement("small");name.textContent=file.name;\n  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","حذف "+file.name);remove.style.cssText="padding:0 5px;min-width:24px";\n  remove.onclick=()=>{selectedProductImageFiles.splice(index,1);renderSelectedProductImages();};\n  chip.append(name,remove);area.appendChild(chip);\n });\n $("productImageHint").textContent=selectedProductImageFiles.length?"تم تجهيز "+selectedProductImageFiles.length+" صورة. يمكنك اختيار صور إضافية على دفعات.":"لم يتم اختيار صور بعد. يمكنك اختيار صورة أو أكثر ثم تكرار الاختيار لإضافة المزيد.";\n}\n\nasync function addProduct(){
  const category=categories.find(c=>String(c.id)===$("productCategorySelect").value);
  const name=$("productName").value.trim(),priceText=$("productPrice").value,price=Number(priceText);
  const modelId=$("productModelSelect").value;
@@ -737,7 +737,7 @@ async function addProduct(){
  if(category.slug==="earphones"&&!connectionType){message("حدد إذا كانت السماعة سلكية أم لاسلكية.");return;}
  const brandId=category.slug==="mobiles"?selectedBrand?.id||null:model?.brand_id||null;
  const manufacturer=category.slug==="mobiles"?selectedBrand?.name||null:model?.brand||$("productManufacturer").value.trim()||null;
- const files=Array.from($("productImage").files||[]),uploaded=[];
+ const files=selectedProductImageFiles.slice(),uploaded=[];
  try{
   $("addProductBtn").disabled=true;
   for(const file of files)uploaded.push(await uploadImage(file));
@@ -1081,7 +1081,7 @@ $("loginBtn").onclick=login;
 $("verifyBtn").onclick=verifyMfa;
 $("addModelBtn").onclick=addModel;
 $("addProductBtn").onclick=addProduct;
-$("productImage").onchange=()=>{const files=Array.from($("productImage").files||[]);$("productImagePreview").innerHTML="";files.forEach(file=>{const chip=document.createElement("small");chip.textContent=file.name;chip.style.cssText="padding:6px 9px;border:1px solid #d8b56d;border-radius:8px";$("productImagePreview").appendChild(chip);});$("productImageHint").textContent="تم اختيار "+files.length+" صورة.";};
+$("productImage").onchange=()=>{const files=Array.from($("productImage").files||[]);const valid=[];for(const file of files){if(!["image/jpeg","image/png","image/webp"].includes(file.type)){message("تم تجاهل "+file.name+" لأن صيغتها غير مدعومة.");continue;}if(file.size>5*1024*1024){message("تم تجاهل "+file.name+" لأن حجمها أكبر من 5 ميجابايت.");continue;}valid.push(file);}selectedProductImageFiles.push(...valid);$("productImage").value="";renderSelectedProductImages();};
 $("addCategoryBtn").onclick=addCategory;
 $("categoryImage").onchange=()=>{const file=$("categoryImage").files&&$("categoryImage").files[0];const preview=$("categoryImagePreview");if(!file){preview.src="";preview.classList.add("hidden");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message("اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميجابايت.");$("categoryImage").value="";preview.src="";preview.classList.add("hidden");return;}preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");};
 $("addBrandBtn").onclick=addBrand;
