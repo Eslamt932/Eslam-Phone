@@ -2737,6 +2737,56 @@ searchInput.addEventListener("input",function(){
    تفاصيل المنتج
 ========================================== */
 
+let modalGalleryItems=[];
+let modalGalleryIndex=0;
+let modalGalleryTouch=null;
+
+function setModalGalleryImage(index){
+  if(!modalGalleryItems.length)return;
+  modalGalleryIndex=(index+modalGalleryItems.length)%modalGalleryItems.length;
+  const modalImage=document.getElementById("modalImage");
+  const gallery=document.getElementById("modalGallery");
+  modalImage.src=modalGalleryItems[modalGalleryIndex];
+  gallery.querySelectorAll("button").forEach((button,i)=>{
+    button.classList.toggle("active",i===modalGalleryIndex);
+  });
+}
+
+(function enableModalGallerySwipe(){
+  const imageArea=document.querySelector("#productModal .modal-image");
+  if(!imageArea)return;
+  imageArea.style.touchAction="pan-y";
+  imageArea.addEventListener("touchstart",event=>{
+    if(modalGalleryItems.length<2)return;
+    const touch=event.changedTouches[0];
+    if(!touch)return;
+    modalGalleryTouch={id:touch.identifier,x:touch.clientX,y:touch.clientY,handled:false};
+  },{passive:true});
+  imageArea.addEventListener("touchmove",event=>{
+    if(!modalGalleryTouch)return;
+    const touch=Array.from(event.touches).find(t=>t.identifier===modalGalleryTouch.id);
+    if(!touch)return;
+    const dx=touch.clientX-modalGalleryTouch.x;
+    const dy=touch.clientY-modalGalleryTouch.y;
+    if(Math.abs(dx)>9&&Math.abs(dx)>Math.abs(dy)*1.15){
+      event.preventDefault();
+      modalGalleryTouch.handled=true;
+    }
+  },{passive:false});
+  imageArea.addEventListener("touchend",event=>{
+    if(!modalGalleryTouch)return;
+    const touch=Array.from(event.changedTouches).find(t=>t.identifier===modalGalleryTouch.id);
+    if(!touch){modalGalleryTouch=null;return;}
+    const dx=touch.clientX-modalGalleryTouch.x;
+    const dy=touch.clientY-modalGalleryTouch.y;
+    if(modalGalleryItems.length>1&&Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15){
+      setModalGalleryImage(modalGalleryIndex+(dx<0?1:-1));
+    }
+    modalGalleryTouch=null;
+  },{passive:true});
+  imageArea.addEventListener("touchcancel",()=>{modalGalleryTouch=null;},{passive:true});
+})();
+
 function openProduct(productId){
   const item = getProductById(productId);
 
@@ -2747,14 +2797,15 @@ function openProduct(productId){
   const imagePaths=getProductImagePaths(item);
   const gallery=document.getElementById("modalGallery");
   const modalImage=document.getElementById("modalImage");
-  modalImage.src=getStoredImageUrl(imagePaths[0])||image||"";
+  modalGalleryItems=imagePaths.map(path=>getStoredImageUrl(path)).filter(Boolean);
+  modalGalleryIndex=0;
+  modalImage.src=modalGalleryItems[0]||image||"";
   gallery.innerHTML="";
-  imagePaths.forEach((path,index)=>{
-    const url=getStoredImageUrl(path);if(!url)return;
+  modalGalleryItems.forEach((url,index)=>{
     const button=document.createElement("button");button.type="button";button.className=index===0?"active":"";
     button.setAttribute("aria-label","عرض الصورة "+(index+1));
     const thumb=document.createElement("img");thumb.src=url;thumb.alt="";button.appendChild(thumb);
-    button.onclick=()=>{modalImage.src=url;gallery.querySelectorAll("button").forEach(el=>el.classList.remove("active"));button.classList.add("active");};
+    button.onclick=()=>setModalGalleryImage(index);
     gallery.appendChild(button);
   });
   document.getElementById("modalName").textContent = item.name || "";
