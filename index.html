@@ -283,7 +283,7 @@ a{text-decoration:none;color:inherit}
   box-shadow:0 15px 35px rgba(16,24,39,.1);
   border-color:#e0d2b5;
 }
-.product-image-track{width:100%;height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;cursor:grab}.product-image-track:active{cursor:grabbing}
+.product-image-track{width:100%;height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.product-image-track:active{cursor:grabbing}
 .product-image-track::-webkit-scrollbar{display:none}
 .product-image-track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:10px;scroll-snap-align:center;user-select:none;-webkit-user-drag:none}
 .product-swipe-hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(16,24,39,.76);color:#fff;border-radius:20px;padding:4px 10px;font-size:9px;white-space:nowrap;pointer-events:none}
@@ -2570,6 +2570,42 @@ function selectModel(modelId,productId = null){
 /* ==========================================
    عرض الكفرات
 ========================================== */
+
+/* Reliable horizontal product-gallery dragging on touch and mouse */
+let productGalleryDrag=null;
+let productGalleryDraggedAt=0;
+productsGrid.addEventListener("pointerdown",event=>{
+  const track=event.target.closest(".product-image-track");
+  if(!track||track.children.length<2)return;
+  productGalleryDrag={track,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,startScroll:track.scrollLeft,dragging:false};
+});
+productsGrid.addEventListener("pointermove",event=>{
+  const drag=productGalleryDrag;
+  if(!drag||drag.pointerId!==event.pointerId)return;
+  const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
+  if(!drag.dragging&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*1.15){
+    drag.dragging=true;
+    try{drag.track.setPointerCapture(event.pointerId);}catch(_){}
+  }
+  if(drag.dragging){
+    event.preventDefault();
+    drag.track.scrollLeft=drag.startScroll-dx;
+  }
+});
+function finishProductGalleryDrag(event){
+  if(!productGalleryDrag||productGalleryDrag.pointerId!==event.pointerId)return;
+  if(productGalleryDrag.dragging)productGalleryDraggedAt=Date.now();
+  productGalleryDrag=null;
+}
+productsGrid.addEventListener("pointerup",finishProductGalleryDrag);
+productsGrid.addEventListener("pointercancel",finishProductGalleryDrag);
+productsGrid.addEventListener("click",event=>{
+  if(Date.now()-productGalleryDraggedAt<450){
+    event.preventDefault();
+    event.stopPropagation();
+    productGalleryDraggedAt=0;
+  }
+},true);
 
 function renderProducts(){
   const query=searchInput.value.trim().toLowerCase();
