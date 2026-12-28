@@ -507,7 +507,8 @@ function renderProductsAdmin(){
   const actions=document.createElement("div");actions.className="actions";
   const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editProduct(product);
   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteProduct(product);
-  const addPhotos=document.createElement("button");addPhotos.className="secondary";addPhotos.textContent="إضافة صور";addPhotos.onclick=()=>chooseProductImages(product);\n  actions.append(edit,addPhotos,del);item.append(details,actions);area.appendChild(item);
+  const addPhotos=document.createElement("button");addPhotos.className="secondary";addPhotos.textContent="إضافة صور";addPhotos.onclick=()=>chooseProductImages(product);
+  actions.append(edit,addPhotos,del);item.append(details,actions);area.appendChild(item);
  });
 }
 function updateProductFormContext(){
@@ -1079,7 +1080,8 @@ async function logout(){
 $("loginBtn").onclick=login;
 $("verifyBtn").onclick=verifyMfa;
 $("addModelBtn").onclick=addModel;
-$("addProductBtn").onclick=addProduct;\n$("productImage").onchange=()=>{const files=Array.from($("productImage").files||[]);$("productImagePreview").innerHTML="";files.forEach(file=>{const chip=document.createElement("small");chip.textContent=file.name;chip.style.cssText="padding:6px 9px;border:1px solid #d8b56d;border-radius:8px";$("productImagePreview").appendChild(chip);});$("productImageHint").textContent="تم اختيار "+files.length+" صورة.";};
+$("addProductBtn").onclick=addProduct;
+$("productImage").onchange=()=>{const files=Array.from($("productImage").files||[]);$("productImagePreview").innerHTML="";files.forEach(file=>{const chip=document.createElement("small");chip.textContent=file.name;chip.style.cssText="padding:6px 9px;border:1px solid #d8b56d;border-radius:8px";$("productImagePreview").appendChild(chip);});$("productImageHint").textContent="تم اختيار "+files.length+" صورة.";};
 $("addCategoryBtn").onclick=addCategory;
 $("categoryImage").onchange=()=>{const file=$("categoryImage").files&&$("categoryImage").files[0];const preview=$("categoryImagePreview");if(!file){preview.src="";preview.classList.add("hidden");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message("اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميجابايت.");$("categoryImage").value="";preview.src="";preview.classList.add("hidden");return;}preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");};
 $("addBrandBtn").onclick=addBrand;
