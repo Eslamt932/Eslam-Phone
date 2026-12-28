@@ -1279,30 +1279,29 @@ a{text-decoration:none;color:inherit}
 }
 
 
-/* Product detail gallery: preserve each image's full aspect ratio */
+/* Product detail gallery: consistent display area, full image without cropping */
 #productModal.show .modal-image-frame{
   width:100%!important;
-  height:auto!important;
-  min-height:0!important;
-  max-height:none!important;
-  aspect-ratio:auto!important;
+  height:42vh!important;
+  min-height:240px!important;
+  max-height:360px!important;
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  overflow:visible!important;
+  overflow:hidden!important;
 }
 #productModal.show .modal-image-frame img{
   display:block!important;
-  width:100%!important;
+  width:auto!important;
   height:auto!important;
-  max-height:65vh!important;
+  max-width:100%!important;
+  max-height:100%!important;
   object-fit:contain!important;
   padding:0!important;
   border:0!important;
   border-radius:0!important;
   filter:none!important;
 }
-
 </style>
 </head>
 
