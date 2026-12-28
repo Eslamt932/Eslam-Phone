@@ -2571,19 +2571,74 @@ function selectModel(modelId,productId = null){
    عرض الكفرات
 ========================================== */
 
-/* Reliable horizontal product-gallery dragging on touch and mouse */
+/* Reliable product-gallery swipe: native touch events + mouse drag */
 let productGalleryDrag=null;
 let productGalleryDraggedAt=0;
+const galleryDragThreshold=7;
+
+productsGrid.addEventListener("touchstart",event=>{
+  const touch=event.changedTouches[0];
+  const track=event.target.closest(".product-image-track");
+  if(!touch||!track||track.children.length<2)return;
+  productGalleryDrag={
+    track,
+    touchId:touch.identifier,
+    startX:touch.clientX,
+    startY:touch.clientY,
+    startScroll:track.scrollLeft,
+    dragging:false,
+    input:"touch"
+  };
+},{passive:true});
+
+productsGrid.addEventListener("touchmove",event=>{
+  const drag=productGalleryDrag;
+  if(!drag||drag.input!=="touch")return;
+  const touch=Array.from(event.touches).find(item=>item.identifier===drag.touchId);
+  if(!touch)return;
+  const dx=touch.clientX-drag.startX;
+  const dy=touch.clientY-drag.startY;
+  if(!drag.dragging&&Math.abs(dx)>galleryDragThreshold&&Math.abs(dx)>Math.abs(dy)*1.1){
+    drag.dragging=true;
+  }
+  if(drag.dragging){
+    event.preventDefault();
+    drag.track.scrollLeft=drag.startScroll-dx;
+  }
+},{passive:false});
+
+function finishProductGalleryTouch(event){
+  const drag=productGalleryDrag;
+  if(!drag||drag.input!=="touch")return;
+  const ended=Array.from(event.changedTouches||[]).some(item=>item.identifier===drag.touchId);
+  if(!ended)return;
+  if(drag.dragging)productGalleryDraggedAt=Date.now();
+  productGalleryDrag=null;
+}
+productsGrid.addEventListener("touchend",finishProductGalleryTouch,{passive:true});
+productsGrid.addEventListener("touchcancel",finishProductGalleryTouch,{passive:true});
+
+/* Mouse support for desktop testing */
 productsGrid.addEventListener("pointerdown",event=>{
+  if(event.pointerType!=="mouse")return;
   const track=event.target.closest(".product-image-track");
   if(!track||track.children.length<2)return;
-  productGalleryDrag={track,pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,startScroll:track.scrollLeft,dragging:false};
+  productGalleryDrag={
+    track,
+    pointerId:event.pointerId,
+    startX:event.clientX,
+    startY:event.clientY,
+    startScroll:track.scrollLeft,
+    dragging:false,
+    input:"mouse"
+  };
 });
 productsGrid.addEventListener("pointermove",event=>{
   const drag=productGalleryDrag;
-  if(!drag||drag.pointerId!==event.pointerId)return;
-  const dx=event.clientX-drag.startX,dy=event.clientY-drag.startY;
-  if(!drag.dragging&&Math.abs(dx)>7&&Math.abs(dx)>Math.abs(dy)*1.15){
+  if(!drag||drag.input!=="mouse"||drag.pointerId!==event.pointerId)return;
+  const dx=event.clientX-drag.startX;
+  const dy=event.clientY-drag.startY;
+  if(!drag.dragging&&Math.abs(dx)>galleryDragThreshold&&Math.abs(dx)>Math.abs(dy)*1.1){
     drag.dragging=true;
     try{drag.track.setPointerCapture(event.pointerId);}catch(_){}
   }
@@ -2592,15 +2647,15 @@ productsGrid.addEventListener("pointermove",event=>{
     drag.track.scrollLeft=drag.startScroll-dx;
   }
 });
-function finishProductGalleryDrag(event){
-  if(!productGalleryDrag||productGalleryDrag.pointerId!==event.pointerId)return;
+function finishProductGalleryMouse(event){
+  if(!productGalleryDrag||productGalleryDrag.input!=="mouse"||productGalleryDrag.pointerId!==event.pointerId)return;
   if(productGalleryDrag.dragging)productGalleryDraggedAt=Date.now();
   productGalleryDrag=null;
 }
-productsGrid.addEventListener("pointerup",finishProductGalleryDrag);
-productsGrid.addEventListener("pointercancel",finishProductGalleryDrag);
+productsGrid.addEventListener("pointerup",finishProductGalleryMouse);
+productsGrid.addEventListener("pointercancel",finishProductGalleryMouse);
 productsGrid.addEventListener("click",event=>{
-  if(Date.now()-productGalleryDraggedAt<450){
+  if(Date.now()-productGalleryDraggedAt<500){
     event.preventDefault();
     event.stopPropagation();
     productGalleryDraggedAt=0;
