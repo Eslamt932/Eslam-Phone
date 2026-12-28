@@ -842,7 +842,7 @@ a{text-decoration:none;color:inherit}
 .modal-gallery:empty{display:none}
 .modal-gallery button{flex:0 0 48px;width:48px;height:48px;padding:3px;border:1px solid rgba(216,181,109,.5);border-radius:9px;background:#172438;overflow:hidden;opacity:.78}
 .modal-gallery button.active{border:2px solid #d8b56d;opacity:1}
-.modal-gallery img{width:100%;height:100%;object-fit:cover;border-radius:6px;padding:0!important;filter:none!important}
+#productModal.show .modal-gallery img{width:100%!important;height:100%!important;max-height:none!important;object-fit:cover!important;border-radius:6px;padding:0!important;filter:none!important}
 @media(max-width:900px){.modal-gallery{bottom:20px}.modal-gallery button{flex-basis:46px;width:46px;height:46px}}
 @keyframes ipProductScreenIn{
   from{opacity:.6;transform:translateY(22px)}
@@ -2649,7 +2649,7 @@ function openProduct(productId){
   const imagePaths=getProductImagePaths(item);
   const gallery=document.getElementById("modalGallery");
   const modalImage=document.getElementById("modalImage");
-  modalImage.src=image||"";
+  modalImage.src=getStoredImageUrl(imagePaths[0])||image||"";
   gallery.innerHTML="";
   imagePaths.forEach((path,index)=>{
     const url=getStoredImageUrl(path);if(!url)return;
