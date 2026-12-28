@@ -764,7 +764,7 @@ async function addProduct(){
   if(error)throw error;
   uploaded.length=0;
   ["productName","productPrice","productDescription","productCode","productImage","productManufacturer"].forEach(id=>$(id).value="");
-  $("productImagePreview").innerHTML="";$("productImageHint").textContent="اختر عدة صور معًا — كل صورة بحد أقصى 5 ميجابايت، والصيغ JPG وPNG وWebP.";
+  selectedProductImageFiles=[];renderSelectedProductImages();
   $("productBrandSelect").value="";$("productModelSelect").value="";$("productConnectionType").value="";
   $("productFeatured").checked=false;$("productAvailable").checked=true;
   await loadData();message("تم إضافة المنتج بصوره بنجاح.");
