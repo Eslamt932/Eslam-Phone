@@ -724,7 +724,20 @@ async function uploadImage(file){
  return path;
 }
 
-let selectedProductImageFiles=[];\nfunction renderSelectedProductImages(){\n const area=$("productImagePreview");area.innerHTML="";\n selectedProductImageFiles.forEach((file,index)=>{\n  const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d8b56d;border-radius:8px;margin:3px";\n  const name=document.createElement("small");name.textContent=file.name;\n  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","حذف "+file.name);remove.style.cssText="padding:0 5px;min-width:24px";\n  remove.onclick=()=>{selectedProductImageFiles.splice(index,1);renderSelectedProductImages();};\n  chip.append(name,remove);area.appendChild(chip);\n });\n $("productImageHint").textContent=selectedProductImageFiles.length?"تم تجهيز "+selectedProductImageFiles.length+" صورة. يمكنك اختيار صور إضافية على دفعات.":"لم يتم اختيار صور بعد. يمكنك اختيار صورة أو أكثر ثم تكرار الاختيار لإضافة المزيد.";\n}\n\nasync function addProduct(){
+let selectedProductImageFiles=[];
+function renderSelectedProductImages(){
+ const area=$("productImagePreview");area.innerHTML="";
+ selectedProductImageFiles.forEach((file,index)=>{
+  const chip=document.createElement("span");chip.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d8b56d;border-radius:8px;margin:3px";
+  const name=document.createElement("small");name.textContent=file.name;
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","حذف "+file.name);remove.style.cssText="padding:0 5px;min-width:24px";
+  remove.onclick=()=>{selectedProductImageFiles.splice(index,1);renderSelectedProductImages();};
+  chip.append(name,remove);area.appendChild(chip);
+ });
+ $("productImageHint").textContent=selectedProductImageFiles.length?"تم تجهيز "+selectedProductImageFiles.length+" صورة. يمكنك اختيار صور إضافية على دفعات.":"لم يتم اختيار صور بعد. يمكنك اختيار صورة أو أكثر ثم تكرار الاختيار لإضافة المزيد.";
+}
+
+async function addProduct(){
  const category=categories.find(c=>String(c.id)===$("productCategorySelect").value);
  const name=$("productName").value.trim(),priceText=$("productPrice").value,price=Number(priceText);
  const modelId=$("productModelSelect").value;
