@@ -716,7 +716,7 @@ async function uploadImage(file){
  if(!["image/jpeg","image/png","image/webp"].includes(file.type))
   throw new Error("صيغة الصورة غير مدعومة.");
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
- const path=Date.now()+"-"+safeName;
+ const path=Date.now()+"-"+Math.random().toString(36).slice(2,8)+"-"+safeName;
  const {error}=await db.storage.from("covers").upload(path,file,{
   contentType:file.type,upsert:false
  });
