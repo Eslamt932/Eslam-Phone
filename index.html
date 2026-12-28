@@ -2987,3 +2987,38 @@ loadData();
 <div class="pointer-aura" id="pointerAura" aria-hidden="true"></div>
 </body>
 </html>
+
+
+/* Product detail: show only the phone case image, without a frame or backdrop */
+#productModal.show .modal-box>.modal-image{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#productModal.show .modal-image:before,
+#productModal.show .modal-image:after,
+#productModal.show .modal-image-frame:before,
+#productModal.show .modal-image-frame:after{
+  content:none!important;
+  display:none!important;
+}
+#productModal.show .modal-image-frame{
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+#productModal.show .modal-image-frame img{
+  filter:none!important;
+  padding:0!important;
+  object-fit:contain!important;
+}
+@media(max-width:900px){
+  #productModal.show .modal-image-frame{
+    width:100%!important;
+    height:42vh!important;
+    min-height:240px!important;
+    max-height:360px!important;
+  }
+}
