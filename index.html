@@ -283,6 +283,10 @@ a{text-decoration:none;color:inherit}
   box-shadow:0 15px 35px rgba(16,24,39,.1);
   border-color:#e0d2b5;
 }
+.product-image-track{width:100%;height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-y}
+.product-image-track::-webkit-scrollbar{display:none}
+.product-image-track img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:10px;scroll-snap-align:center;user-select:none;-webkit-user-drag:none}
+.product-swipe-hint{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(16,24,39,.76);color:#fff;border-radius:20px;padding:4px 10px;font-size:9px;white-space:nowrap;pointer-events:none}
 .product-image{
   height:220px;background:linear-gradient(145deg,#faf8f3,#eee9de);
   display:grid;place-items:center;overflow:hidden;position:relative;cursor:pointer;
@@ -2614,9 +2618,12 @@ function renderProducts(){
     const connectionLabel=item.connection_type==="wired"?"سلكية":item.connection_type==="wireless"?"لاسلكية":"";
     const meta=model?.name||brand?.name||item.manufacturer||connectionLabel||category.name;
     const image=getImageUrl(item),code=getProductCode(item);
-    return '<article class="product-card" id="product-'+escapeHTML(item.id)+'"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')">'+
-      (image?'<img src="'+escapeHTML(image)+'" alt="'+escapeHTML(item.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'">':"")+
-      '<div class="image-placeholder" style="'+(image?"display:none":"")+'">◇</div><span class="product-code">'+escapeHTML(code)+'</span></div>'+
+    const galleryImages=getProductImagePaths(item).map(getStoredImageUrl).filter(Boolean);
+    if(!galleryImages.length&&image)galleryImages.push(image);
+    const galleryMarkup=galleryImages.length?galleryImages.map((url,index)=>'<img src="'+escapeHTML(url)+'" alt="'+escapeHTML(item.name)+' — صورة '+(index+1)+'" loading="lazy" draggable="false" onerror="this.style.display=\'none\'">').join(""):'<div class="image-placeholder">◇</div>';
+    const swipeHint=galleryImages.length>1?'<span class="product-swipe-hint">اسحب لمشاهدة الصور</span>':'';
+    return '<article class="product-card" id="product-'+escapeHTML(item.id)+'"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')"><div class="product-image-track" dir="ltr">'+galleryMarkup+'</div>'+swipeHint+
+      '<span class="product-code">'+escapeHTML(code)+'</span></div>'+
       '<div class="product-info"><div class="product-model">'+escapeHTML(meta)+'</div><div class="product-name">'+escapeHTML(item.name)+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><div class="product-buttons">'+
       '<button class="add-cart-btn" onclick="addToCart(\''+escapeJSString(item.id)+'\')">+ السلة</button><button class="order-btn" onclick="orderProduct(\''+escapeJSString(item.id)+'\')">اطلب الآن</button></div>'+
       '<div class="product-extra-actions"><button class="'+(isFavorite(item.id)?"active":"")+'" onclick="toggleFavorite(\''+escapeJSString(item.id)+'\')">'+(isFavorite(item.id)?"♥ محفوظ":"♡ المفضلة")+'</button><button class="'+(isCompared(item.id)?"active":"")+'" onclick="toggleCompare(\''+escapeJSString(item.id)+'\')">'+(isCompared(item.id)?"✓ بالمقارنة":"⇄ قارن")+'</button></div></div></div></article>';
