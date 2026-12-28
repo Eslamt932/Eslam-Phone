@@ -184,10 +184,10 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div><label>السعر بالجنيه</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="السعر"></div>
 <div><label>وصف المنتج</label><textarea id="productDescription" maxlength="1000" placeholder="تفاصيل ومواصفات المنتج"></textarea></div>
 <div><label>كود المنتج</label><input id="productCode" maxlength="80" placeholder="كود المنتج (اختياري)"></div>
-<div><label>صورة المنتج</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div><label>صور المنتج (يمكن اختيار أكثر من صورة مرة واحدة)</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp" multiple><small id="productImageHint">اختر عدة صور معًا — كل صورة بحد أقصى 5 ميجابايت، والصيغ JPG وPNG وWebP.</small><div id="productImagePreview" class="actions"></div></div>
 <label><input id="productFeatured" type="checkbox" style="width:auto"> منتج مميز</label>
 <label><input id="productAvailable" type="checkbox" checked style="width:auto"> متوفر للبيع</label>
-<small>الصورة بحد أقصى 5 ميجابايت، والصيغ المدعومة JPG وPNG وWebP.</small>
+
 <button id="addProductBtn" class="gold">إضافة المنتج</button>
 </div>
 
@@ -507,7 +507,7 @@ function renderProductsAdmin(){
   const actions=document.createElement("div");actions.className="actions";
   const edit=document.createElement("button");edit.textContent="تعديل";edit.onclick=()=>editProduct(product);
   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>deleteProduct(product);
-  actions.append(edit,del);item.append(details,actions);area.appendChild(item);
+  const addPhotos=document.createElement("button");addPhotos.className="secondary";addPhotos.textContent="إضافة صور";addPhotos.onclick=()=>chooseProductImages(product);\n  actions.append(edit,addPhotos,del);item.append(details,actions);area.appendChild(item);
  });
 }
 function updateProductFormContext(){
@@ -736,27 +736,48 @@ async function addProduct(){
  if(category.slug==="earphones"&&!connectionType){message("حدد إذا كانت السماعة سلكية أم لاسلكية.");return;}
  const brandId=category.slug==="mobiles"?selectedBrand?.id||null:model?.brand_id||null;
  const manufacturer=category.slug==="mobiles"?selectedBrand?.name||null:model?.brand||$("productManufacturer").value.trim()||null;
- let imagePath=null;
+ const files=Array.from($("productImage").files||[]),uploaded=[];
  try{
   $("addProductBtn").disabled=true;
-  imagePath=await uploadImage($("productImage").files[0]);
+  for(const file of files)uploaded.push(await uploadImage(file));
   const {error}=await db.from("products").insert({
    category_id:category.id,model_id:model?model.id:null,brand_id:brandId,
-   manufacturer,name,price,image_path:imagePath,images:[],connection_type:category.slug==="earphones"?connectionType:null,
+   manufacturer,name,price,image_path:uploaded[0]||null,images:uploaded,connection_type:category.slug==="earphones"?connectionType:null,
    description:$("productDescription").value.trim(),
    product_code:$("productCode").value.trim()||null,
    is_featured:$("productFeatured").checked,is_available:$("productAvailable").checked
   });
   if(error)throw error;
-  imagePath=null;
+  uploaded.length=0;
   ["productName","productPrice","productDescription","productCode","productImage","productManufacturer"].forEach(id=>$(id).value="");
+  $("productImagePreview").innerHTML="";$("productImageHint").textContent="اختر عدة صور معًا — كل صورة بحد أقصى 5 ميجابايت، والصيغ JPG وPNG وWebP.";
   $("productBrandSelect").value="";$("productModelSelect").value="";$("productConnectionType").value="";
   $("productFeatured").checked=false;$("productAvailable").checked=true;
-  await loadData();message("تم إضافة المنتج بنجاح.");
+  await loadData();message("تم إضافة المنتج بصوره بنجاح.");
  }catch(e){
-  if(imagePath)await db.storage.from("covers").remove([imagePath]).catch(()=>{});
+  if(uploaded.length)await db.storage.from("covers").remove(uploaded).catch(()=>{});
   message("تعذر إضافة المنتج: "+e.message);
  }finally{$("addProductBtn").disabled=false;}
+}
+async function addProductImages(product,files){
+ const uploaded=[];
+ try{
+  for(const file of files)uploaded.push(await uploadImage(file));
+  const current=Array.isArray(product.images)?product.images:[];
+  const images=[...new Set([...current,...uploaded])];
+  const image_path=product.image_path||uploaded[0]||null;
+  const {error}=await db.from("products").update({images,image_path,updated_at:new Date().toISOString()}).eq("id",product.id);
+  if(error)throw error;
+  uploaded.length=0;await loadData();message("تمت إضافة الصور للمنتج بنجاح.");
+ }catch(e){
+  if(uploaded.length)await db.storage.from("covers").remove(uploaded).catch(()=>{});
+  message("تعذرت إضافة الصور: "+e.message);
+ }
+}
+function chooseProductImages(product){
+ const picker=document.createElement("input");picker.type="file";picker.accept="image/jpeg,image/png,image/webp";picker.multiple=true;
+ picker.onchange=()=>{const files=Array.from(picker.files||[]);if(files.length)addProductImages(product,files);};
+ picker.click();
 }
 
 async function editModel(model){
@@ -1058,7 +1079,7 @@ async function logout(){
 $("loginBtn").onclick=login;
 $("verifyBtn").onclick=verifyMfa;
 $("addModelBtn").onclick=addModel;
-$("addProductBtn").onclick=addProduct;
+$("addProductBtn").onclick=addProduct;\n$("productImage").onchange=()=>{const files=Array.from($("productImage").files||[]);$("productImagePreview").innerHTML="";files.forEach(file=>{const chip=document.createElement("small");chip.textContent=file.name;chip.style.cssText="padding:6px 9px;border:1px solid #d8b56d;border-radius:8px";$("productImagePreview").appendChild(chip);});$("productImageHint").textContent="تم اختيار "+files.length+" صورة.";};
 $("addCategoryBtn").onclick=addCategory;
 $("categoryImage").onchange=()=>{const file=$("categoryImage").files&&$("categoryImage").files[0];const preview=$("categoryImagePreview");if(!file){preview.src="";preview.classList.add("hidden");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message("اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميجابايت.");$("categoryImage").value="";preview.src="";preview.classList.add("hidden");return;}preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");};
 $("addBrandBtn").onclick=addBrand;
