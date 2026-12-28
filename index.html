@@ -1615,7 +1615,7 @@ function getProductImagePaths(item){
 }
 function getStoredImageUrl(path){
   if(!path)return "";
-  if(/^https?:\\/\\//i.test(String(path)))return String(path);
+  if(String(path).startsWith("http://")||String(path).startsWith("https://"))return String(path);
   return db.storage.from("covers").getPublicUrl(String(path)).data?.publicUrl||"";
 }
 function getImageUrl(item){
