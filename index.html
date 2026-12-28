@@ -2768,8 +2768,7 @@ function renderProducts(){
     const galleryImages=getProductImagePaths(item).map(getStoredImageUrl).filter(Boolean);
     if(!galleryImages.length&&image)galleryImages.push(image);
     const galleryMarkup=galleryImages.length?galleryImages.map((url,index)=>'<img src="'+escapeHTML(url)+'" alt="'+escapeHTML(item.name)+' — صورة '+(index+1)+'" loading="lazy" draggable="false" onerror="this.style.display=\'none\'">').join(""):'<div class="image-placeholder">◇</div>';
-    const swipeHint=galleryImages.length>1?'<span class="product-swipe-hint">اسحب لمشاهدة الصور</span>':'';
-    return '<article class="product-card" id="product-'+escapeHTML(item.id)+'"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')"><div class="product-image-track" dir="ltr">'+galleryMarkup+'</div>'+swipeHint+
+    return '<article class="product-card" id="product-'+escapeHTML(item.id)+'"><div class="product-image" onclick="openProduct(\''+escapeJSString(item.id)+'\')"><div class="product-image-track" dir="ltr">'+galleryMarkup+'</div>'+
       '<span class="product-code">'+escapeHTML(code)+'</span></div>'+
       '<div class="product-info"><div class="product-model">'+escapeHTML(meta)+'</div><div class="product-name">'+escapeHTML(item.name)+'</div><div class="product-bottom"><div class="product-price">'+formatPrice(item.price)+'</div><div class="product-buttons">'+
       '<button class="add-cart-btn" onclick="addToCart(\''+escapeJSString(item.id)+'\')">+ السلة</button><button class="order-btn" onclick="orderProduct(\''+escapeJSString(item.id)+'\')">اطلب الآن</button></div>'+
