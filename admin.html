@@ -117,6 +117,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div class="tabs">
 <button class="active" data-tab="dashboard">الرئيسية</button>
 <button data-tab="products">المنتجات</button>
+<button data-tab="addProducts">إضافة المنتجات</button>
 <button data-tab="settings">إعدادات الموقع</button>
 <button data-tab="banners">البانرات</button>
 <button data-tab="orders">الطلبات</button>
@@ -136,6 +137,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div class="box">
 <h2>اختصارات سريعة</h2>
 <button class="gold" onclick="switchTab('products')">إدارة المنتجات</button>
+<button onclick="switchTab('addProducts')">قسم إضافة المنتجات</button>
 <button onclick="switchTab('settings')">إعدادات الموقع</button>
 <button onclick="switchTab('orders')">عرض الطلبات</button>
 </div>
@@ -174,6 +176,15 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 </div>
 
 <div class="box">
+<h2>كل منتجات المتجر</h2>
+<input id="adminProductSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الشركة أو الكود" oninput="renderProductsAdmin()">
+<select id="adminProductCategoryFilter" onchange="renderProductsAdmin()"><option value="">كل الأقسام</option></select>
+<div id="productsList"></div>
+</div>
+</div>
+
+<div id="addProducts" class="panel">
+<div class="box">
 <h2>إضافة منتج جديد</h2>
 <label>القسم</label><select id="productCategorySelect"><option value="">اختر القسم</option></select>
 <div id="productBrandWrap"><label>شركة الموبايل</label><select id="productBrandSelect"><option value="">اختر الشركة</option></select></div>
@@ -192,12 +203,6 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <button id="addProductBtn" class="gold">إضافة المنتج</button>
 </div>
 
-<div class="box">
-<h2>كل منتجات المتجر</h2>
-<input id="adminProductSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الشركة أو الكود" oninput="renderProductsAdmin()">
-<select id="adminProductCategoryFilter" onchange="renderProductsAdmin()"><option value="">كل الأقسام</option></select>
-<div id="productsList"></div>
-</div>
 </div>
 
 <div id="settings" class="panel">
