@@ -73,7 +73,7 @@ main{max-width:1180px}
 @media(max-width:600px){.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .wide{grid-column:auto}.box{padding:15px}.tabs{position:static}}
 
 
-.orders-summary,.analytics-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.orders-summary,.analytics-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
 .orders-summary .stat,.analytics-summary .stat{background:#f7f8fa;border:1px solid #e7eaf0;border-radius:12px;padding:13px}
 .orders-summary strong,.analytics-summary strong{display:block;font-size:22px;color:#172438;margin-top:6px}
 .order-card{border:1px solid #e6e9ef;background:#fff;border-radius:13px;padding:14px;margin:10px 0}
@@ -272,7 +272,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div class="box">
 <h2>إحصائيات الموقع</h2>
 <button class="secondary" id="refreshAnalyticsBtn">تحديث الإحصائيات</button>
-<div class="analytics-summary"><div class="stat">الأحداث<strong id="statEvents">0</strong></div><div class="stat">مشاهدات المنتجات<strong id="statViews">0</strong></div><div class="stat">النقرات<strong id="statClicks">0</strong></div></div>
+<div class="analytics-summary"><div class="stat">العملاء الفريدون<strong id="statVisitors">0</strong></div><div class="stat">الأحداث<strong id="statEvents">0</strong></div><div class="stat">مشاهدات المنتجات<strong id="statViews">0</strong></div><div class="stat">النقرات<strong id="statClicks">0</strong></div></div>
 <h3>توزيع أنواع الأحداث</h3><div id="analyticsBreakdown"></div>
 <h3>أحدث الأحداث المسجلة</h3><div id="analyticsList"></div>
 <p><small>الإحصائيات تعتمد على الأحداث التي يسجلها الموقع في جدول site_analytics.</small></p>
@@ -1157,16 +1157,23 @@ async function loadOrders(){
 }
 async function loadAnalytics(){
  try{
-  const {data,error}=await db.from("site_analytics").select("*").limit(1000);
-  if(error)throw error;
-  const rows=data||[];
+  const [eventsResult,visitorsResult]=await Promise.all([
+   db.from("site_analytics").select("*").limit(1000),
+   db.functions.invoke("public-intake",{body:{action:"analytics_summary"}})
+  ]);
+  if(eventsResult.error)throw eventsResult.error;
+  if(visitorsResult.error)throw visitorsResult.error;
+  const rows=eventsResult.data||[];
+  const uniqueVisitors=Number(visitorsResult.data?.unique_visitors||0);
   const typeOf=row=>String(row.event_type||row.event||row.action||"غير محدد");
-  const views=rows.filter(r=>/view|مشاهد/i.test(typeOf(r))).length;
-  const clicks=rows.filter(r=>/click|نقر/i.test(typeOf(r))).length;
-  $("statEvents").textContent=rows.length;
+  const trackedRows=rows.filter(row=>typeOf(row)!=="site_visit");
+  const views=trackedRows.filter(r=>/view|مشاهد/i.test(typeOf(r))).length;
+  const clicks=trackedRows.filter(r=>/click|نقر/i.test(typeOf(r))).length;
+  $("statVisitors").textContent=uniqueVisitors;
+  $("statEvents").textContent=trackedRows.length;
   $("statViews").textContent=views;
   $("statClicks").textContent=clicks;
-  const counts={};rows.forEach(r=>{const key=typeOf(r);counts[key]=(counts[key]||0)+1;});
+  const counts={};trackedRows.forEach(r=>{const key=typeOf(r);counts[key]=(counts[key]||0)+1;});
   const breakdown=$("analyticsBreakdown");breakdown.innerHTML="";
   const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
   if(!sorted.length)breakdown.textContent="لا توجد أحداث مسجلة حتى الآن.";
@@ -1180,8 +1187,8 @@ async function loadAnalytics(){
    line.append(label,track,value);breakdown.appendChild(line);
   });
   const list=$("analyticsList");list.innerHTML="";
-  if(!rows.length)list.textContent="لا توجد بيانات لعرضها.";
-  rows.slice().reverse().slice(0,30).forEach(row=>{
+  if(!trackedRows.length)list.textContent="لا توجد بيانات لعرضها.";
+  trackedRows.slice().reverse().slice(0,30).forEach(row=>{
    const item=document.createElement("div");item.className="item";
    const pre=document.createElement("pre");pre.textContent=Object.entries(row).map(([key,value])=>key+": "+(value===null?"—":typeof value==="object"?JSON.stringify(value):String(value))).join("\n");
    item.appendChild(pre);list.appendChild(item);
