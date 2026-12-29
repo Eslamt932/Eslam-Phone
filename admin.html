@@ -26,7 +26,7 @@ button.danger{background:#b83232}
 button.secondary{background:#68758a}
 .hidden{display:none!important}
 #message{padding:13px;text-align:center;color:#176b45;line-height:1.7;font-weight:bold}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:17px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:17px}
 .tabs button{font-size:14px;padding:13px 5px}
 .tabs button.active{background:var(--gold);color:#172033}
 .panel{display:none}
@@ -48,7 +48,7 @@ label{display:block;margin-top:9px;font-size:14px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f6f8;padding:10px;border-radius:8px}
 small{color:#68758a}
 @media(max-width:600px){
- main{padding:9px}.tabs{grid-template-columns:repeat(2,1fr)}
+ main{padding:9px}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
  .row{grid-template-columns:1fr}.stat-grid{grid-template-columns:1fr 1fr}
  header h1{font-size:23px}
 }
@@ -116,7 +116,10 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 
 <div class="tabs">
 <button class="active" data-tab="dashboard">الرئيسية</button>
-<button data-tab="products">المنتجات</button>
+<button data-tab="categories">إدارة الأقسام</button>
+<button data-tab="brands">شركات الموبايلات</button>
+<button data-tab="models">موديلات الهواتف</button>
+<button data-tab="products">كل المنتجات</button>
 <button data-tab="addProducts">إضافة المنتجات</button>
 <button data-tab="settings">إعدادات الموقع</button>
 <button data-tab="banners">البانرات</button>
@@ -143,7 +146,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 </div>
 </div>
 
-<div id="products" class="panel">
+<div id="categories" class="panel">
 <div class="box">
 <h2>إدارة أقسام المتجر</h2>
 <p>أضف الأقسام وعدّل ترتيبها أو أوقف ظهورها للزوار. لا يمكن حذف قسم يحتوي على منتجات.</p>
@@ -159,13 +162,17 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <button id="addCategoryBtn" class="gold">إضافة قسم جديد</button>
 <div id="categoriesList"></div>
 </div>
+</div>
 
+<div id="brands" class="panel">
 <div class="box">
 <h2>إدارة شركات الموبايلات</h2>
 <div class="row"><input id="newBrandName" placeholder="اسم الشركة الجديدة"><button id="addBrandBtn">إضافة شركة</button></div>
 <div id="brandsList"></div>
 </div>
+</div>
 
+<div id="models" class="panel">
 <div class="box">
 <h2>إضافة موديل هاتف</h2>
 <label>الشركة</label><select id="brandSelect"><option value="">اختر الشركة</option></select>
@@ -174,7 +181,9 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <button id="addModelBtn">إضافة الموديل</button>
 <div id="modelsList"></div>
 </div>
+</div>
 
+<div id="products" class="panel active">
 <div class="box">
 <h2>كل منتجات المتجر</h2>
 <input id="adminProductSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الشركة أو الكود" oninput="renderProductsAdmin()">
@@ -308,6 +317,7 @@ function switchTab(tab){
  const button=document.querySelector('[data-tab="'+tab+'"]');
  if(button)button.classList.add("active");
  if(tab==="settings")loadSettings();
+ if(tab==="categories"||tab==="brands"||tab==="models"||tab==="products")loadData();
  if(tab==="banners")loadBanners();
  if(tab==="orders")loadOrders();
  if(tab==="analytics")loadAnalytics();
