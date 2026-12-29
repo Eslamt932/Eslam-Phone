@@ -480,17 +480,29 @@ function renderModels(){
   const brand=brands.find(b=>String(b.id)===String(m.brand_id));
   return '<option value="'+safe(m.id)+'">'+safe(brand?.name||m.brand||"أخرى")+" - "+safe(m.name)+'</option>';
  }).join("");
- const brandNames=[...new Set(models.map(m=>brands.find(b=>String(b.id)===String(m.brand_id))?.name||m.brand||"أخرى"))];
- brandNames.forEach(brand=>{
-  const heading=document.createElement("div");heading.className="brand-heading";heading.textContent=brand;$("modelsList").appendChild(heading);
-  models.filter(m=>(brands.find(b=>String(b.id)===String(m.brand_id))?.name||m.brand||"أخرى")===brand).forEach(model=>{
-   const item=document.createElement("div");item.className="item";
-   const title=document.createElement("strong");title.textContent=model.name;
-   const info=document.createElement("small");info.textContent="الشركة: "+brand;
-   const edit=document.createElement("button");edit.textContent="تعديل الموديل";edit.onclick=()=>editModel(model);
-   const del=document.createElement("button");del.className="danger";del.textContent="حذف الموديل";del.onclick=()=>deleteModel(model.id,model.name);
-   item.append(title,info,edit,del);$("modelsList").appendChild(item);
-  });
+ const selectedBrand=brands.find(b=>String(b.id)===String(currentBrand));
+ if(!currentBrand){
+  $("modelsList").textContent="اختر شركة الموبايل لعرض موديلاتها وإضافة موديلات خاصة بها فقط.";
+  return;
+ }
+ const selectedModels=models.filter(m=>
+  String(m.brand_id||"")===String(currentBrand) ||
+  (!m.brand_id && String(m.brand||"").toLowerCase()===String(selectedBrand?.name||"").toLowerCase())
+ );
+ const heading=document.createElement("div");heading.className="brand-heading";
+ heading.textContent="موديلات "+(selectedBrand?.name||"الشركة المحددة")+" ("+selectedModels.length+")";
+ $("modelsList").appendChild(heading);
+ if(!selectedModels.length){
+  const empty=document.createElement("p");empty.textContent="لا توجد موديلات مضافة لهذه الشركة حتى الآن.";
+  $("modelsList").appendChild(empty);
+ }
+ selectedModels.forEach(model=>{
+  const item=document.createElement("div");item.className="item";
+  const title=document.createElement("strong");title.textContent=model.name;
+  const info=document.createElement("small");info.textContent="الشركة: "+(selectedBrand?.name||model.brand||"");
+  const edit=document.createElement("button");edit.textContent="تعديل الموديل";edit.onclick=()=>editModel(model);
+  const del=document.createElement("button");del.className="danger";del.textContent="حذف الموديل";del.onclick=()=>deleteModel(model.id,model.name);
+  item.append(title,info,edit,del);$("modelsList").appendChild(item);
  });
 }
 function renderProductsAdmin(){
@@ -720,8 +732,8 @@ async function addModel(){
   const brand_id=await ensureBrand(brandName);
   const {error}=await db.from("models").insert({name,brand:brandName,brand_id});
   if(error)throw error;
-  $("modelName").value="";$("customBrand").value="";$("brandSelect").value="";
-  await loadData();message("تم إضافة الموديل بنجاح.");
+  $("modelName").value="";$("customBrand").value="";const selectedBrandId=brands.find(b=>String(b.name)===String(brandName))?.id||brand_id;
+  await loadData();$("brandSelect").value=String(selectedBrandId);renderModels();message("تم إضافة الموديل بنجاح.");
  }catch(e){message("تعذر إضافة الموديل: "+e.message);}
  finally{$("addModelBtn").disabled=false;}
 }
@@ -1172,6 +1184,7 @@ $("productImage").onchange=()=>{const files=Array.from($("productImage").files||
 $("addCategoryBtn").onclick=addCategory;
 $("categoryImage").onchange=()=>{const file=$("categoryImage").files&&$("categoryImage").files[0];const preview=$("categoryImagePreview");if(!file){preview.src="";preview.classList.add("hidden");return;}if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){message("اختر صورة JPG أو PNG أو WebP لا تتجاوز 5 ميجابايت.");$("categoryImage").value="";preview.src="";preview.classList.add("hidden");return;}preview.src=URL.createObjectURL(file);preview.classList.remove("hidden");};
 $("addBrandBtn").onclick=addBrand;
+$("brandSelect").onchange=renderModels;
 $("productCategorySelect").onchange=updateProductFormContext;
 $("logoutBtn").onclick=logout;
 $("saveSettingsBtn").onclick=saveSettings;
