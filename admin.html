@@ -188,6 +188,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <h2>كل منتجات المتجر</h2>
 <input id="adminProductSearch" class="admin-filter" placeholder="ابحث باسم المنتج أو الشركة أو الكود" oninput="renderProductsAdmin()">
 <select id="adminProductCategoryFilter" onchange="renderProductsAdmin()"><option value="">كل الأقسام</option></select>
+<select id="adminProductBrandFilter" onchange="renderProductsAdmin()"><option value="">كل الشركات</option></select>
 <div id="productsList"></div>
 </div>
 </div>
@@ -447,6 +448,16 @@ function renderAdminCategories(){
 }
 function renderAdminBrands(){
  const area=$("brandsList");area.innerHTML="";
+ const brandFilter=$("adminProductBrandFilter");
+ if(brandFilter){
+  const selected=brandFilter.value;
+  brandFilter.innerHTML='<option value="">كل الشركات</option>';
+  brands.forEach(brand=>{
+   const option=document.createElement("option");option.value=brand.id;option.textContent=brand.name;
+   brandFilter.appendChild(option);
+  });
+  brandFilter.value=brands.some(brand=>String(brand.id)===String(selected))?selected:"";
+ }
  brands.forEach(brand=>{
   const item=document.createElement("div");item.className="item";
   const title=document.createElement("strong");title.textContent=brand.name;
@@ -509,11 +520,19 @@ function renderProductsAdmin(){
  const area=$("productsList");area.innerHTML="";
  const term=($("adminProductSearch").value||"").trim().toLowerCase();
  const categoryId=$("adminProductCategoryFilter").value;
+ const brandId=$("adminProductBrandFilter").value;
  const visible=products.filter(product=>{
   if(categoryId&&String(product.category_id)!==String(categoryId))return false;
   const category=categories.find(c=>String(c.id)===String(product.category_id));
-  const brand=brands.find(b=>String(b.id)===String(product.brand_id));
   const model=models.find(m=>String(m.id)===String(product.model_id));
+  const resolvedBrandId=product.brand_id||model?.brand_id||"";
+  const brand=brands.find(b=>String(b.id)===String(resolvedBrandId));
+  if(brandId){
+   const selectedBrand=brands.find(b=>String(b.id)===String(brandId));
+   const belongsToBrand=String(resolvedBrandId)===String(brandId)||
+    (!resolvedBrandId&&String(product.manufacturer||model?.brand||"").toLowerCase()===String(selectedBrand?.name||"").toLowerCase());
+   if(!belongsToBrand)return false;
+  }
   return [product.name,product.product_code,category?.name,brand?.name,product.manufacturer,model?.name].join(" ").toLowerCase().includes(term);
  });
  if(!visible.length){area.textContent=term||categoryId?"لا توجد منتجات مطابقة.":"لا توجد منتجات مضافة حتى الآن.";return;}
