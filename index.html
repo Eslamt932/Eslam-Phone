@@ -2870,7 +2870,7 @@ function openProduct(productId){
   document.getElementById("modalName").textContent = item.name || "";
   const productBrand=brands.find(b=>String(b.id)===String(item.brand_id));
   const productCategory=categories.find(c=>String(c.id)===String(item.category_id));
-  document.getElementById("modalModel").textContent=model?.name?"الموديل: "+model.name:productBrand?.name?"الشركة: "+productBrand.name:item.manufacturer?"الشركة: "+item.manufacturer:productCategory?.name||"تفاصيل المنتج";
+  document.getElementById("modalModel").textContent=(model?.name?"الموديل: "+model.name:productBrand?.name?"الشركة: "+productBrand.name:item.manufacturer?"الشركة: "+item.manufacturer:productCategory?.name||"تفاصيل المنتج")+(item.color?" • اللون: "+item.color:"");
 
   document.getElementById("modalCode").textContent =
     "كود المنتج: " + getProductCode(item);
@@ -2913,7 +2913,7 @@ function openProduct(productId){
   if(story){
     const category=categories.find(c=>String(c.id)===String(item.category_id));
     const brand=brands.find(b=>String(b.id)===String(item.brand_id));
-    const specs=[["القسم",category?.name||"غير محدد"],["الشركة",brand?.name||item.manufacturer||"غير محدد"],["الموديل",model?.name||"غير محدد"],["كود المنتج",getProductCode(item)],["التوفر",available?"متاح للطلب":"غير متاح حاليًا"]];
+    const specs=[["القسم",category?.name||"غير محدد"],["الشركة",brand?.name||item.manufacturer||"غير محدد"],["الموديل",model?.name||"غير محدد"],["اللون",item.color||"غير محدد"],["كود المنتج",getProductCode(item)],["التوفر",available?"متاح للطلب":"غير متاح حاليًا"]];
     story.innerHTML = `
       <section class="story-panel"><div class="story-kicker">ISLAM PHONE · PRODUCT PROFILE</div><h4 class="story-title">نبذة عن المنتج</h4><p class="story-copy">${escapeHTML(String(item.description||"لم تُسجل نبذة تفصيلية لهذا المنتج بعد."))}</p></section>
       <section class="story-panel"><div class="story-kicker">PRODUCT SPECIFICATIONS</div><h4 class="story-title">بطاقة المواصفات</h4><div class="story-specs">${specs.map(([label,value])=>`<div class="story-spec"><small>${escapeHTML(label)}</small><strong>${escapeHTML(String(value))}</strong></div>`).join("")}</div></section>
