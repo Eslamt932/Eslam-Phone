@@ -183,6 +183,7 @@ autocomplete="one-time-code" placeholder="رمز التحقق المكون من 
 <div><label>اسم المنتج</label><input id="productName" maxlength="140" placeholder="اسم المنتج"></div>
 <div><label>لون المنتج</label><input id="productColor" maxlength="60" placeholder="مثال: أسود أو أزرق"></div>
 <div><label>السعر بالجنيه</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="السعر"></div>
+<div><label>الكمية المتاحة</label><input id="productStockQuantity" type="number" min="0" step="1" value="0" placeholder="عدد القطع"></div>
 <div><label>وصف المنتج</label><textarea id="productDescription" maxlength="1000" placeholder="تفاصيل ومواصفات المنتج"></textarea></div>
 <div><label>كود المنتج</label><input id="productCode" maxlength="80" placeholder="كود المنتج (اختياري)"></div>
 <div><label>صور المنتج</label><input id="productImage" type="file" accept="image/jpeg,image/png,image/webp" multiple><small id="productImageHint">تقدر تضيف الصور على دفعات: اختار صورة أو أكثر، وبعدها افتح اختيار الصور مرة ثانية لإضافة المزيد. كل صورة بحد أقصى 5 ميجابايت.</small><div id="productImagePreview" class="actions"></div></div>
@@ -495,7 +496,7 @@ function renderProductsAdmin(){
   const model=models.find(m=>String(m.id)===String(product.model_id));
   const item=document.createElement("div");item.className="item";
   const title=document.createElement("strong");title.textContent=product.name;
-  const info=document.createElement("p");info.textContent=(category?.name||"قسم غير معروف")+" • "+(brand?.name||product.manufacturer||model?.brand||"بدون شركة")+(model?" - "+model.name:"")+" • "+Number(product.price||0).toLocaleString("ar-EG")+" جنيه"+(product.color?" • اللون: "+product.color:"");
+  const info=document.createElement("p");info.textContent=(category?.name||"قسم غير معروف")+" • "+(brand?.name||product.manufacturer||model?.brand||"بدون شركة")+(model?" - "+model.name:"")+" • "+Number(product.price||0).toLocaleString("ar-EG")+" جنيه"+(product.color?" • اللون: "+product.color:"")+" • الكمية: "+Number(product.stock_quantity||0);
   item.append(title,info);
   if(product.image_path){
    const img=document.createElement("img");img.alt=product.name;img.loading="lazy";
@@ -765,11 +766,12 @@ async function addProduct(){
    manufacturer,name,color:$("productColor").value.trim()||null,price,image_path:uploaded[0]||null,images:uploaded,connection_type:category.slug==="earphones"?connectionType:null,
    description:$("productDescription").value.trim(),
    product_code:$("productCode").value.trim()||null,
+   stock_quantity:Math.max(0,Math.floor(Number($("productStockQuantity").value)||0)),
    is_featured:false,is_available:$("productAvailable").checked
   });
   if(error)throw error;
   uploaded.length=0;
-  ["productName","productColor","productPrice","productDescription","productCode","productImage"].forEach(id=>$(id).value="");
+  ["productName","productColor","productPrice","productStockQuantity","productDescription","productCode","productImage"].forEach(id=>$(id).value="");
   selectedProductImageFiles=[];renderSelectedProductImages();
   $("productBrandSelect").value="";$("productModelSelect").value="";$("productConnectionType").value="";
   $("productAvailable").checked=true;
@@ -838,7 +840,7 @@ function openProductEditor(product){
  if(!modal){
   modal=document.createElement("div");modal.id="productEditorModal";
   modal.style.cssText="position:fixed;inset:0;z-index:10000;background:#101827aa;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto";
-  modal.innerHTML='<div style="background:#fff;width:min(720px,100%);max-height:94vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 15px 50px #0004"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">تعديل بيانات المنتج</h2><button type="button" id="productEditorClose" style="width:auto;padding:7px 14px">إغلاق</button></div><div class="admin-form-grid" style="margin-top:12px"><div><label>اسم المنتج</label><input id="editProductName" maxlength="140"></div><div><label>لون المنتج</label><input id="editProductColor" maxlength="60"></div><div><label>السعر بالجنيه</label><input id="editProductPrice" type="number" min="0" step="0.01"></div><div><label>كود المنتج</label><input id="editProductCode" maxlength="80"></div><div class="wide"><label>وصف المنتج</label><textarea id="editProductDescription" maxlength="1000"></textarea></div><div class="wide"><label><input id="editProductAvailable" type="checkbox" style="width:auto"> متوفر للبيع</label></div><div class="wide"><label>صور المنتج — اسحب الصور لترتيبها، واحذف أي صورة من ×</label><div id="productEditorImages" class="actions"></div><input id="editProductFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>يمكن إضافة عدة صور في نفس الوقت، بحد أقصى 5 ميجابايت للصورة.</small></div></div><button type="button" class="gold" id="saveProductEditor">حفظ التعديلات</button></div>';
+  modal.innerHTML='<div style="background:#fff;width:min(720px,100%);max-height:94vh;overflow:auto;border-radius:16px;padding:18px;box-shadow:0 15px 50px #0004"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0">تعديل بيانات المنتج</h2><button type="button" id="productEditorClose" style="width:auto;padding:7px 14px">إغلاق</button></div><div class="admin-form-grid" style="margin-top:12px"><div><label>اسم المنتج</label><input id="editProductName" maxlength="140"></div><div><label>لون المنتج</label><input id="editProductColor" maxlength="60"></div><div><label>السعر بالجنيه</label><input id="editProductPrice" type="number" min="0" step="0.01"></div><div><label>الكمية المتاحة</label><input id="editProductStockQuantity" type="number" min="0" step="1"></div><div><label>كود المنتج</label><input id="editProductCode" maxlength="80"></div><div class="wide"><label>وصف المنتج</label><textarea id="editProductDescription" maxlength="1000"></textarea></div><div class="wide"><label><input id="editProductAvailable" type="checkbox" style="width:auto"> متوفر للبيع</label></div><div class="wide"><label>صور المنتج — اسحب الصور لترتيبها، واحذف أي صورة من ×</label><div id="productEditorImages" class="actions"></div><input id="editProductFiles" type="file" accept="image/jpeg,image/png,image/webp" multiple><small>يمكن إضافة عدة صور في نفس الوقت، بحد أقصى 5 ميجابايت للصورة.</small></div></div><button type="button" class="gold" id="saveProductEditor">حفظ التعديلات</button></div>';
   document.body.appendChild(modal);
   $("productEditorClose").onclick=()=>{modal.remove();productEditorState=null;};
   modal.addEventListener("click",e=>{if(e.target===modal){modal.remove();productEditorState=null;}});
@@ -846,7 +848,7 @@ function openProductEditor(product){
   $("saveProductEditor").onclick=saveProductEditor;
  }
  $("editProductName").value=product.name||"";$("editProductColor").value=product.color||"";
- $("editProductPrice").value=String(product.price??"");$("editProductCode").value=product.product_code||"";
+ $("editProductPrice").value=String(product.price??"");$("editProductStockQuantity").value=String(product.stock_quantity??0);$("editProductCode").value=product.product_code||"";
  $("editProductDescription").value=product.description||"";$("editProductAvailable").checked=product.is_available!==false;
  $("editProductFiles").value="";renderProductEditorImages();modal.style.display="flex";
 }
@@ -863,6 +865,7 @@ async function saveProductEditor(){
    name,color:$("editProductColor").value.trim()||null,price,
    description:$("editProductDescription").value.trim(),
    product_code:$("editProductCode").value.trim()||null,
+   stock_quantity:Math.max(0,Math.floor(Number($("editProductStockQuantity").value)||0)),
    is_available:$("editProductAvailable").checked,
    images,image_path:images[0]||null,updated_at:new Date().toISOString()
   }).eq("id",product.id);
