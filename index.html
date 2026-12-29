@@ -2354,16 +2354,43 @@ async function submitCheckoutOrder(event){
   }
 }
 
-/* تسجيل أحداث مجهولة الهوية لتحسين تجربة الموقع */
+/* معرّف مجهول وثابت لهذا المتصفح لاحتساب الجهاز مرة واحدة */
+let analyticsVisitorId = null;
+function getAnalyticsVisitorId(){
+  if(analyticsVisitorId) return analyticsVisitorId;
+  const validId = value => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
+  try{
+    let storedId = localStorage.getItem("islam_phone_visitor_id");
+    if(!validId(storedId)){
+      storedId = crypto.randomUUID();
+      localStorage.setItem("islam_phone_visitor_id",storedId);
+    }
+    analyticsVisitorId = storedId;
+  }catch(error){
+    analyticsVisitorId = crypto.randomUUID();
+  }
+  return analyticsVisitorId;
+}
+
+/* تسجيل الأحداث وربطها بزائر مجهول لا يتكرر في عداد العملاء */
 async function trackSiteEvent(event_type,product_id=null){
   try{
     await db.functions.invoke("public-intake",{
-      body:{action:"event",event_type,product_id,page_path:location.pathname}
+      body:{
+        action:"event",
+        event_type,
+        product_id,
+        page_path:location.pathname,
+        visitor_id:getAnalyticsVisitorId()
+      }
     });
   }catch(error){
     console.debug("Analytics event was not recorded.");
   }
 }
+
+/* تسجيل دخول المتصفح إلى الموقع؛ تكرار الزيارة لا يكرر العميل */
+trackSiteEvent("site_visit");
 
 /* ==========================================
    تحميل البيانات من Supabase
