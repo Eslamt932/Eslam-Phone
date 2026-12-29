@@ -813,7 +813,7 @@ async function editModel(model){
 }
 let productEditorState=null;
 function productImageUrl(path){
- return /^https?:\\/\\//i.test(String(path||""))?path:db.storage.from("covers").getPublicUrl(path).data.publicUrl;
+ return /^https?:\/\//i.test(String(path||""))?path:db.storage.from("covers").getPublicUrl(path).data.publicUrl;
 }
 function renderProductEditorImages(){
  const area=$("productEditorImages");if(!area||!productEditorState)return;
@@ -868,7 +868,7 @@ async function saveProductEditor(){
   }).eq("id",product.id);
   if(error)throw error;
   uploaded.length=0;
-  const removed=productEditorState.removed.filter(path=>!images.includes(path)&&!/^https?:\\/\\//i.test(String(path)));
+  const removed=productEditorState.removed.filter(path=>!images.includes(path)&&!/^https?:\/\//i.test(String(path)));
   if(removed.length)await db.storage.from("covers").remove(removed);
   $("productEditorModal").remove();productEditorState=null;
   await loadData();message("تم حفظ بيانات المنتج والصور بنجاح.");
